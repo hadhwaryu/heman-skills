@@ -1,34 +1,29 @@
 # Heman Skills
 
-Personal Agent Skills for Cursor / Claude Code. Grow this repo one skill at a time.
+Personal Agent Skills for Cursor / Claude Code — **Approach A**.
 
-## Install
+## Layers
 
-Copy or symlink each skill you want into your agent skills folders:
+1. **Always-on craft** — Karpathy guidelines (`rules/karpathy-guidelines.mdc`, also installed at `~/.cursor/rules/`). Think, simplify, surgical edits, verify. Not a skill the agent has to pick.
+2. **One coding orchestrator** — `heman-dev` (+ `spec` + `ship`). Lanes and wait-words. Light TDD / debug / security floor live *inside* `heman-dev` Craft.
+3. **Situational skills** — live in [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) (reviews, RCA, exec briefs, office docs, etc.). Different jobs, low clash.
+
+Do **not** install the full Addy catalog or parallel plan/build skills beside `heman-dev`.
+
+## Install (loop only)
 
 ```bash
-# Cursor
-ln -sfn "$PWD/skills/heman-dev" ~/.cursor/skills/heman-dev
-ln -sfn "$PWD/skills/ship" ~/.cursor/skills/ship
-ln -sfn "$PWD/skills/spec" ~/.cursor/skills/spec
+ROOT="$HOME/Desktop/Heman_Projects/heman-skills/skills"
+for s in heman-dev spec ship; do
+  ln -sfn "$ROOT/$s" "$HOME/.cursor/skills/$s"
+  ln -sfn "$ROOT/$s" "$HOME/.claude/skills/$s"
+done
 
-# Claude Code
-ln -sfn "$PWD/skills/heman-dev" ~/.claude/skills/heman-dev
-ln -sfn "$PWD/skills/ship" ~/.claude/skills/ship
-ln -sfn "$PWD/skills/spec" ~/.claude/skills/spec
+# Always-on Karpathy (user-level Cursor rule)
+mkdir -p "$HOME/.cursor/rules"
+ln -sfn "$HOME/Desktop/Heman_Projects/heman-skills/rules/karpathy-guidelines.mdc" \
+  "$HOME/.cursor/rules/karpathy-guidelines.mdc"
 ```
-
-Remove the old `agent-work` skill if it is still installed — it was renamed to `heman-dev`.
-
-## Skills in this set
-
-| Skill | Role |
-|---|---|
-| **heman-dev** | Main loop: hotfix → feature interview → gates → build → ship |
-| **spec** | Standalone `/spec` interview + proposed feature doc |
-| **ship** | Verify, docs, commit, push, open PR (`ship` ≠ deploy) |
-
-Related tools that stay elsewhere for now: `onboard-repo`, `security-audit`.
 
 ## heman-dev flow
 
@@ -36,12 +31,10 @@ Related tools that stay elsewhere for now: `onboard-repo`, `security-audit`.
 hotfix + few sentences  →  patch  →  ship  →  continue (merge if clean)
 
 feature + few sentences →  interview →  proposed spec
-        →  "specs approved"  →  plan
-        →  "plan approved" / "let's build"  →  implement
+        →  "specs approved"  →  plan (each task has Done when)
+        →  "plan approved" / "let's build"  →  implement (Craft)
         →  ship  →  continue
 ```
-
-Update / cleanup skip the spec gate and wait for `plan approved`.
 
 ## Status words
 
@@ -52,3 +45,5 @@ Update / cleanup skip the spec gate and wait for `plan approved`.
 | after build / hotfix | `ship` |
 | after PR | `continue` |
 | anytime | `where are we` |
+
+Related: `onboard-repo`, `security-audit` (Claude). Broader toolkit: `heman-agent-skills`.

@@ -7,7 +7,8 @@ description: >-
   ship (commit, push, PR). Update and cleanup plan first. Use when the user
   says hotfix, feature, new feature, update, cleanup, specs approved,
   plan approved, let's build, ship, continue, or where are we. Formerly
-  agent-work.
+  agent-work. This is the single coding orchestrator — do not stack a second
+  plan/build skill beside it.
 ---
 
 # Heman Dev
@@ -17,6 +18,8 @@ Stay in Agent mode. Do not switch modes. Branch first, then the lane.
 If the repo has no `AGENTS.md`, say to onboard the repo first and stop. A security audit belongs to the `security-audit` skill.
 
 If the user names the lane, use it. Otherwise judge from the code and say the lane in one line. A correction wins.
+
+Always-on craft (Karpathy) applies every turn via the user's Cursor rule / project `AGENTS.md`. This skill owns **gates and lanes**, not a second personality.
 
 ## Scale
 
@@ -86,8 +89,8 @@ Exact wait-words. Accept close variants ("the specs are approved", "plan approve
 | They say | Only when Waiting is | Agent does |
 |---|---|---|
 | `where are we` | any | Read `.cursor/work.md`. Say lane, phase, and the next word. Do not merge. |
-| `specs approved` | `specs approved` | Mark the spec `approved`. Write `.cursor/plans/<slug>.md` per `.cursor/rules/plan-format.mdc`, citing requirement IDs without restating the spec. Show the plan. Set `Waiting: plan approved`. Stop. |
-| `plan approved` or `let's build` | `plan approved` | Build one task at a time (tests first: fail for the right reason, then pass). Three failures on a task: write the blocker under Notes and stop. When all tasks are done, set `Waiting: ship` and stop. |
+| `specs approved` | `specs approved` | Mark the spec `approved`. Write `.cursor/plans/<slug>.md` per `.cursor/rules/plan-format.mdc`, citing requirement IDs without restating the spec. Each plan task needs a **Done when** check (test, lint, command, or rubric). Show the plan. Set `Waiting: plan approved`. Stop. |
+| `plan approved` or `let's build` | `plan approved` | Build using **Craft** below, one task at a time. Three failures on a task: write the blocker under Notes and stop. When all tasks are done, set `Waiting: ship` and stop. |
 | `ship` | `ship` | Follow the `ship` skill through checks and docs. Saying ship is the yes: commit, push, and open the PR. Do not ask again. Do not stage `.cursor/work.md`. Set `Waiting: merge` and stop. Bugbot reviews the PR on its own. |
 | `continue` | `merge` | Auto-merge only when ship risk is Low, required checks are green, and Bugbot has nothing to change. Otherwise say what is left. Any other `continue` only reports the next word. |
 
@@ -95,10 +98,34 @@ For Update and Cleanup, the first wait-word is `plan approved` (no spec gate). F
 
 Do not treat a bare `approved` or `go` as a signal. Ask which gate they mean: `specs approved` or `plan approved`.
 
+## Craft (inside build / hotfix)
+
+Light habits folded from TDD / debug / security — not a second skill to pick.
+
+### Tests first (red → green)
+- Behavior change or bugfix: write or update a failing test that fails for the right reason, then minimal code to pass, then tidy.
+- Discover this repo's test command from `AGENTS.md` / CI. Prefer focused tests in the loop; full suite before `ship`.
+- Do not delete, skip, or weaken tests to get green.
+
+### Stop the line (when something breaks)
+1. Stop adding features. Preserve the error output.
+2. Reproduce. Name the likely cause in one line.
+3. Smallest fix. Re-run the failing check (up to 3 attempts on a heman-dev task, then stop with Notes).
+4. Guard with a test when the bug was behavioral.
+
+### Security floor (every change)
+- No secrets in code, logs, commits, or workflow payloads. Never read/print `.env`.
+- Treat external input as untrusted; validate; escape rendered output.
+- Every network call: timeout. Every retry: ceiling.
+- Ask before new dependencies, CI/hooks/security config, or high-risk paths.
+- Deeper hardening / full-repo audit: `security-and-hardening` or `security-audit` only when that is the job.
+
 ## Rules
 
 One change type per branch. Tests first. Ask before high-risk paths, new dependencies, or CI, hooks, or security config.
 
+Do not invoke `plan-and-loop` (or Addy `/plan`/`/build`) as a peer of this skill on an onboarded repo — this skill owns the loop. Situational skills (code-review, RCA, exec-summary, office docs) stay separate jobs.
+
 ## Which file to read
 
-Only in the phase that needs it. Interview and spec shape: the `spec` skill's interview and "Write the spec" sections (this skill owns the gates). Plan format: `.cursor/rules/plan-format.mdc`. Ship: the `ship` skill, with the commit rule above.
+Only in the phase that needs it. Interview and spec shape: the `spec` skill's interview and "Write the spec" sections (this skill owns the gates). Plan format: `.cursor/rules/plan-format.mdc` (include **Done when** per task). Ship: the `ship` skill, with the commit rule above.
