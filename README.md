@@ -1,17 +1,16 @@
 # Heman Skills
 
-Personal Agent Skills for Cursor / Claude Code — **[Approach A](https://github.com/hadhwaryu/heman-skills)**.
+**The coding loop only.** Repo: https://github.com/hadhwaryu/heman-skills
 
-Repo: https://github.com/hadhwaryu/heman-skills
+For reviews, RCA, docs, career, office, and community specialist installs, use **[heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills)** — keep that toolkit separate so the agent is not choosing between two menus for the same job.
 
-## Layers
+## What lives here
 
-1. **Always-on craft** — Karpathy guidelines (`rules/karpathy-guidelines.mdc`, also at `~/.cursor/rules/`). Think, simplify, surgical edits, verify. Not a skill the agent has to pick.
-2. **One coding orchestrator** — `heman-dev` (+ `spec` + `ship`). Lanes, wait-words, Chat, Park/Promote, Hygiene. **Craft inside `heman-dev`** folds TDD, thin slices, doubt on non-trivial claims, security floor, and a done bar (distilled from the specialist skills in this repo).
-3. **Specialists (optional, same repo)** — deepen a phase when named (`idea-refine`, `doubt-driven-development`, `incremental-implementation`, `context-engineering`, `security-and-hardening`, …). They must not replace `heman-dev` / `spec` / `ship`.
-4. **Situational toolkit** — [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) (reviews, RCA, exec briefs, office docs, …). Different jobs, low clash.
+1. **Always-on craft** — Karpathy (`rules/karpathy-guidelines.mdc` → `~/.cursor/rules/`).
+2. **One coding orchestrator** — `heman-dev` (+ `spec` + `ship`). Chat, Park/Promote, Hygiene, wait-words, Craft (thin slices, tests, doubt, security floor, done bar).
+3. **Loop references** — `references/` checklists the Craft section may cite (DoD, testing, security). Not a second skill catalog.
 
-Do **not** install the full specialist catalog or Addy plan/build skills as always-on peers beside `heman-dev`.
+**Not here:** review/RCA/career skills, Addy/Matt specialist packs, `plan-and-loop`. Those stay in heman-agent-skills (and must not replace `heman-dev` on onboarded repos).
 
 ## Install (loop only)
 
@@ -22,13 +21,12 @@ for s in heman-dev spec ship; do
   ln -sfn "$ROOT/$s" "$HOME/.claude/skills/$s"
 done
 
-# Always-on Karpathy (user-level Cursor rule)
 mkdir -p "$HOME/.cursor/rules"
 ln -sfn "$HOME/Desktop/Heman_Projects/heman-skills/rules/karpathy-guidelines.mdc" \
   "$HOME/.cursor/rules/karpathy-guidelines.mdc"
 ```
 
-Optional: symlink a specialist only when you want it invocable by name (still not a second orchestrator).
+Install the toolkit separately via heman-agent-skills `./install.sh` when you want those jobs.
 
 ## heman-dev flow
 
@@ -42,37 +40,32 @@ hotfix + few sentences  →  hygiene → fix/<slug> → Craft patch → Done bar
 
 feature + few sentences →  hygiene → feat/<slug> → sharpen if vague → interview → proposed spec
         →  "specs approved"  →  plan (each task has Done when)
-        →  "plan approved" / "let's build"  →  Craft (slices + tests + doubt + security)
+        →  "plan approved" / "let's build"  →  Craft
         →  Done bar → ship → merge
 ```
 
-Hygiene **reports** dirty/behind and waits; it does not auto-clean. Say `sync main` for the clean/pull/prune ritual (also drops empty local `wip/*`).
+Hygiene **reports** dirty/behind; it does not auto-clean. Say `sync main` for the clean/pull/prune ritual (also drops empty local `wip/*`).
 
-**Promote:** rename `wip/…` → `fix|feat|update|refactor/<slug>` if it has this job's commits; otherwise create the named branch from `main` and delete the empty `wip/*`.
+**Promote:** rename `wip/…` → named branch if it has this job’s commits; else create from `main` and delete empty `wip/*`.
 
 ## Status words
 
 | Waiting | You say |
 |---|---|
 | just talking | `chat` / `ask` / `explain` (or a plain question) |
-| parked on `wip/…` | `hotfix` / `feature` / `update` / `cleanup` (Promotes) |
+| parked on `wip/…` | `hotfix` / `feature` / `update` / `cleanup` |
 | tree dirty / behind | `sync main` |
 | after proposed spec | `specs approved` (writes the plan) |
-| after plan | `plan approved` or `let's build` (same gate — starts build) |
+| after plan | `plan approved` or `let's build` (starts build) |
 | after build / hotfix | `ship` |
 | after PR | **`merge`** (aliases: `continue`, `merge it`, `land it`) |
 | anytime | `where are we` |
 
-## Craft sources (folded into heman-dev)
+## Split at a glance
 
-| Habit in Craft | Deeper skill / ref (optional) |
+| Need | Repo |
 |---|---|
-| Context load order | `context-engineering` |
-| Thin vertical slices | `incremental-implementation` |
-| Red → green tests | `references/testing-patterns.md` |
-| Doubt on non-trivial claims | `doubt-driven-development` |
-| Security floor | `security-and-hardening`, `references/security-checklist.md` |
-| Done bar before ship | `references/definition-of-done.md` |
-| Vague idea before New | `idea-refine` |
+| Ship code with gates | **heman-skills** (`heman-dev`) |
+| Review / RCA / exec / career / office / community depth | **heman-agent-skills** |
 
-Related: `onboard-repo`, `security-audit` (Claude). Broader toolkit: `heman-agent-skills`.
+Related: `onboard-repo`, `security-audit` (Claude).
