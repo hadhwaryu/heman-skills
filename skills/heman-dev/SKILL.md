@@ -227,9 +227,9 @@ Full standing checklist: `references/definition-of-done.md`.
 
 One change type per branch. Tests first. Ask before high-risk paths, new dependencies, or CI / hooks / security config.
 
-This skill owns the loop. Do **not** invoke `plan-and-loop` or Addy `/plan`/`/build` as a peer on an onboarded repo. Do **not** install the full specialist catalog as always-on Cursor skills beside this orchestrator.
+This skill owns the loop. Do **not** invoke `plan-and-loop` or Addy `/plan`/`/build` as a peer on an onboarded repo. Extra skills in **this** repo deepen a phase; they must not replace the gates.
 
-### Specialists (same repo — deepen a phase, never replace the loop)
+### Extra skills (same repo — deepen a phase, never replace the loop)
 
 | When | Read / use |
 |---|---|
