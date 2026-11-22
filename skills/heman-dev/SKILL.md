@@ -117,7 +117,7 @@ Few sentences from them. No plan yet. No code yet.
 
 ### Sharpen (when still a vibe)
 
-If the ask is too vague for testable requirements: one short divergent/convergent pass (who for, success look, day-one vs later, what not to build). Offer a recommended direction. For a full ideation one-pager, use a toolkit skill from [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) (e.g. idea/refine or grill) — then return here for the spec interview. Do not skip straight to a sprawling spec.
+If the ask is too vague for testable requirements: one short divergent/convergent pass (who for, success look, day-one vs later, what not to build). Offer a recommended direction. For a full ideation one-pager, use `idea-refine` — then return here for the spec interview. Do not skip straight to a sprawling spec.
 
 ### Interview
 
@@ -169,7 +169,7 @@ One thread = one job. No new coding lane on unfinished work. No Multitask mid-ga
 
 ## Craft (inside build / hotfix)
 
-Light habits **inside this skill** — not a second orchestrator. For a deep dive, use [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) (or its community installs). Do not copy those specialists into this repo.
+Habits folded from this repo's specialists — **not** a second orchestrator to pick. Deep dive by reading the named skill when the phase needs more than these bullets.
 
 ### Thin slices (incremental)
 
@@ -182,7 +182,7 @@ Light habits **inside this skill** — not a second orchestrator. For a deep div
 
 - Behavior change or bug fix: failing test for the right reason → minimal code → tidy.
 - Test command from `AGENTS.md` / CI. Focused tests in the loop; full suite before `ship`.
-- Never delete, skip, or weaken tests to get green. Optional patterns: `references/testing-patterns.md`.
+- Never delete, skip, or weaken tests to get green. Patterns: `references/testing-patterns.md`.
 
 ### Stop the line
 
@@ -201,7 +201,7 @@ Before that decision stands (and before `Waiting: ship` on a non-trivial change)
 2. **Self-adversary**: how would this be wrong? List 1–3 disproofs.
 3. Fix or accept with a one-line reason.
 
-Skip for mechanical renames, clear one-line fixes, or when they asked for speed over verification. Deeper fresh-context review: toolkit / Matt-style doubt or grill skills from heman-agent-skills.
+Skip for mechanical renames, clear one-line fixes, or when they asked for speed over verification. Full fresh-context review: `doubt-driven-development`.
 
 ### Security floor (every change)
 
@@ -209,7 +209,7 @@ Skip for mechanical renames, clear one-line fixes, or when they asked for speed 
 - Untrusted input at every boundary (HTTP, files, vendor payloads, **LLM output**); validate; escape rendered output.
 - Network: timeout. Retry: ceiling. Ask before new deps, CI/hooks/security config, or high-risk paths.
 - Abuse case: for new inputs/outputs, one sentence on how it could be misused — first test if relevant.
-- Deeper hardening / audit: heman-agent-skills `security-and-hardening` / `security-audit`. Optional checklist: `references/security-checklist.md`.
+- Deeper hardening / audit: `security-and-hardening` or `security-audit`. Checklist: `references/security-checklist.md`.
 
 ### Done bar (before `Waiting: ship`)
 
@@ -227,16 +227,21 @@ Full standing checklist: `references/definition-of-done.md`.
 
 One change type per branch. Tests first. Ask before high-risk paths, new dependencies, or CI / hooks / security config.
 
-This skill owns the **coding loop**. Do **not** invoke `plan-and-loop` or Addy `/plan`/`/build` as a peer on an onboarded repo. Do **not** install toolkit specialists as always-on peers that compete with this orchestrator.
+This skill owns the loop. Do **not** invoke `plan-and-loop` or Addy `/plan`/`/build` as a peer on an onboarded repo. Extra skills in **this** repo deepen a phase; they must not replace the gates.
 
-### Where skills live (keep the split)
+### Extra skills (same repo — deepen a phase, never replace the loop)
 
-| Need | Where |
+| When | Read / use |
 |---|---|
-| Ship code (gates, Chat, Park, Craft) | **This repo** — `heman-dev`, `spec`, `ship` |
-| Loop checklists (DoD, testing, security notes) | **This repo** — `references/` |
-| Review, RCA, exec brief, career, office, community depth | **[heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills)** only |
+| Vague idea before New interview | `idea-refine` |
+| Session context / quality drop | `context-engineering` |
+| Non-trivial claim needs fresh-context review | `doubt-driven-development` |
+| Multi-file slice design detail | `incremental-implementation` |
+| Deep hardening / OWASP | `security-and-hardening` |
+| UI / a11y / performance as the job | `frontend-ui-engineering`, `accessibility-engineering`, `performance-optimization` |
+| Spec / ship procedures | `spec`, `ship` |
+| Reviews, RCA, exec briefs, etc. | [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) |
 
 ## Which file to read
 
-Only in the phase that needs it. Interview/spec shape: `spec` (gates stay here). Plan format: `.cursor/rules/plan-format.mdc` (**Done when** per task). Ship: `ship` skill. Standing DoD / checklists: `references/` in this repo. Everything else: heman-agent-skills.
+Only in the phase that needs it. Interview/spec shape: `spec` (gates stay here). Plan format: `.cursor/rules/plan-format.mdc` (**Done when** per task). Ship: `ship` skill. Standing DoD / checklists: `references/` at the heman-skills repo root.

@@ -1,18 +1,25 @@
 # Heman Skills
 
-**The coding loop only.** Repo: https://github.com/hadhwaryu/heman-skills
+**Your coding pack.** Repo: https://github.com/hadhwaryu/heman-skills
 
-For reviews, RCA, docs, career, office, and community specialist installs, use **[heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills)** — keep that toolkit separate so the agent is not choosing between two menus for the same job.
+Keep this **separate** from [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) (other work: career, RCA, exec briefs, office docs — not this pack).
 
 ## What lives here
 
-1. **Always-on craft** — Karpathy (`rules/karpathy-guidelines.mdc` → `~/.cursor/rules/`).
-2. **One coding orchestrator** — `heman-dev` (+ `spec` + `ship`). Chat, Park/Promote, Hygiene, wait-words, Craft (thin slices, tests, doubt, security floor, done bar).
-3. **Loop references** — `references/` checklists the Craft section may cite (DoD, testing, security). Not a second skill catalog.
+1. **Karpathy** — always-on craft (`rules/karpathy-guidelines.mdc` → `~/.cursor/rules/`).
+2. **Dev loop** — `heman-dev` (+ `spec` + `ship`): Chat, Park/Promote, Hygiene, wait-words, Craft.
+3. **Extra skills you can run while coding** — e.g. `idea-refine`, `doubt-driven-development`, `incremental-implementation`, `context-engineering`, `security-and-hardening`, UI/a11y/performance. They deepen a phase; they do **not** replace `heman-dev`.
+4. **Loop references** — `references/` checklists Craft may cite.
 
-**Not here:** review/RCA/career skills, Addy/Matt specialist packs, `plan-and-loop`. Those stay in heman-agent-skills (and must not replace `heman-dev` on onboarded repos).
+## What does *not* live here
 
-## Install (loop only)
+Reviews, RCA, exec summaries, meeting follow-up, LinkedIn/STAR, office docs, trading pack, community installer — that is **[heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills)**.
+
+Do **not** run `plan-and-loop` (or Addy `/plan`/`/build`) as a peer of `heman-dev` on onboarded repos.
+
+## Install
+
+**Minimum (loop):**
 
 ```bash
 ROOT="$HOME/Desktop/Heman_Projects/heman-skills/skills"
@@ -26,7 +33,7 @@ ln -sfn "$HOME/Desktop/Heman_Projects/heman-skills/rules/karpathy-guidelines.mdc
   "$HOME/.cursor/rules/karpathy-guidelines.mdc"
 ```
 
-Install the toolkit separately via heman-agent-skills `./install.sh` when you want those jobs.
+**Extras:** symlink any other folder under `skills/` the same way when you want it invocable by name.
 
 ## heman-dev flow
 
@@ -44,28 +51,24 @@ feature + few sentences →  hygiene → feat/<slug> → sharpen if vague → in
         →  Done bar → ship → merge
 ```
 
-Hygiene **reports** dirty/behind; it does not auto-clean. Say `sync main` for the clean/pull/prune ritual (also drops empty local `wip/*`).
-
-**Promote:** rename `wip/…` → named branch if it has this job’s commits; else create from `main` and delete empty `wip/*`.
+Hygiene **reports** dirty/behind; say `sync main` to clean. After PR, say **`merge`** (aliases: `continue`, `merge it`, `land it`).
 
 ## Status words
 
 | Waiting | You say |
 |---|---|
-| just talking | `chat` / `ask` / `explain` (or a plain question) |
+| just talking | `chat` / `ask` / `explain` |
 | parked on `wip/…` | `hotfix` / `feature` / `update` / `cleanup` |
 | tree dirty / behind | `sync main` |
-| after proposed spec | `specs approved` (writes the plan) |
-| after plan | `plan approved` or `let's build` (starts build) |
+| after proposed spec | `specs approved` |
+| after plan | `plan approved` or `let's build` |
 | after build / hotfix | `ship` |
-| after PR | **`merge`** (aliases: `continue`, `merge it`, `land it`) |
+| after PR | **`merge`** |
 | anytime | `where are we` |
 
 ## Split at a glance
 
-| Need | Repo |
+| Repo | For |
 |---|---|
-| Ship code with gates | **heman-skills** (`heman-dev`) |
-| Review / RCA / exec / career / office / community depth | **heman-agent-skills** |
-
-Related: `onboard-repo`, `security-audit` (Claude).
+| **heman-skills** | Coding: `heman-dev` + extras you run + Karpathy |
+| **heman-agent-skills** | Other unrelated jobs |
