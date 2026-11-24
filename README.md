@@ -45,8 +45,8 @@ new Agent window / coding intent, lane unclear
 
 hotfix + few sentences  →  hygiene → fix/<slug> → Craft patch → Done bar → ship → merge
 
-feature + few sentences →  hygiene → feat/<slug> → sharpen if vague → interview → proposed spec
-        →  "specs approved"  →  plan (each task has Done when)
+feature + few sentences →  hygiene → wip/… (no feat/ yet) → sharpen if vague → interview → proposed spec
+        →  "specs approved"  →  Promote feat/<slug> from main + plan (each task has Done when)
         →  "plan approved" / "let's build"  →  Craft
         →  Done bar → ship → merge
 ```
