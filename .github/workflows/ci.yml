@@ -1,0 +1,97 @@
+# Merge gates: tests (with coverage floor) and security scans on every PR.
+# Skills pack: pytest when present; bandit only on hook/script Python, not markdown.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Coverage floor. Onboarding sets this to the current baseline.
+  # Raise it as tests are added. Never lower it.
+  COV_MIN: "0"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-cov
+          if [ -f pyproject.toml ]; then
+            pip install -e ".[dev]" || pip install -e . || true
+          fi
+
+      - name: Security tests must exist
+        run: |
+          if [ ! -d tests/security ]; then echo "::error::tests/security is missing"; exit 1; fi
+
+      - name: Tests with coverage floor
+        # Coverage targets come from pyproject.toml (hooks only); COV_MIN kept for kit parity.
+        run: python -m pytest -q --cov-fail-under=${COV_MIN}
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read   # gitleaks lists the PR's commits through the GitHub API
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history so secret scanning sees every commit
+
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"   # no PR-comment permission needed
+          # Free for personal accounts. GitHub orgs need GITLEAKS_LICENSE.
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Static analysis (bandit on hooks and skill scripts only)
+        run: |
+          pip install bandit
+          PATHS=()
+          if [ -d .cursor/hooks ]; then PATHS+=(.cursor/hooks); fi
+          while IFS= read -r d; do PATHS+=("$d"); done < <(find skills -type d -name scripts 2>/dev/null || true)
+          if [ ${#PATHS[@]} -eq 0 ]; then
+            echo "No .cursor/hooks or skills/**/scripts; skipping bandit"
+          else
+            echo "bandit targets: ${PATHS[*]}"
+            bandit -r "${PATHS[@]}" -ll
+          fi
+
+      - name: Dependency vulnerabilities (pip-audit)
+        run: |
+          if [ -f requirements.txt ] || [ -f requirements-dev.txt ]; then
+            python -m pip install --upgrade pip pip-audit
+            [ -f requirements.txt ] && pip install -r requirements.txt
+            [ -f requirements-dev.txt ] && pip install -r requirements-dev.txt
+            pip-audit
+          elif [ -f pyproject.toml ] && grep -qE '^\s*dependencies\s*=' pyproject.toml; then
+            python -m pip install --upgrade pip pip-audit
+            pip install -e . || true
+            pip-audit --skip-editable
+          else
+            echo "No app package requirements (skills pack); skipping pip-audit"
+          fi
