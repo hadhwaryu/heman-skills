@@ -17,7 +17,7 @@ concurrency:
 env:
   # Coverage floor. Onboarding sets this to the current baseline.
   # Raise it as tests are added. Never lower it.
-  COV_MIN: "0"
+  COV_MIN: "79"
 
 jobs:
   tests:
