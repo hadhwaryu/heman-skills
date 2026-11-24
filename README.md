@@ -8,7 +8,7 @@ Keep this **separate** from [heman-agent-skills](https://github.com/hadhwaryu/he
 
 1. **Karpathy** — always-on craft (`rules/karpathy-guidelines.mdc` → `~/.cursor/rules/`).
 2. **Dev loop** — `heman-dev` (+ `spec` + `ship`): Chat, Park/Promote, Hygiene, wait-words, Craft.
-3. **Extra skills you can run while coding** — e.g. `idea-refine`, `doubt-driven-development`, `incremental-implementation`, `context-engineering`, `security-and-hardening`, UI/a11y/performance. They deepen a phase; they do **not** replace `heman-dev`.
+3. **Extra skills you can run while coding** — e.g. `idea-refine`, `doubt-driven-development`, `incremental-implementation`, `context-engineering`, `security-and-hardening`, UI/a11y/performance, **`heman-design`** (`/heman-design` one-shot desk visual pass). They deepen a phase; they do **not** replace `heman-dev`.
 4. **Loop references** — `references/` checklists Craft may cite.
 
 ## What does *not* live here
@@ -34,6 +34,15 @@ ln -sfn "$HOME/Desktop/Heman_Projects/heman-skills/rules/karpathy-guidelines.mdc
 ```
 
 **Extras:** symlink any other folder under `skills/` the same way when you want it invocable by name.
+
+**heman-design (slash-only):**
+
+```bash
+ln -sfn "$ROOT/heman-design" "$HOME/.cursor/skills/heman-design"
+ln -sfn "$ROOT/heman-design" "$HOME/.claude/skills/heman-design"
+```
+
+Then type `/heman-design` in a coding chat.
 
 ## heman-dev flow
 
