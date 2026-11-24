@@ -1,0 +1,8 @@
+# Weekly update PRs for GitHub Actions used by CI.
+# Skills pack has no pip/npm app dependency lock to audit weekly.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
