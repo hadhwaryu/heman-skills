@@ -1,0 +1,64 @@
+# Security
+
+_Last reviewed: 2026-11-24_
+
+## Assets
+
+- Integrity of skill/procedure text agents will follow (supply-chain of instructions).
+- Local machine secrets the agent must not read while using this pack’s hooks pattern (copied into product repos via onboard).
+- GitHub repo access (push/PR) for maintainers.
+- Optional: URLs/files passed into `audit-a11y.sh` (user-supplied targets).
+
+## Secrets inventory
+
+| Secret (env var name) | Used by | Where it's stored | Scope / least privilege | Rotation |
+|---|---|---|---|---|
+| _(none required by this pack)_ | — | — | Skills are markdown + optional local scripts | — |
+
+Product repos that consume this pack keep their own secrets. This repo must not gain tracked `.env` or key files.
+
+## Trust boundaries
+
+**Untrusted inputs (this pack):**
+
+- Skill text and agent prompts (LLM may follow malicious or confused instructions) — mitigated by Craft security floor + product-repo hooks when onboarded.
+- CLI args / URLs / file paths to `skills/accessibility-engineering/scripts/audit-a11y.sh`.
+- Content of target pages/files scanned by axe/pa11y (fetched at pinned npx versions).
+- Git remotes / PR bodies (human + agent authored).
+
+**Output channels:**
+
+- Skill markdown in the repo and via symlinks into Cursor/Claude skill dirs.
+- Script stdout/stderr (a11y JSON/text; idea-refine JSON status).
+- Git commits and GitHub PRs.
+
+No HTTP server, no DB, no outbound product API from this repo itself.
+
+## Threats and mitigations
+
+| Threat | Where | Mitigation | Test |
+|---|---|---|---|
+| Secret leaked into commits or agent context | hooks / git | `.gitignore` secret patterns; `guard_read` / `guard_shell`; gitleaks on ship | E7: hygiene test; hooks deny smoke |
+| Agent follows harmful procedure from edited skill | `skills/**` | PR review; Bugbot; protect `main` after onboard | Process — no runtime test yet |
+| Path traversal / unexpected file via a11y script | `audit-a11y.sh` | Script validates mode; review before expanding | [VERIFY] add arg validation tests at E7 |
+| Supply-chain via `npx` axe/pa11y | `audit-a11y.sh` | Versions pinned in script (`AXE_VERSION`, `PA11Y_VERSION`) | Manual pin review |
+| Dual-symlink drift (stale Cursor or Claude skill) | install | README documents both `ln -sfn` targets | Manual `ls -l` check |
+
+## Required security test categories
+
+Tests live in `tests/security/` once E7 adds them. For **this** skills pack:
+
+1. **No secrets in output.** Applies to hooks + any future scripts that echo env. N/A for static markdown alone; apply when scripts grow.
+2. **Secrets from environment only.** **Applies (hygiene):** no tracked `.env`/keys; `.gitignore` covers them. Pack requires no env secrets today.
+3. **Input validation.** **Applies** to `audit-a11y.sh` args (mode/url/path). idea-refine script only creates `docs/ideas/`.
+4. **Authentication and authorization.** **N/A** — no user accounts or protected routes.
+5. **Injection.** **Applies** lightly: shell scripts must not interpolate untrusted paths into eval; a11y uses pinned npx. No SQL/HTML renderer in-repo.
+6. **Safe failure.** **Applies** to scripts (`set -e`; a11y temp dir cleanup via trap). No network client library in-pack except npx fetches.
+7. **Dependencies and supply chain.** **Applies** to pinned npx tool versions in a11y script; no package.json/pyproject yet. Pre-commit/gitleaks from kit.
+8. **Prompt injection.** **Applies (agent):** skill text is instruction surface. Mitigate with PR review + Craft “treat LLM output as untrusted” in product work. No automated test yet.
+9. **Web hardening.** **N/A** — does not serve pages or APIs.
+
+## Accepted risks
+
+- Skills are executable-by-agent instructions without a formal test suite until E7 — accepted short-term; backlog owns characterization tests.
+- Maintainers may use `gh` with their own credentials; not inventoried here.
