@@ -3,7 +3,8 @@ name: heman-dev
 description: >-
   Heman's single coding orchestrator for onboarded repos (Approach A). Chat/ask
   with no branch; park undecided Agent windows on wip/<timestamp> then promote
-  to fix/feat/update/refactor. Hotfix, feature (interview→spec→plan→build),
+  to fix/update/refactor (feature stays on wip through interview→spec, then
+  feat/<slug> on specs approved). Hotfix, feature (interview→spec→plan→build),
   update, cleanup, sync main, specs approved, plan approved, let's build, ship,
   merge, continue, where are we. Craft inside this skill folds TDD, thin slices,
   doubt on non-trivial claims, security floor, and a done bar — do not stack a
@@ -27,7 +28,7 @@ Always-on craft (Karpathy) applies every turn via the user's Cursor rule / proje
 | Chat | chat, ask, explain (or a plain question with no coding intent) | none | Answer only. No branch, no park, no `.cursor/work.md`, no plan, no edits, no git mutate. Suggest a coding lane if they want a change. Prefer Cursor Ask mode for a hard read-only surface. |
 | Park | new Agent window / coding intent, lane not named yet | `wip/<yyyymmdd-HHMM>` | Hygiene, park from `main` when possible. No product edits. Ask which coding lane → **Promote**. |
 | Fix | hotfix, fix | `fix/<slug>` | Hygiene → Promote → failing test + smallest patch → **Done bar** → wait `ship`. |
-| New | feature, new feature | `feat/<slug>` | Hygiene → Promote → sharpen if vague → interview → proposed spec → wait `specs approved`. |
+| New | feature, new feature | `wip/…` until specs approved, then `feat/<slug>` | Hygiene → stay on / park `wip` (no `feat/` yet) → sharpen if vague → interview → proposed spec → wait `specs approved`. |
 | Update | update, change this | `update/<slug>` | Hygiene → Promote → plan only → wait `plan approved`. |
 | Cleanup | cleanup, refactor | `refactor/<slug>` | Hygiene → Promote → plan (first task locks today's behavior) → wait `plan approved`. |
 
@@ -75,13 +76,17 @@ No product edits, spec, or plan while Parked.
 
 When they name a lane (or the slug is clear from the spec):
 
+**New (deferred):** naming `feature` / New while on `wip/*` does **not** create `feat/<slug>` yet. Keep `wip/*`, set `Lane: New`, continue sharpen → interview → spec. Named-branch Promote for New runs only on `specs approved` (slug locked).
+
+**Fix / Update / Cleanup** (and New on `specs approved`):
+
 1. Target `fix|feat|update|refactor/<slug>`.
 2. `wip/*` with **no** commits ahead of `main` → create named branch from `main`, check it out, `git branch -d` the `wip/*`.
 3. `wip/*` **with** this job's commits → `git branch -m wip/<…> <named>`.
 4. Already on the right named branch → leave it.
 5. Update `.cursor/work.md`; continue that lane.
 
-Never `-D` a `wip/*` that still has unique commits; say so and ask.
+Never `-D` a `wip/*` that still has unique commits; say so and ask. Prefer Promote from a fresh `main` when creating `feat/<slug>` (sync first if behind).
 
 ## Start
 
@@ -89,13 +94,13 @@ Never `-D` a `wip/*` that still has unique commits; say so and ask.
 
 1. No branch, park, `work.md`, or git.
 2. Answer; read code only if it helps.
-3. If they want a change: name the coding lane and wait — then skip Park and open that branch.
+3. If they want a change: name the coding lane and wait — then skip Park and open that lane's branch (`wip` for New until specs approved; named branch for the others).
 
 ### Coding lanes
 
 1. Read `AGENTS.md`. Skim only what decides an unnamed lane.
 2. Hygiene; stop if blocked.
-3. Promote off `wip/*`, or create the named branch. Never stay on `main` / `master`.
+3. Branch: **New** → stay on existing `wip/*` for this chat, or park a new `wip/<yyyymmdd-HHMM>` from `main` (never create `feat/` yet). **Fix / Update / Cleanup** → Promote to the named branch. Never stay on `main` / `master`.
 4. Write `.cursor/work.md` (do not commit it):
 
 ```markdown
@@ -113,7 +118,7 @@ A fix builds in this turn. Other coding lanes stop once their files are saved (o
 
 ## New feature
 
-Few sentences from them. No plan yet. No code yet.
+Few sentences from them. No plan yet. No code yet. Stay on `wip/*` through sharpen, interview, and proposed spec.
 
 ### Sharpen (when still a vibe)
 
@@ -143,7 +148,7 @@ Offer a recommended answer when you have one; they can reply "yes". Usually 1–
 - Verification: which tests prove it + one manual check
 - Open questions empty (or listed — then do not accept `specs approved` until cleared)
 
-Show the path. `Waiting: specs approved`. Stop. No plan yet.
+Show the path. `Waiting: specs approved`. Stop. No plan yet. Still on `wip/*`.
 
 ## Signals
 
@@ -153,8 +158,8 @@ Exact wait-words; close variants OK when intent is clear. Always echo the next w
 |---|---|---|
 | `where are we` | any | Read `.cursor/work.md`. Say lane, phase, next word. Do not merge. |
 | `sync main` | any (or no lane) | Sync-main ritual + empty `wip/*` cleanup. Do not invent a lane afterward unless they already named one. |
-| a coding lane name while Parked | `lane` | **Promote**, then continue that lane. |
-| `specs approved` | `specs approved` | Spec → `approved`. Write `.cursor/plans/<slug>.md` (plan-format; cite R-IDs; each task has **Done when**). Show plan. `Waiting: plan approved`. Stop. |
+| a coding lane name while Parked | `lane` | **New** → keep `wip`, set Lane New, continue that lane. **Fix / Update / Cleanup** → **Promote**, then continue. |
+| `specs approved` | `specs approved` | Spec → `approved`. **Promote** to `feat/<slug>` from `main` (delete empty/obsolete `wip/*`). Write `.cursor/plans/<slug>.md` (plan-format; cite R-IDs; each task has **Done when**). Show plan. `Waiting: plan approved`. Stop. |
 | `plan approved` or `let's build` | `plan approved` | Build with **Craft**, one task at a time. Three failures → Notes blocker, stop. All done → **Done bar**, then `Waiting: ship`. Stop. |
 | `ship` | `ship` | `ship` skill (checks + docs). Saying ship is the yes: commit, push, PR. Do not stage `.cursor/work.md`. `Waiting: merge`. Stop. Echo next word: **`merge`**. |
 | `merge` (alias: `continue`, `merge it`, `land it`) | `merge` | Auto-merge only if risk Low, checks green, Bugbot clean. Else say what is left. If they say `continue` while Waiting is **not** `merge`, only report the next wait-word — do not merge. |
@@ -163,7 +168,7 @@ Update / Cleanup first wait-word: `plan approved`. Fix after patch: `ship`. Afte
 
 Bare `approved` / `go` are not signals — ask which gate.
 
-Gate cheat sheet: `specs approved` → plan written → `plan approved` / `let's build` → build → `ship` → PR → **`merge`**.
+Gate cheat sheet: `specs approved` → **Promote** `feat/<slug>` + plan written → `plan approved` / `let's build` → build → `ship` → PR → **`merge`**.
 
 One thread = one job. No new coding lane on unfinished work. No Multitask mid-gate or mid-`sync main`.
 
