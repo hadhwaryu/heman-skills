@@ -5,3 +5,26 @@
 .env
 .env.*
 !.env.example
+
+# --- dev-kit: secrets ---
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+secrets/
+# --- dev-kit: local tooling ---
+.cursor/kit-updates/
+.venv/
+venv/
+*.egg-info/
+__pycache__/
+*.py[cod]
+# --- dev-kit: test output ---
+playwright-report/
+test-results/
+coverage/
+.coverage

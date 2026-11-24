@@ -1,0 +1,8 @@
+{
+  "setup-worktree-unix": [
+    "python3 -m venv .venv",
+    ".venv/bin/pip install -q -U pip pytest pytest-cov",
+    "test -f pyproject.toml && (.venv/bin/pip install -q -e '.[dev]' || .venv/bin/pip install -q -e .) || true",
+    "cp \"$ROOT_WORKTREE_PATH/.env\" .env 2>/dev/null || true"
+  ]
+}
