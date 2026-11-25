@@ -45,6 +45,7 @@ One change type per PR (dependencies, formatting, refactor, behavior). If a buil
 ## Conventions
 - Each skill: `skills/<name>/SKILL.md` with YAML frontmatter `name` + `description`.
 - `heman-dev` owns the coding loop (lanes, wait-words, Craft); extras deepen a phase only.
+- `humanizer` is a separate human scale (`/humanizer` only). It is not a heman-dev extra. It rewrites a dev-scale file only when the user names it (`update dev of <thing>` or a path).
 - Shared Craft checklists live in `references/`; Karpathy is always-on via `rules/karpathy-guidelines.mdc`.
 
 ## Never do

@@ -31,6 +31,11 @@ flowchart LR
   Build --> Ship --> Merge
 ```
 
+1. **Karpathy** — always-on craft (`rules/karpathy-guidelines.mdc` → `~/.cursor/rules/`).
+2. **Dev loop** — `heman-dev` (+ `spec` + `ship`): Chat, Park/Promote, Hygiene, wait-words, Craft.
+3. **Extra skills you can run while coding** — e.g. `idea-refine`, `doubt-driven-development`, `incremental-implementation`, `context-engineering`, `security-and-hardening`, UI/a11y/performance, **`heman-design`** (`/heman-design` one-shot desk visual pass). They deepen a phase; they do **not** replace `heman-dev`.
+4. **Human scale** — `humanizer` (`/humanizer` only). Rewrites prose you paste, or a file you name. Separate from the dev loop. It does not edit the dev scale unless you say `update dev of <thing>` or give a path.
+5. **Loop references** — `references/` checklists Craft may cite.
 During a build, tasks that do not share files and do not depend on each other run together, at most four at a time. High-risk tasks stay on the parent. `sync main` leaves a `wip/` that was never pushed, including another chat's park.
 
 ## What you say
@@ -94,6 +99,18 @@ flowchart LR
   phase -.-> HD
 ```
 
+Then type `/heman-design` in a coding chat.
+
+**humanizer (human scale, slash-only):**
+
+```bash
+ln -sfn "$ROOT/humanizer" "$HOME/.cursor/skills/humanizer"
+ln -sfn "$ROOT/humanizer" "$HOME/.claude/skills/humanizer"
+```
+
+Then type `/humanizer`. It does not run during the dev loop. To rewrite one dev file, say `update dev of <thing>` in that same request.
+
+## heman-dev flow
 | Skill | Use it when |
 |---|---|
 | `heman-dev` | Any coding chat. Lanes, worktrees, wait-words, Craft. |
@@ -131,6 +148,23 @@ Link any other folder under `skills/` the same way when you want it by name. `he
 
 Tracked in [docs/backlog.md](docs/backlog.md). Next, in that order:
 
+| Waiting | You say |
+|---|---|
+| just talking | `chat` / `ask` / `explain` |
+| parked on `wip/…` | `hotfix` / `feature` / `update` / `cleanup` |
+| tree dirty / behind | `sync main` |
+| after proposed spec | `specs approved` |
+| after plan | `plan approved` or `let's build` |
+| after build / hotfix | `ship` |
+| after PR | **`merge`** |
+| anytime | `where are we` |
+
+## Split at a glance
+
+| Repo | For |
+|---|---|
+| **heman-skills** | Coding loop (`heman-dev` + extras + Karpathy) and a separate human scale (`/humanizer`) |
+| **heman-agent-skills** | Other unrelated jobs |
 - Hook tests so CI meets the coverage floor of 79. The floor stays. The tests job is red until those lines are covered.
 - Procedure tests for the Chat rule and the Craft section.
 - Delete the empty skill folders left from an older layout.
