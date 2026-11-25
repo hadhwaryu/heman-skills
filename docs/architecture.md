@@ -6,6 +6,8 @@ _Last updated: 2026-11-25_
 
 **heman-skills** is Himanshu’s coding pack for agent-assisted software work: the always-on Karpathy craft rule, the `heman-dev` gate loop (`spec` / `ship`), optional specialist skills that deepen a phase, and shared Craft checklists under `references/`. It is not a runnable application. Sibling pack [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) holds non-coding jobs (reviews, RCA, career, office docs, etc.).
 
+`humanizer` is a separate **Human scale** in this repo (`skills/humanizer/`, `/humanizer` only). It does not join the dev loop. It rewrites a dev-scale file only when the user names it.
+
 ## How it works
 
 Agents discover skills by name (symlinked into `~/.cursor/skills` / `~/.claude/skills`). On an onboarded product repo, `heman-dev` owns lanes and wait-words; specialists may be read during a matching phase but must not replace the loop. Karpathy lives as a Cursor rule and is always on.
@@ -68,6 +70,9 @@ flowchart LR
     PC[performance-checklist]
     AC[accessibility-checklist]
   end
+  subgraph human [Human scale — /humanizer only]
+    HZ[humanizer]
+  end
   HD --> SP
   HD --> SH
   extras -.->|read in phase| HD
@@ -89,6 +94,7 @@ flowchart LR
 | `skills/frontend-ui-engineering/` | Production UI specialist |
 | `skills/accessibility-engineering/` | WCAG audit/remediation (+ `scripts/audit-a11y.sh`) |
 | `skills/performance-optimization/` | Perf specialist (+ patterns under its `references/`) |
+| `skills/humanizer/` | Human scale: prose rewrite on `/humanizer` only. Not a dev-loop extra. Edits a dev-scale file only when the user names it (`update dev of <thing>` or a path) |
 | `rules/karpathy-guidelines.mdc` | Always-on craft floor (think / simple / surgical / goal-driven) |
 | `references/` | Shared Craft checklists (DoD, testing, security, perf, a11y) |
 | `docs/` | Kit docs for *this* repo (architecture, security, ops, backlog, features) |
@@ -143,6 +149,7 @@ Empty stub dirs under `skills/` (no `SKILL.md`) are **not** part of the target i
 | `rules/karpathy-guidelines.mdc` | Always-on craft floor | Live only inside a skill |
 | `references/` | Shared checklists | Duplicate long copies inside every skill |
 | Sibling `heman-agent-skills` | Non-coding jobs | Absorb coding orchestration |
+| Human scale (`humanizer`) | Prose rewrite when the user types `/humanizer` | Join heman-dev lanes or extras; edit the dev scale unless the user names the file |
 
 No runtime app modules. Scripts stay colocated under their skill (`scripts/`, skill-local `references/`).
 
@@ -165,3 +172,4 @@ Out of scope for this roadmap: merging packs, moving specialists to/from `heman-
 2026-11-24 · Coding orchestration stays in this repo; non-coding jobs stay in heman-agent-skills · Keep packs separable · Alternatives: one mega-skills repo — rejected per README split.
 2026-11-24 · New feature lane defers `feat/<slug>` until `specs approved` · Slug locked; branch cut from fresh main · Alternatives: Promote to feat at lane start — superseded by PR #5.
 2026-11-24 · Each coding chat gets a linked worktree and a 6-digit random `wip/` id; `feat/<slug>` is still created only on `specs approved`, inside that worktree. Disjoint build tasks fan out to at most 4 subagents; gates stay single-threaded. · Alternatives: unique branch in the shared checkout (still one working tree); fan-out during spec/ship (races the wait-words).
+2026-11-25 · `humanizer` is a separate human scale, invoked only by `/humanizer`. It is not a heman-dev extra. It rewrites a dev-scale file only when the user names the target. · Alternatives: fold it into heman-dev extras — rejected; put it only in heman-agent-skills — rejected because this pack should hold the slash skill beside the dev scale, still unwired.
