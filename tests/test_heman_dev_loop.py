@@ -77,6 +77,21 @@ def test_r13_next_step_is_green_and_last():
     assert "Do not bury the wait-word in a paragraph" in text
 
 
+def test_interview_status_does_not_tick_spec():
+    text = skill_text()
+    assert "Waiting `interview`" in text
+    assert "🟢 **Next:** answer the questions" in text
+    assert "Do not tick Spec proposed until the spec file is written" in text
+
+
+def test_standalone_spec_does_not_fake_park():
+    spec = (ROOT / "skills" / "spec" / "SKILL.md").read_text(encoding="utf-8")
+    assert "do not tick Parked" in spec
+    assert "no worktree yet" in spec
+    skill = skill_text()
+    assert "If this chat has no job worktree, Isolate before Promote" in skill
+
+
 def test_r12_no_implementation_fanout_mid_gate():
     text = skill_text()
     assert "Do not fan out while Waiting is `lane`, `specs approved`, `ship`, or `merge`" in text

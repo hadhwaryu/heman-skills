@@ -65,6 +65,8 @@ Agent reads `skills/heman-dev/SKILL.md`. Scale table picks lane. Isolate opens a
 | R4, R10 | `tests/test_heman_dev_loop.py::test_r10_promote_renames_inside_job_worktree` |
 | R5, R12 | `tests/test_heman_dev_loop.py::test_r12_no_implementation_fanout_mid_gate` |
 | R13 | `tests/test_heman_dev_loop.py::test_r13_next_step_is_green_and_last` |
+| Interview list | `tests/test_heman_dev_loop.py::test_interview_status_does_not_tick_spec` |
+| Standalone spec | `tests/test_heman_dev_loop.py::test_standalone_spec_does_not_fake_park` |
 | R6 | Craft section remains in `skills/heman-dev/SKILL.md` (procedure; no separate assertion yet) |
 | R7 | `tests/test_heman_dev_loop.py::test_r7_job_stays_out_of_primary_checkout` |
 | R8 | `tests/test_heman_dev_loop.py::test_r8_chat_creates_no_worktree` |
