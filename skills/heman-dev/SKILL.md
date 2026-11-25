@@ -58,7 +58,7 @@ When quality drops (wrong patterns, invented APIs): re-read `AGENTS.md` + the fi
 2. If dirty with unrelated work, or wrong branch for the lane: stop. Tell them `sync main` or continue here if the dirt is this job.
 3. Never pull / stash / reset / delete branches unless they said `sync main` (or an explicit git instruction), except deleting an empty/obsolete `wip/*` on Promote. Never mutate git from Chat or from a side chat that only asked a question.
 
-`sync main` runs the user's clean/pull/prune ritual. Before `git branch -d` on a `wip/*` that has no commits beyond `main`, run `git worktree remove` on its linked worktree. If that worktree has uncommitted files, do not force-remove it; name the path and leave it. Then re-state lane and next wait-word.
+`sync main` runs the user's clean/pull/prune ritual. Remove a linked worktree before `git branch -d` only when that ritual already deletes the branch: it is contained in `main` and its upstream is gone. A `wip/*` that was never pushed has no upstream; leave it and name it. Never remove a `wip/*` worktree only because it has no commits ahead of `main`. That checkout is a live Park or New chat, including another chat. Ignored files such as `.cursor/work.md` are not uncommitted, so they are not a reason to delete the worktree. If a worktree the ritual does remove still has uncommitted files, do not force-remove it; name the path and leave it. Then re-state lane and next wait-word.
 
 ## Isolate
 
@@ -75,7 +75,7 @@ Each coding chat works in its own linked git worktree and branch. Do not checkou
 5. `git worktree add -b wip/<id> <path> main` (use `master` if there is no `main`).
 6. Do all further file and git work for this chat in that path. Record `Branch: wip/<id>` and `Worktree: <path>` in `.cursor/work.md` there. Do not commit `work.md`.
 
-**Named lane that skipped Park** (Fix / Update / Cleanup in the first message): same steps, with branch `fix|update|refactor/<slug>` instead of `wip/<id>`. Slug is a short kebab token (letters, numbers, hyphens) already used by Promote. Do not create `feat/` until `specs approved`.
+**Named lane that skipped Park** (Fix / Update / Cleanup in the first message): same steps, with branch `fix|update|refactor/<slug>` instead of `wip/<id>`. The directory still uses the same 6-digit id from step 2, so the path stays `<repo>-wip-<id>`. Slug is a short kebab token (letters, numbers, hyphens). Before `git worktree add`, if `git show-ref --verify --quiet refs/heads/<named>` succeeds, or `git worktree list` already shows `<named>`, stop and name that branch. Do not add a second worktree onto it. Do not create `feat/` until `specs approved`.
 
 If the sibling directory is not writable, stop and say so. Do not create the worktree inside the repo.
 
@@ -179,10 +179,10 @@ Exact wait-words; close variants OK when intent is clear. Always echo the next w
 | They say | Only when Waiting is | Agent does |
 |---|---|---|
 | `where are we` | any | Read `.cursor/work.md`. Say lane, phase, next word. Do not merge. |
-| `sync main` | any (or no lane) | Sync-main ritual + empty `wip/*` cleanup. Do not invent a lane afterward unless they already named one. |
+| `sync main` | any (or no lane) | User's sync-main ritual. Leave a `wip/*` that was never pushed, including another chat's park. Do not invent a lane afterward unless they already named one. |
 | a coding lane name while Parked | `lane` | **New** → keep `wip`, set Lane New, continue that lane. **Fix / Update / Cleanup** → **Promote**, then continue. |
-| `specs approved` | `specs approved` | Spec → `approved`. **Promote** to `feat/<slug>` inside the job worktree (from `main` only when `wip` has no commits of its own; otherwise `git branch -m`). Delete an empty/obsolete `wip/*`. Do not create `feat/` before this word. Write `.cursor/plans/<slug>.md` (plan-format; cite R-IDs; each task has **Done when**; mark tasks that do not share files `[parallel]`). Show plan. `Waiting: plan approved`. Stop. |
-| `plan approved` or `let's build` | `plan approved` | Build with **Craft**. **Fan-out** runs disjoint `[parallel]` tasks together; every other task is one at a time. Three failures → Notes blocker, stop. All done → **Done bar**, then `Waiting: ship`. Stop. |
+| `specs approved` | `specs approved` | Spec → `approved`. **Promote** to `feat/<slug>` inside the job worktree (from `main` only when `wip` has no commits of its own; otherwise `git branch -m`). Delete an empty/obsolete `wip/*`. Do not create `feat/` before this word. Write `.cursor/plans/<slug>.md` (plan-format; cite R-IDs; each task has **Done when**; mark a task `[parallel]` only when it does not share files and it does not depend on another task). Show plan. `Waiting: plan approved`. Stop. |
+| `plan approved` or `let's build` | `plan approved` | Build with **Craft**. **Fan-out** runs `[parallel]` tasks that do not share files and do not depend on another task; every other task is one at a time. Three failures → Notes blocker, stop. All done → **Done bar**, then `Waiting: ship`. Stop. |
 | `ship` | `ship` | `ship` skill (checks + docs). Saying ship is the yes: commit, push, PR. Do not stage `.cursor/work.md`. `Waiting: merge`. Stop. Echo next word: **`merge`**. |
 | `merge` (alias: `continue`, `merge it`, `land it`) | `merge` | Auto-merge only if risk Low, checks green, Bugbot clean. Else say what is left. If they say `continue` while Waiting is **not** `merge`, only report the next wait-word — do not merge. |
 
@@ -196,11 +196,11 @@ One thread = one job, one branch, one worktree. No new coding lane on unfinished
 
 ## Fan-out (big builds)
 
-A large task is a plan with two or more tasks that do not share files and do not depend on each other. Speed comes from running that wave together after the gate, not from skipping the gate. When writing the plan, mark those tasks `[parallel]`. If the tag is missing but the files are disjoint, treat them as `[parallel]` anyway.
+A large task is a plan with two or more tasks that do not share files and do not depend on each other. Speed comes from running that wave together after the gate, not from skipping the gate. When writing the plan, mark a task `[parallel]` only when it does not share files and it does not depend on another task. If the tag is missing, use that same test. A task that depends on an earlier task stays on the parent even when the files do not overlap.
 
 On `plan approved` / `let's build` only:
 
-1. Group `[parallel]` tasks that are not marked ⚠ (high-risk path) into waves. Spawn one subagent per task, at most 4 at a time. Further tasks wait for the next wave.
+1. Group `[parallel]` tasks that are not marked ⚠ (high-risk path) and that do not depend on an unfinished task. Spawn one subagent per task in that set, at most 4 at a time. Further tasks wait for the next wave.
 2. Each subagent gets only its task, its files, and the test command. It writes the failing test first, then the code, in this job's worktree. It does not commit, push, checkout, create a branch or worktree, read secrets or `.env`, or edit files outside its task.
 3. The parent waits, runs that task's Check, and ticks the plan only if the check passes. Three failures → Notes, stop that task (do not keep spawning it).
 4. Tasks that share files, depend on an earlier task, or touch a high-risk path run on the parent, one at a time, after the waves they depend on.
