@@ -2,9 +2,11 @@
 name: heman-dev
 description: >-
   Heman's single coding orchestrator for onboarded repos (Approach A). Chat/ask
-  with no branch; park undecided Agent windows on wip/<timestamp> then promote
-  to fix/update/refactor (feature stays on wip through interview→spec, then
-  feat/<slug> on specs approved). Hotfix, feature (interview→spec→plan→build),
+  with no branch and no worktree; park a new Agent window in its own git
+  worktree on wip/<6-digit random> (new id if that branch exists) then promote
+  to fix/update/refactor. Feature stays on that wip through interview→spec,
+  then feat/<slug> on specs approved, same worktree. During build, independent
+  plan tasks fan out to subagents. Hotfix, feature (interview→spec→plan→build),
   update, cleanup, sync main, specs approved, plan approved, let's build, ship,
   merge, continue, where are we. Craft inside this skill folds TDD, thin slices,
   doubt on non-trivial claims, security floor, and a done bar — do not stack a
@@ -13,7 +15,7 @@ description: >-
 
 # Heman Dev
 
-Stay in Agent mode. Do not switch modes. For coding lanes: leave `main` first (park or named branch), then the lane. For Chat: no branch.
+Stay in Agent mode. Do not switch modes. For coding lanes: leave the shared primary checkout first (own worktree on a park or named branch), then the lane. For Chat: no branch and no worktree. Chat never creates a worktree or a branch.
 
 If the repo has no `AGENTS.md` and the lane is a coding lane, say to onboard the repo first and stop. Chat may answer without onboarding. A full-repo security audit belongs to `security-audit`; deep hardening to `security-and-hardening` when that is the named job.
 
@@ -25,12 +27,12 @@ Always-on craft (Karpathy) applies every turn via the user's Cursor rule / proje
 
 | Lane | They say | Branch | Then |
 |---|---|---|---|
-| Chat | chat, ask, explain (or a plain question with no coding intent) | none | Answer only. No branch, no park, no `.cursor/work.md`, no plan, no edits, no git mutate. Suggest a coding lane if they want a change. Prefer Cursor Ask mode for a hard read-only surface. |
-| Park | new Agent window / coding intent, lane not named yet | `wip/<yyyymmdd-HHMM>` | Hygiene, park from `main` when possible. No product edits. Ask which coding lane → **Promote**. |
-| Fix | hotfix, fix | `fix/<slug>` | Hygiene → Promote → failing test + smallest patch → **Done bar** → wait `ship`. |
-| New | feature, new feature | `wip/…` until specs approved, then `feat/<slug>` | Hygiene → stay on / park `wip` (no `feat/` yet) → sharpen if vague → interview → proposed spec → wait `specs approved`. |
-| Update | update, change this | `update/<slug>` | Hygiene → Promote → plan only → wait `plan approved`. |
-| Cleanup | cleanup, refactor | `refactor/<slug>` | Hygiene → Promote → plan (first task locks today's behavior) → wait `plan approved`. |
+| Chat | chat, ask, explain (or a plain question with no coding intent) | none | Answer only. No branch, no worktree, no park, no `.cursor/work.md`, no plan, no edits, no git mutate. Suggest a coding lane if they want a change. Prefer Cursor Ask mode for a hard read-only surface. |
+| Park | new Agent window / coding intent, lane not named yet | `wip/<6-digit random>` in a new worktree | Hygiene, park from `main` when possible. No product edits. Ask which coding lane → **Promote**. |
+| Fix | hotfix, fix | `fix/<slug>` in the job worktree | Hygiene → Promote → failing test + smallest patch → **Done bar** → wait `ship`. |
+| New | feature, new feature | `wip/<random>` worktree until specs approved, then `feat/<slug>` in that same worktree | Hygiene → stay on / park `wip` (no `feat/` yet) → sharpen if vague → interview → proposed spec → wait `specs approved`. |
+| Update | update, change this | `update/<slug>` in the job worktree | Hygiene → Promote → plan only → wait `plan approved`. |
+| Cleanup | cleanup, refactor | `refactor/<slug>` in the job worktree | Hygiene → Promote → plan (first task locks today's behavior) → wait `plan approved`. |
 
 A fix that needs a new concept, a new data shape, or more than about three files becomes New before more code is written.
 
@@ -56,7 +58,26 @@ When quality drops (wrong patterns, invented APIs): re-read `AGENTS.md` + the fi
 2. If dirty with unrelated work, or wrong branch for the lane: stop. Tell them `sync main` or continue here if the dirt is this job.
 3. Never pull / stash / reset / delete branches unless they said `sync main` (or an explicit git instruction), except deleting an empty/obsolete `wip/*` on Promote. Never mutate git from Chat or from a side chat that only asked a question.
 
-`sync main` runs the user's clean/pull/prune ritual and `-d`s local `wip/*` with no commits beyond `main`. Then re-state lane and next wait-word.
+`sync main` runs the user's clean/pull/prune ritual. Before `git branch -d` on a `wip/*` that has no commits beyond `main`, run `git worktree remove` on its linked worktree. If that worktree has uncommitted files, do not force-remove it; name the path and leave it. Then re-state lane and next wait-word.
+
+## Isolate
+
+Each coding chat works in its own linked git worktree and branch. Do not checkout the job branch in the primary worktree (the checkout other chats share). A timestamp-only `wip/` name is not enough: two chats in the same minute, or a branch already checked out, still clash.
+
+**Already isolated.** If this process is already in a linked worktree whose branch is not `main` / `master`, and `.cursor/work.md` records that branch for this chat (or this session was given its own worktree and branch), stay there. Do not stack a second worktree.
+
+**New temporary wip** (Park, or New before specs approved, when this chat has no worktree yet):
+
+1. Hygiene; stop if blocked. Only if the primary checkout has uncommitted files for this job and they said continue here: stay in that checkout, say other chats can clash, and do not run `git worktree add`. A clean tree does not use this exception.
+2. Pick a 6-digit id: `python3 -c 'import secrets; print(secrets.randbelow(900000) + 100000)'`.
+3. If `git show-ref --verify --quiet refs/heads/wip/<id>` succeeds, or the worktree path already exists, pick another id.
+4. The id must match `^[0-9]{6}$` before it is used. Path is a sibling of the repo, not inside it: `"$(dirname "$root")/$(basename "$root")-wip-<id>"` where `root` is `git rev-parse --show-toplevel`. Quote the path. Do not put user text in the worktree path. Keep this directory after Promote. Do not move it onto a branch slug.
+5. `git worktree add -b wip/<id> <path> main` (use `master` if there is no `main`).
+6. Do all further file and git work for this chat in that path. Record `Branch: wip/<id>` and `Worktree: <path>` in `.cursor/work.md` there. Do not commit `work.md`.
+
+**Named lane that skipped Park** (Fix / Update / Cleanup in the first message): same steps, with branch `fix|update|refactor/<slug>` instead of `wip/<id>`. Slug is a short kebab token (letters, numbers, hyphens) already used by Promote. Do not create `feat/` until `specs approved`.
+
+If the sibling directory is not writable, stop and say so. Do not create the worktree inside the repo.
 
 ## Park and Promote
 
@@ -65,54 +86,55 @@ When quality drops (wrong patterns, invented APIs): re-read `AGENTS.md` + the fi
 ### Park
 
 1. Hygiene; stop if blocked.
-2. Keep existing `wip/*` for this chat if `.cursor/work.md` says so.
-3. Else: `git checkout -b wip/<yyyymmdd-HHMM>` from `main` when clean (or current HEAD if they said continue here). Never stay on `main`.
-4. `.cursor/work.md`: `Lane: Park`, `Branch: wip/...`, `Waiting: lane`. Do not commit it.
-5. One line: park branch + ask which coding lane.
+2. Keep the existing worktree and `wip/*` for this chat if `.cursor/work.md` says so.
+3. Else run **New temporary wip** under Isolate. Never stay on `main` in the primary worktree, except Isolate's continue-here case (dirty job files they asked to keep).
+4. `.cursor/work.md`: `Lane: Park`, `Branch: wip/<id>`, `Worktree: <path>`, `Waiting: lane`. Do not commit it.
+5. One line: park branch, worktree path, and ask which coding lane.
 
 No product edits, spec, or plan while Parked.
 
 ### Promote
 
-When they name a lane (or the slug is clear from the spec):
+When they name a lane (or the slug is clear from the spec). Promote inside the job worktree. Do not checkout the named branch in the primary worktree.
 
-**New (deferred):** naming `feature` / New while on `wip/*` does **not** create `feat/<slug>` yet. Keep `wip/*`, set `Lane: New`, continue sharpen → interview → spec. Named-branch Promote for New runs only on `specs approved` (slug locked).
+**New (deferred):** naming `feature` / New while on `wip/*` does **not** create `feat/<slug>` yet. Keep `wip/*` and its worktree, set `Lane: New`, continue sharpen → interview → spec. Named-branch Promote for New runs only on `specs approved` (slug locked).
 
 **Fix / Update / Cleanup** (and New on `specs approved`):
 
 1. Target `fix|feat|update|refactor/<slug>`.
-2. `wip/*` with **no** commits ahead of `main` → create named branch from `main`, check it out, `git branch -d` the `wip/*`.
-3. `wip/*` **with** this job's commits → `git branch -m wip/<…> <named>`.
+2. `wip/*` with **no** commits ahead of `main` → inside the job worktree, `git checkout -b <named> main` (uncommitted job files stay in the worktree), then `git branch -d` the old `wip/<id>` if nothing else has it checked out. This is the path that starts `feat/<slug>` from `main`.
+3. `wip/*` **with** this job's commits → inside the job worktree, `git branch -m <named>`. Do not recreate that branch from `main`; that would drop the commits.
 4. Already on the right named branch → leave it.
-5. Update `.cursor/work.md`; continue that lane.
+5. Update `.cursor/work.md` (`Branch`, `Worktree`); continue that lane. The worktree directory stays the sibling path from Isolate.
 
-Never `-D` a `wip/*` that still has unique commits; say so and ask. Prefer Promote from a fresh `main` when creating `feat/<slug>` (sync first if behind).
+Never `-D` a `wip/*` that still has unique commits; say so and ask. Sync first if `main` is behind before creating `feat/<slug>` on the no-commit path.
 
 ## Start
 
 ### Chat
 
-1. No branch, park, `work.md`, or git.
+1. No branch, no worktree, no park, no `work.md`, no git.
 2. Answer; read code only if it helps.
-3. If they want a change: name the coding lane and wait — then skip Park and open that lane's branch (`wip` for New until specs approved; named branch for the others).
+3. If coding intent is clear and the lane is unnamed, Park (new `wip/<id>` worktree) in this turn. If they name the lane in the same turn, skip the Park question and open that lane's worktree (`wip/<id>` for New until specs approved; named branch for Fix / Update / Cleanup). Do not checkout that branch in the primary worktree.
 
 ### Coding lanes
 
 1. Read `AGENTS.md`. Skim only what decides an unnamed lane.
 2. Hygiene; stop if blocked.
-3. Branch: **New** → stay on existing `wip/*` for this chat, or park a new `wip/<yyyymmdd-HHMM>` from `main` (never create `feat/` yet). **Fix / Update / Cleanup** → Promote to the named branch. Never stay on `main` / `master`.
-4. Write `.cursor/work.md` (do not commit it):
+3. Branch: **New** → stay on this chat's existing `wip/*` worktree, or run **New temporary wip** (never create `feat/` yet). **Fix / Update / Cleanup** → Isolate or Promote to the named branch in the job worktree. Never stay on `main` / `master` in the primary worktree.
+4. Write `.cursor/work.md` in the job worktree (do not commit it):
 
 ```markdown
 Lane:
 Phase:
 Branch:
+Worktree:
 Waiting:
 Spec:
 Plan:
 ```
 
-5. One line: lane, branch, next wait-word.
+5. One line: lane, branch, worktree path, next wait-word.
 
 A fix builds in this turn. Other coding lanes stop once their files are saved (or New once the interview starts).
 
@@ -159,8 +181,8 @@ Exact wait-words; close variants OK when intent is clear. Always echo the next w
 | `where are we` | any | Read `.cursor/work.md`. Say lane, phase, next word. Do not merge. |
 | `sync main` | any (or no lane) | Sync-main ritual + empty `wip/*` cleanup. Do not invent a lane afterward unless they already named one. |
 | a coding lane name while Parked | `lane` | **New** → keep `wip`, set Lane New, continue that lane. **Fix / Update / Cleanup** → **Promote**, then continue. |
-| `specs approved` | `specs approved` | Spec → `approved`. **Promote** to `feat/<slug>` from `main` (delete empty/obsolete `wip/*`). Write `.cursor/plans/<slug>.md` (plan-format; cite R-IDs; each task has **Done when**). Show plan. `Waiting: plan approved`. Stop. |
-| `plan approved` or `let's build` | `plan approved` | Build with **Craft**, one task at a time. Three failures → Notes blocker, stop. All done → **Done bar**, then `Waiting: ship`. Stop. |
+| `specs approved` | `specs approved` | Spec → `approved`. **Promote** to `feat/<slug>` inside the job worktree (from `main` only when `wip` has no commits of its own; otherwise `git branch -m`). Delete an empty/obsolete `wip/*`. Do not create `feat/` before this word. Write `.cursor/plans/<slug>.md` (plan-format; cite R-IDs; each task has **Done when**; mark tasks that do not share files `[parallel]`). Show plan. `Waiting: plan approved`. Stop. |
+| `plan approved` or `let's build` | `plan approved` | Build with **Craft**. **Fan-out** runs disjoint `[parallel]` tasks together; every other task is one at a time. Three failures → Notes blocker, stop. All done → **Done bar**, then `Waiting: ship`. Stop. |
 | `ship` | `ship` | `ship` skill (checks + docs). Saying ship is the yes: commit, push, PR. Do not stage `.cursor/work.md`. `Waiting: merge`. Stop. Echo next word: **`merge`**. |
 | `merge` (alias: `continue`, `merge it`, `land it`) | `merge` | Auto-merge only if risk Low, checks green, Bugbot clean. Else say what is left. If they say `continue` while Waiting is **not** `merge`, only report the next wait-word — do not merge. |
 
@@ -170,7 +192,20 @@ Bare `approved` / `go` are not signals — ask which gate.
 
 Gate cheat sheet: `specs approved` → **Promote** `feat/<slug>` + plan written → `plan approved` / `let's build` → build → `ship` → PR → **`merge`**.
 
-One thread = one job. No new coding lane on unfinished work. No Multitask mid-gate or mid-`sync main`.
+One thread = one job, one branch, one worktree. No new coding lane on unfinished work. Implementation subagents run only under **Fan-out**. Do not fan out while Waiting is `lane`, `specs approved`, `ship`, or `merge`. Do not fan out during `sync main`.
+
+## Fan-out (big builds)
+
+A large task is a plan with two or more tasks that do not share files and do not depend on each other. Speed comes from running that wave together after the gate, not from skipping the gate. When writing the plan, mark those tasks `[parallel]`. If the tag is missing but the files are disjoint, treat them as `[parallel]` anyway.
+
+On `plan approved` / `let's build` only:
+
+1. Group `[parallel]` tasks that are not marked ⚠ (high-risk path) into waves. Spawn one subagent per task, at most 4 at a time. Further tasks wait for the next wave.
+2. Each subagent gets only its task, its files, and the test command. It writes the failing test first, then the code, in this job's worktree. It does not commit, push, checkout, create a branch or worktree, read secrets or `.env`, or edit files outside its task.
+3. The parent waits, runs that task's Check, and ticks the plan only if the check passes. Three failures → Notes, stop that task (do not keep spawning it).
+4. Tasks that share files, depend on an earlier task, or touch a high-risk path run on the parent, one at a time, after the waves they depend on.
+
+Read-only survey subagents are allowed during interview when the code spans multiple modules. They do not edit files and they do not mutate git. A hotfix that is one patch does not fan out.
 
 ## Craft (inside build / hotfix)
 
@@ -180,7 +215,7 @@ Habits folded from this repo's specialists — **not** a second orchestrator to 
 
 - One plan task ≈ one behavior, ~1–3 files, leave the system testable after each task.
 - Prefer vertical slices (one path through) over horizontal layers.
-- Tempted to write a large dump before testing → split the task in the plan instead.
+- Tempted to write a large dump before testing → split the task in the plan instead. Disjoint tasks stay one behavior each; **Fan-out** runs them together.
 - Do not commit unless they said `ship` (or an explicit commit ask); "slice done" means tests green + task ticked, not a git commit mid-loop.
 
 ### Tests first (red → green)

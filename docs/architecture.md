@@ -21,14 +21,14 @@ flowchart TB
 
   subgraph loop [Coding loop on an onboarded product repo]
     Chat[Chat / ask — no branch]
-    Park[Park wip/timestamp]
+    Park[Park worktree wip/random]
     Fix[fix/slug]
     New[New: wip through spec]
     Upd[update/slug]
     Cln[refactor/slug]
     SpecGate[specs approved → feat/slug + plan]
     PlanGate[plan approved / let's build]
-    Craft[Craft: TDD · slices · doubt · security · Done bar]
+    Craft[Craft + fan-out of disjoint tasks]
     Ship[ship → PR]
     Merge[merge]
     Chat -.-> Park
@@ -78,7 +78,7 @@ flowchart LR
 
 | Path | Responsibility |
 |---|---|
-| `skills/heman-dev/` | Orchestrator: Chat, Park/Promote, Hygiene, New/Fix/Update/Cleanup, wait-words, Craft |
+| `skills/heman-dev/` | Orchestrator: Chat, Isolate (worktree + random wip), Park/Promote, Hygiene, New/Fix/Update/Cleanup, wait-words, Craft, build fan-out |
 | `skills/spec/` | Spec interview shape and `docs/features/<slug>.md` writing (gates stay in heman-dev) |
 | `skills/ship/` | Verify → docs → commit → push → PR |
 | `skills/idea-refine/` | Pre-spec ideation when the ask is still a vibe |
@@ -164,3 +164,4 @@ Out of scope for this roadmap: merging packs, moving specialists to/from `heman-
 2026-11-24 · Stack treated as `other` (docs/skills pack, not python/node app) · No application runtime; kit flags omit `--web` / `--deploy` · Alternatives: pretend Node/Python just for CI — rejected as misleading.
 2026-11-24 · Coding orchestration stays in this repo; non-coding jobs stay in heman-agent-skills · Keep packs separable · Alternatives: one mega-skills repo — rejected per README split.
 2026-11-24 · New feature lane defers `feat/<slug>` until `specs approved` · Slug locked; branch cut from fresh main · Alternatives: Promote to feat at lane start — superseded by PR #5.
+2026-11-24 · Each coding chat gets a linked worktree and a 6-digit random `wip/` id; `feat/<slug>` is still created only on `specs approved`, inside that worktree. Disjoint build tasks fan out to at most 4 subagents; gates stay single-threaded. · Alternatives: unique branch in the shared checkout (still one working tree); fan-out during spec/ship (races the wait-words).
