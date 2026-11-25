@@ -6,7 +6,8 @@ Tags: bug · gap · debt · security · refactor · ops. Priority: P1 (next) →
 | Pri | Tag | Item | Where | Notes |
 |---|---|---|---|---|
 | P1 | gap | Expand README: flow diagrams, skill-set explanation | `README.md` | User Feature after onboard; `/spec` → Plan → Build → `/ship` |
-| P1 | gap | Procedure/checklist tests for feature R* beyond hygiene | `tests/` | E7 covered frontmatter + hooks + secret hygiene |
+| P2 | gap | Procedure tests for heman-dev R1 and R6 (Chat no-edit, Craft section) beyond the isolation locks | `tests/test_heman_dev_loop.py` | R2 and R7–R12 are locked; R1/R6 still prose-only |
+| P1 | bug | CI `COV_MIN` is 79 but hook coverage measures 70 (default-allow branch and `__main__` in `guard_read` / `guard_shell` untested). Floor was raised in #11; the confirming run was cancelled and `main` CI is red. | `.github/workflows/ci.yml`, `.cursor/hooks/` | Do not lower the floor here. Separate test PR. |
 | P2 | refactor | Delete empty skill stub directories | `skills/{ami,api-and-interface-design,browser-testing-with-devtools,code-review-and-quality,code-simplification,debugging-and-error-recovery,test-driven-development}/` | Roadmap R1; cleanup PR only |
 | P2 | debt | Assert every extra SKILL.md has heman-dev orchestration banner | `tests/` | coding-specialists R1 |
 | P2 | verify | Document PATH tools for a11y/idea-refine scripts | `docs/operations.md` | [VERIFY] |

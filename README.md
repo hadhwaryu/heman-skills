@@ -50,13 +50,13 @@ Then type `/heman-design` in a coding chat.
 chat / ask / explain     →  answer only (no branch, no park, no edits, no git)
 
 new Agent window / coding intent, lane unclear
-        →  hygiene → wip/<timestamp> (Park) → you name the lane → Promote
+        →  hygiene → new worktree on wip/<6-digit random> (Park) → you name the lane → Promote
 
-hotfix + few sentences  →  hygiene → fix/<slug> → Craft patch → Done bar → ship → merge
+hotfix + few sentences  →  hygiene → worktree on fix/<slug> → Craft patch → Done bar → ship → merge
 
-feature + few sentences →  hygiene → wip/… (no feat/ yet) → sharpen if vague → interview → proposed spec
-        →  "specs approved"  →  Promote feat/<slug> from main + plan (each task has Done when)
-        →  "plan approved" / "let's build"  →  Craft
+feature + few sentences →  hygiene → worktree on wip/<random> (no feat/ yet) → sharpen if vague → interview → proposed spec
+        →  "specs approved"  →  Promote feat/<slug> in that worktree + plan (each task has Done when)
+        →  "plan approved" / "let's build"  →  Craft; disjoint tasks fan out to subagents
         →  Done bar → ship → merge
 ```
 
