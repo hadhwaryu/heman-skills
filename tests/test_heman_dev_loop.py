@@ -68,6 +68,15 @@ def test_named_lane_checks_existing_branch():
     assert "same 6-digit id" in text
 
 
+def test_r13_next_step_is_green_and_last():
+    text = skill_text()
+    assert 'style="color:#3fb950"' in text
+    assert "🟢 **Next:** say" in text
+    assert "**Now:**" in text
+    assert "The Next line is the last line of the reply" in text
+    assert "Do not bury the wait-word in a paragraph" in text
+
+
 def test_r12_no_implementation_fanout_mid_gate():
     text = skill_text()
     assert "Do not fan out while Waiting is `lane`, `specs approved`, `ship`, or `merge`" in text

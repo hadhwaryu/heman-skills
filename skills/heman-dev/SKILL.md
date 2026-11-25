@@ -58,7 +58,7 @@ When quality drops (wrong patterns, invented APIs): re-read `AGENTS.md` + the fi
 2. If dirty with unrelated work, or wrong branch for the lane: stop. Tell them `sync main` or continue here if the dirt is this job.
 3. Never pull / stash / reset / delete branches unless they said `sync main` (or an explicit git instruction), except deleting an empty/obsolete `wip/*` on Promote. Never mutate git from Chat or from a side chat that only asked a question.
 
-`sync main` runs the user's clean/pull/prune ritual. Remove a linked worktree before `git branch -d` only when that ritual already deletes the branch: it is contained in `main` and its upstream is gone. A `wip/*` that was never pushed has no upstream; leave it and name it. Never remove a `wip/*` worktree only because it has no commits ahead of `main`. That checkout is a live Park or New chat, including another chat. Ignored files such as `.cursor/work.md` are not uncommitted, so they are not a reason to delete the worktree. If a worktree the ritual does remove still has uncommitted files, do not force-remove it; name the path and leave it. Then re-state lane and next wait-word.
+`sync main` runs the user's clean/pull/prune ritual. Remove a linked worktree before `git branch -d` only when that ritual already deletes the branch: it is contained in `main` and its upstream is gone. A `wip/*` that was never pushed has no upstream; leave it and name it. Never remove a `wip/*` worktree only because it has no commits ahead of `main`. That checkout is a live Park or New chat, including another chat. Ignored files such as `.cursor/work.md` are not uncommitted, so they are not a reason to delete the worktree. If a worktree the ritual does remove still has uncommitted files, do not force-remove it; name the path and leave it. Then end with the **Status block**.
 
 ## Isolate
 
@@ -89,7 +89,7 @@ If the sibling directory is not writable, stop and say so. Do not create the wor
 2. Keep the existing worktree and `wip/*` for this chat if `.cursor/work.md` says so.
 3. Else run **New temporary wip** under Isolate. Never stay on `main` in the primary worktree, except Isolate's continue-here case (dirty job files they asked to keep).
 4. `.cursor/work.md`: `Lane: Park`, `Branch: wip/<id>`, `Worktree: <path>`, `Waiting: lane`. Do not commit it.
-5. One line: park branch, worktree path, and ask which coding lane.
+5. End with the **Status block**. **Now** is Park and the new branch. **Next** is the lane words. Include the worktree path on this turn.
 
 No product edits, spec, or plan while Parked.
 
@@ -134,7 +134,7 @@ Spec:
 Plan:
 ```
 
-5. One line: lane, branch, worktree path, next wait-word.
+5. End with the **Status block**. Include the worktree path on this line only when this turn created it.
 
 A fix builds in this turn. Other coding lanes stop once their files are saved (or New once the interview starts).
 
@@ -170,21 +170,44 @@ Offer a recommended answer when you have one; they can reply "yes". Usually 1–
 - Verification: which tests prove it + one manual check
 - Open questions empty (or listed — then do not accept `specs approved` until cleared)
 
-Show the path. `Waiting: specs approved`. Stop. No plan yet. Still on `wip/*`.
+Show the path. `Waiting: specs approved`. Stop. No plan yet. Still on `wip/*`. End with the **Status block**.
 
 ## Signals
 
-Exact wait-words; close variants OK when intent is clear. Always echo the next wait-word in one line.
+Exact wait-words; close variants OK when intent is clear. End the reply with the **Status block**. Do not bury the wait-word in a paragraph.
+
+## Status block
+
+Every coding turn ends with this block. Chat does not. The Next line is the last line of the reply. Nothing follows it.
+
+```markdown
+**Now:** <lane> · <phase already done> · `<branch>`
+
+<span style="color:#3fb950">🟢 **Next:** say `<exact wait-word>`</span>
+```
+
+- **Now** is what is already true: lane, the phase that finished, branch. One short line. Add the worktree path only on the turn that created the worktree.
+- **Next** is the only ask. Green and bold. The exact wait-word, and nothing else on that line.
+- Two legal words at one gate go on that same green line (`plan approved` or `let's build`).
+- `where are we` prints this block and stops.
+
+| Waiting | Now (already done) | Next (they say) |
+|---|---|---|
+| `lane` | Park · parked · `wip/<id>` | `feature`, `hotfix`, `update`, or `cleanup` |
+| `specs approved` | New · spec proposed · branch | `specs approved` |
+| `plan approved` | lane · plan written · branch | `plan approved` or `let's build` |
+| `ship` | lane · build done · branch | `ship` |
+| `merge` | lane · PR open · branch | `merge` |
 
 | They say | Only when Waiting is | Agent does |
 |---|---|---|
-| `where are we` | any | Read `.cursor/work.md`. Say lane, phase, next word. Do not merge. |
+| `where are we` | any | Read `.cursor/work.md`. Print the **Status block** only. Do not merge. |
 | `sync main` | any (or no lane) | User's sync-main ritual. Leave a `wip/*` that was never pushed, including another chat's park. Do not invent a lane afterward unless they already named one. |
 | a coding lane name while Parked | `lane` | **New** → keep `wip`, set Lane New, continue that lane. **Fix / Update / Cleanup** → **Promote**, then continue. |
 | `specs approved` | `specs approved` | Spec → `approved`. **Promote** to `feat/<slug>` inside the job worktree (from `main` only when `wip` has no commits of its own; otherwise `git branch -m`). Delete an empty/obsolete `wip/*`. Do not create `feat/` before this word. Write `.cursor/plans/<slug>.md` (plan-format; cite R-IDs; each task has **Done when**; mark a task `[parallel]` only when it does not share files and it does not depend on another task). Show plan. `Waiting: plan approved`. Stop. |
 | `plan approved` or `let's build` | `plan approved` | Build with **Craft**. **Fan-out** runs `[parallel]` tasks that do not share files and do not depend on another task; every other task is one at a time. Three failures → Notes blocker, stop. All done → **Done bar**, then `Waiting: ship`. Stop. |
-| `ship` | `ship` | `ship` skill (checks + docs). Saying ship is the yes: commit, push, PR. Do not stage `.cursor/work.md`. `Waiting: merge`. Stop. Echo next word: **`merge`**. |
-| `merge` (alias: `continue`, `merge it`, `land it`) | `merge` | Auto-merge only if risk Low, checks green, Bugbot clean. Else say what is left. If they say `continue` while Waiting is **not** `merge`, only report the next wait-word — do not merge. |
+| `ship` | `ship` | `ship` skill (checks + docs). Saying ship is the yes: commit, push, PR. Do not stage `.cursor/work.md`. `Waiting: merge`. Stop. End with the **Status block**; **Next** is `merge`. |
+| `merge` (alias: `continue`, `merge it`, `land it`) | `merge` | Auto-merge only if risk Low, checks green, Bugbot clean. Else say what is left, then the **Status block**. If they say `continue` while Waiting is **not** `merge`, print the **Status block** only — do not merge. |
 
 Update / Cleanup first wait-word: `plan approved`. Fix after patch: `ship`. After PR: **`merge`**. Chat: none.
 
