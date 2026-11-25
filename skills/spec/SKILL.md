@@ -42,4 +42,4 @@ Keep it to about one screen. If it's growing past ~15 requirements, propose spli
 ## 4. Hand back
 Show the spec. Leave status `proposed`. Stop. Do not switch modes, do not write a plan, and do not write code.
 
-End with the `heman-dev` status block. **Now** is New · spec proposed. The green **Next** line is `specs approved` and is the last line. That word marks the spec approved and writes the plan. Then `plan approved` / `let's build` starts the build. Then `ship` lands the PR.
+End with the `heman-dev` status list for New, Waiting `specs approved`: ticked steps, then the green **Next** line `specs approved`, then Plan, Build, Ship, Merge in plain text. That word marks the spec approved and writes the plan. Then `plan approved` / `let's build` starts the build. Then `ship` lands the PR.
