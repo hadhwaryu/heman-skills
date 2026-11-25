@@ -52,6 +52,20 @@ def test_r11_parallel_tasks_fan_out_during_build():
     assert "It does not commit, push, checkout, create a branch or worktree" in text
     assert "in this job's worktree" in text
     assert "runs that task's Check" in text
+    assert "does not depend on another task" in text
+    assert "treat them as `[parallel]` anyway" not in text
+
+
+def test_sync_main_leaves_other_chats_parked():
+    text = skill_text()
+    assert "Never remove a `wip/*` worktree only because it has no commits ahead of `main`" in text
+    assert "another chat" in text
+
+
+def test_named_lane_checks_existing_branch():
+    text = skill_text()
+    assert "refs/heads/<named>" in text
+    assert "same 6-digit id" in text
 
 
 def test_r12_no_implementation_fanout_mid_gate():

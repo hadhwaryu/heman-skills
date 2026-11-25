@@ -52,7 +52,7 @@ None.
 
 ## How it works
 
-Agent reads `skills/heman-dev/SKILL.md`. Scale table picks lane. Isolate opens a linked worktree on `wip/<6-digit random>` so chats do not share a checkout. Park/Promote manage branches inside that worktree. New defers `feat/` until `specs approved`. Signals gate progression. Fan-out runs disjoint build tasks in subagents (max 4) after `plan approved` / `let's build`. Craft applies during build/hotfix.
+Agent reads `skills/heman-dev/SKILL.md`. Scale table picks lane. Isolate opens a linked worktree on `wip/<6-digit random>` so chats do not share a checkout. Park/Promote manage branches inside that worktree. New defers `feat/` until `specs approved`. Signals gate progression. Fan-out runs build tasks that do not share files and do not depend on each other in subagents (max 4) after `plan approved` / `let's build`. `sync main` leaves a `wip/*` that was never pushed, including another chat's park. Craft applies during build/hotfix.
 
 ## Tests
 
@@ -68,6 +68,8 @@ Agent reads `skills/heman-dev/SKILL.md`. Scale table picks lane. Isolate opens a
 | R8 | `tests/test_heman_dev_loop.py::test_r8_chat_creates_no_worktree` |
 | R11 | `tests/test_heman_dev_loop.py::test_r11_parallel_tasks_fan_out_during_build` |
 | Path rule | `tests/security/test_heman_dev_worktree.py::test_worktree_path_rejects_user_text` |
+| Live park | `tests/test_heman_dev_loop.py::test_sync_main_leaves_other_chats_parked` |
+| Named lane | `tests/test_heman_dev_loop.py::test_named_lane_checks_existing_branch` |
 
 ## History
 
