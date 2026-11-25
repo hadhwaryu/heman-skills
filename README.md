@@ -62,6 +62,20 @@ feature + few sentences →  hygiene → worktree on wip/<random> (no feat/ yet)
 
 Hygiene **reports** dirty/behind; say `sync main` to clean. After PR, say **`merge`** (aliases: `continue`, `merge it`, `land it`).
 
+Each coding reply ends with the path. Finished steps have a tick. The word you say is green and larger. Steps still ahead sit under it, plain:
+
+**New** · `wip/482913`
+
+- ✅ Parked
+- ✅ Spec proposed
+
+### <span style="color:#3fb950">🟢 **Next:** say `specs approved`</span>
+
+- Plan
+- Build
+- Ship
+- Merge
+
 ## Status words
 
 | Waiting | You say |
