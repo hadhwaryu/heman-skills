@@ -9,7 +9,8 @@ Keep this **separate** from [heman-agent-skills](https://github.com/hadhwaryu/he
 1. **Karpathy** — always-on craft (`rules/karpathy-guidelines.mdc` → `~/.cursor/rules/`).
 2. **Dev loop** — `heman-dev` (+ `spec` + `ship`): Chat, Park/Promote, Hygiene, wait-words, Craft.
 3. **Extra skills you can run while coding** — e.g. `idea-refine`, `doubt-driven-development`, `incremental-implementation`, `context-engineering`, `security-and-hardening`, UI/a11y/performance, **`heman-design`** (`/heman-design` one-shot desk visual pass). They deepen a phase; they do **not** replace `heman-dev`.
-4. **Loop references** — `references/` checklists Craft may cite.
+4. **Human scale** — `humanizer` (`/humanizer` only). Rewrites prose you paste, or a file you name. Separate from the dev loop. It does not edit the dev scale unless you say `update dev of <thing>` or give a path.
+5. **Loop references** — `references/` checklists Craft may cite.
 
 ## What does *not* live here
 
@@ -43,6 +44,15 @@ ln -sfn "$ROOT/heman-design" "$HOME/.claude/skills/heman-design"
 ```
 
 Then type `/heman-design` in a coding chat.
+
+**humanizer (human scale, slash-only):**
+
+```bash
+ln -sfn "$ROOT/humanizer" "$HOME/.cursor/skills/humanizer"
+ln -sfn "$ROOT/humanizer" "$HOME/.claude/skills/humanizer"
+```
+
+Then type `/humanizer`. It does not run during the dev loop. To rewrite one dev file, say `update dev of <thing>` in that same request.
 
 ## heman-dev flow
 
@@ -93,5 +103,5 @@ Each coding reply ends with the path. Finished steps have a tick. The word you s
 
 | Repo | For |
 |---|---|
-| **heman-skills** | Coding: `heman-dev` + extras you run + Karpathy |
+| **heman-skills** | Coding loop (`heman-dev` + extras + Karpathy) and a separate human scale (`/humanizer`) |
 | **heman-agent-skills** | Other unrelated jobs |
