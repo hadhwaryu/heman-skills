@@ -70,10 +70,10 @@ def test_named_lane_checks_existing_branch():
 
 def test_r13_next_step_is_green_and_last():
     text = skill_text()
-    assert 'style="color:#3fb950"' in text
-    assert "🟢 **Next:** say" in text
-    assert "**Now:**" in text
-    assert "The Next line is the last line of the reply" in text
+    assert '### <span style="color:#3fb950">🟢 **Next:** say' in text
+    assert "✅" in text
+    assert "Later steps stay plain, under the green line" in text
+    assert "The status list is the end of the reply" in text
     assert "Do not bury the wait-word in a paragraph" in text
 
 

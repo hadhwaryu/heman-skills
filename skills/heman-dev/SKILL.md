@@ -89,7 +89,7 @@ If the sibling directory is not writable, stop and say so. Do not create the wor
 2. Keep the existing worktree and `wip/*` for this chat if `.cursor/work.md` says so.
 3. Else run **New temporary wip** under Isolate. Never stay on `main` in the primary worktree, except Isolate's continue-here case (dirty job files they asked to keep).
 4. `.cursor/work.md`: `Lane: Park`, `Branch: wip/<id>`, `Worktree: <path>`, `Waiting: lane`. Do not commit it.
-5. End with the **Status block**. **Now** is Park and the new branch. **Next** is the lane words. Include the worktree path on this turn.
+5. End with the **Status block** for Park. Include the worktree path on the heading line.
 
 No product edits, spec, or plan while Parked.
 
@@ -178,26 +178,115 @@ Exact wait-words; close variants OK when intent is clear. End the reply with the
 
 ## Status block
 
-Every coding turn ends with this block. Chat does not. The Next line is the last line of the reply. Nothing follows it.
+Every coding turn ends with this list. Chat does not. The status list is the end of the reply. Nothing follows it. Do not bury the wait-word in a paragraph.
+
+One heading line: **lane** and `` `<branch>` ``. Then the steps for that lane, in order.
+
+- A finished step starts with ✅. It is not green.
+- The step they must do is a heading, green and bold, and larger than the other lines: `### <span style="color:#3fb950">🟢 **Next:** say `<exact wait-word>`</span>`. Two legal words at one gate share that line (`plan approved` or `let's build`).
+- Later steps stay plain, under the green line. No tick. No color. Short names only.
+- Add the worktree path on the heading line only on the turn that created the worktree.
+- `where are we` prints this list and stops.
+
+Copy the list for the current Waiting. Do not add steps from another lane.
+
+**Park** (Waiting `lane`):
 
 ```markdown
-**Now:** <lane> · <phase already done> · `<branch>`
+**Park** · `wip/<id>`
 
-<span style="color:#3fb950">🟢 **Next:** say `<exact wait-word>`</span>
+- ✅ Worktree ready
+
+### <span style="color:#3fb950">🟢 **Next:** say `feature`, `hotfix`, `update`, or `cleanup`</span>
 ```
 
-- **Now** is what is already true: lane, the phase that finished, branch. One short line. Add the worktree path only on the turn that created the worktree.
-- **Next** is the only ask. Green and bold. The exact wait-word, and nothing else on that line.
-- Two legal words at one gate go on that same green line (`plan approved` or `let's build`).
-- `where are we` prints this block and stops.
+**New**, Waiting `specs approved`:
 
-| Waiting | Now (already done) | Next (they say) |
-|---|---|---|
-| `lane` | Park · parked · `wip/<id>` | `feature`, `hotfix`, `update`, or `cleanup` |
-| `specs approved` | New · spec proposed · branch | `specs approved` |
-| `plan approved` | lane · plan written · branch | `plan approved` or `let's build` |
-| `ship` | lane · build done · branch | `ship` |
-| `merge` | lane · PR open · branch | `merge` |
+```markdown
+**New** · `wip/<id>`
+
+- ✅ Parked
+- ✅ Spec proposed
+
+### <span style="color:#3fb950">🟢 **Next:** say `specs approved`</span>
+
+- Plan
+- Build
+- Ship
+- Merge
+```
+
+**New**, Waiting `plan approved` (after `specs approved` promoted to `feat/<slug>`):
+
+```markdown
+**New** · `feat/<slug>`
+
+- ✅ Parked
+- ✅ Spec approved
+- ✅ Plan written
+
+### <span style="color:#3fb950">🟢 **Next:** say `plan approved` or `let's build`</span>
+
+- Build
+- Ship
+- Merge
+```
+
+**Update or Cleanup**, Waiting `plan approved`:
+
+```markdown
+**Update** · `update/<slug>`
+
+- ✅ Branch ready
+- ✅ Plan written
+
+### <span style="color:#3fb950">🟢 **Next:** say `plan approved` or `let's build`</span>
+
+- Build
+- Ship
+- Merge
+```
+
+Use **Cleanup** and `refactor/<slug>` on that lane.
+
+**Fix**, after the patch, Waiting `ship`:
+
+```markdown
+**Fix** · `fix/<slug>`
+
+- ✅ Branch ready
+- ✅ Patch and tests
+
+### <span style="color:#3fb950">🟢 **Next:** say `ship`</span>
+
+- Merge
+```
+
+**Any lane**, Waiting `ship` after a build:
+
+```markdown
+**New** · `feat/<slug>`
+
+- ✅ Plan approved
+- ✅ Build done
+
+### <span style="color:#3fb950">🟢 **Next:** say `ship`</span>
+
+- Merge
+```
+
+**Any lane**, Waiting `merge`:
+
+```markdown
+**New** · `feat/<slug>`
+
+- ✅ Build done
+- ✅ PR open
+
+### <span style="color:#3fb950">🟢 **Next:** say `merge`</span>
+```
+
+Swap the lane name and branch for Fix, Update, and Cleanup. There is no step under Merge.
 
 | They say | Only when Waiting is | Agent does |
 |---|---|---|

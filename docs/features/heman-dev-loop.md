@@ -22,7 +22,7 @@ Agents need one orchestrator for coding work on onboarded repos: named lanes, ex
 - R10. When Promoting Fix, Update, Cleanup, or New on `specs approved`, the agent shall rename or create the named branch inside the job worktree. _(as-built)_
 - R11. When a build plan has two or more tasks that do not share files, do not depend on each other, and are not high-risk, the agent shall run those tasks together via subagents in the same worktree (at most 4 at a time); the parent shall run each task's check before ticking it. Subagents shall not commit, push, checkout, or create a branch or worktree. High-risk tasks and tasks that share files stay on the parent. _(as-built)_
 - R12. When a gate is still waiting (`lane`, `specs approved`, `ship`, `merge`) or the user said `sync main`, the agent shall not fan out implementation subagents. _(as-built)_
-- R13. When a coding turn ends, the agent shall finish with a status block: **Now** names the lane, the phase already done, and the branch; the last line is the next wait-word in green bold (`#3fb950`). The wait-word shall not be buried in a paragraph. Chat has no block. _(as-built)_
+- R13. When a coding turn ends, the agent shall finish with a status list: finished steps marked ✅, the next wait-word as a larger green bold line (`#3fb950`), and later steps in plain text under it. The list is the end of the reply. The wait-word shall not be buried in a paragraph. Chat has no list. _(as-built)_
 
 ## Out of scope
 
@@ -30,7 +30,7 @@ Non-coding jobs (reviews, RCA, career, office docs) — those live in heman-agen
 
 ## Experience
 
-N/A (agent procedure, not a product UI). Success is a short status block: what is already done, then the next wait-word in green as the last line.
+N/A (agent procedure, not a product UI). Success is a step list: ticks on finished gates, the next word in large green type, and the steps still ahead in plain text.
 
 ## Data and interfaces
 
