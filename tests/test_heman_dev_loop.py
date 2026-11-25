@@ -1,0 +1,60 @@
+"""Procedure locks for heman-dev isolation and build fan-out.
+
+The skill is markdown. These tests pin the instructions agents must follow.
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "skills" / "heman-dev" / "SKILL.md"
+
+
+def skill_text() -> str:
+    return SKILL.read_text(encoding="utf-8")
+
+
+def test_r2_park_worktree_and_random_wip():
+    text = skill_text()
+    assert "git worktree add -b wip/<id>" in text
+    assert "secrets.randbelow(900000) + 100000" in text
+    assert "refs/heads/wip/<id>" in text
+    assert "worktree path already exists" in text
+    assert "git checkout -b wip/<yyyymmdd-HHMM>" not in text
+
+
+def test_r7_job_stays_out_of_primary_checkout():
+    text = skill_text()
+    assert "Do not checkout the job branch in the primary worktree" in text
+    assert "sibling of the repo" in text
+
+
+def test_r8_chat_creates_no_worktree():
+    text = skill_text()
+    assert "Chat never creates a worktree or a branch" in text
+
+
+def test_r9_feat_branch_only_after_specs_approved():
+    text = skill_text()
+    assert "Do not create `feat/` until `specs approved`" in text
+    assert "feat/<slug>" in text
+
+
+def test_r10_promote_renames_inside_job_worktree():
+    text = skill_text()
+    assert "git branch -m <named>" in text
+    assert "inside the job worktree" in text
+
+
+def test_r11_parallel_tasks_fan_out_during_build():
+    text = skill_text()
+    assert "[parallel]" in text
+    assert "at most 4" in text
+    assert "subagent" in text
+    assert "It does not commit, push, checkout, create a branch or worktree" in text
+    assert "in this job's worktree" in text
+    assert "runs that task's Check" in text
+
+
+def test_r12_no_implementation_fanout_mid_gate():
+    text = skill_text()
+    assert "Do not fan out while Waiting is `lane`, `specs approved`, `ship`, or `merge`" in text
+    assert "Do not fan out during `sync main`" in text
