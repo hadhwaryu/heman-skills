@@ -72,4 +72,4 @@ Don't create doc files outside this set.
 - Low: merge on green checks plus the Bugbot summary. Medium: read the diff of changed logic. High: every changed line.
 - PR comments: `bugbot run` (re-review), `bugbot run verbose=true` (rules used), `@cursor remember <rule>` (teach Bugbot).
 - If the repo deploys: after merge, staging deploys automatically; approve production in the GitHub Actions run. Roll back per `docs/operations.md`.
-- After a `heman-dev` ship: next word is **`merge`** when Waiting is `merge` (aliases: `continue`, `merge it`, `land it`). Auto-merge only if risk is Low, checks green, Bugbot clean.
+- After a `heman-dev` ship: put these review notes above the status block. **Now** is the lane · PR open. The green **Next** line is `merge` (aliases: `continue`, `merge it`, `land it`) and is the last line of the reply. Auto-merge only if risk is Low, checks green, Bugbot clean.

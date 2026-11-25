@@ -22,6 +22,7 @@ Agents need one orchestrator for coding work on onboarded repos: named lanes, ex
 - R10. When Promoting Fix, Update, Cleanup, or New on `specs approved`, the agent shall rename or create the named branch inside the job worktree. _(as-built)_
 - R11. When a build plan has two or more tasks that do not share files, do not depend on each other, and are not high-risk, the agent shall run those tasks together via subagents in the same worktree (at most 4 at a time); the parent shall run each task's check before ticking it. Subagents shall not commit, push, checkout, or create a branch or worktree. High-risk tasks and tasks that share files stay on the parent. _(as-built)_
 - R12. When a gate is still waiting (`lane`, `specs approved`, `ship`, `merge`) or the user said `sync main`, the agent shall not fan out implementation subagents. _(as-built)_
+- R13. When a coding turn ends, the agent shall finish with a status block: **Now** names the lane, the phase already done, and the branch; the last line is the next wait-word in green bold (`#3fb950`). The wait-word shall not be buried in a paragraph. Chat has no block. _(as-built)_
 
 ## Out of scope
 
@@ -29,7 +30,7 @@ Non-coding jobs (reviews, RCA, career, office docs) — those live in heman-agen
 
 ## Experience
 
-N/A (agent procedure, not a UI). Success is: correct branch + next wait-word echoed each turn.
+N/A (agent procedure, not a product UI). Success is a short status block: what is already done, then the next wait-word in green as the last line.
 
 ## Data and interfaces
 
@@ -52,7 +53,7 @@ None.
 
 ## How it works
 
-Agent reads `skills/heman-dev/SKILL.md`. Scale table picks lane. Isolate opens a linked worktree on `wip/<6-digit random>` so chats do not share a checkout. Park/Promote manage branches inside that worktree. New defers `feat/` until `specs approved`. Signals gate progression. Fan-out runs build tasks that do not share files and do not depend on each other in subagents (max 4) after `plan approved` / `let's build`. `sync main` leaves a `wip/*` that was never pushed, including another chat's park. Craft applies during build/hotfix.
+Agent reads `skills/heman-dev/SKILL.md`. Scale table picks lane. Isolate opens a linked worktree on `wip/<6-digit random>` so chats do not share a checkout. Park/Promote manage branches inside that worktree. New defers `feat/` until `specs approved`. Signals gate progression. Fan-out runs build tasks that do not share files and do not depend on each other in subagents (max 4) after `plan approved` / `let's build`. `sync main` leaves a `wip/*` that was never pushed, including another chat's park. Every coding reply ends with the status block (R13). Craft applies during build/hotfix.
 
 ## Tests
 
@@ -63,6 +64,7 @@ Agent reads `skills/heman-dev/SKILL.md`. Scale table picks lane. Isolate opens a
 | R3, R9 | `tests/test_heman_dev_loop.py::test_r9_feat_branch_only_after_specs_approved` |
 | R4, R10 | `tests/test_heman_dev_loop.py::test_r10_promote_renames_inside_job_worktree` |
 | R5, R12 | `tests/test_heman_dev_loop.py::test_r12_no_implementation_fanout_mid_gate` |
+| R13 | `tests/test_heman_dev_loop.py::test_r13_next_step_is_green_and_last` |
 | R6 | Craft section remains in `skills/heman-dev/SKILL.md` (procedure; no separate assertion yet) |
 | R7 | `tests/test_heman_dev_loop.py::test_r7_job_stays_out_of_primary_checkout` |
 | R8 | `tests/test_heman_dev_loop.py::test_r8_chat_creates_no_worktree` |
