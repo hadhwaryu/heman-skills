@@ -42,4 +42,20 @@ Keep it to about one screen. If it's growing past ~15 requirements, propose spli
 ## 4. Hand back
 Show the spec. Leave status `proposed`. Stop. Do not switch modes, do not write a plan, and do not write code.
 
-Next word: `specs approved` (handled by `heman-dev`) — that marks the spec approved and writes the plan. Then `plan approved` / `let's build` starts the build. Then `ship` lands the PR.
+End with a status list. If `.cursor/work.md` already records this chat's worktree, use the `heman-dev` New list for Waiting `specs approved` and tick Parked. If it does not, do not tick Parked and do not invent a `wip/<id>`. Use this list instead:
+
+```markdown
+**New** · no worktree yet
+
+- ✅ Spec proposed
+
+### <span style="color:#3fb950">🟢 **Next:** say `specs approved`</span>
+
+- Worktree
+- Plan
+- Build
+- Ship
+- Merge
+```
+
+That word marks the spec approved and writes the plan. `heman-dev` then opens the worktree before `feat/<slug>`. Then `plan approved` / `let's build` starts the build. Then `ship` lands the PR.
