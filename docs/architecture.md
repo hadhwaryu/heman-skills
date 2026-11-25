@@ -1,6 +1,6 @@
 # Architecture
 
-_Last updated: 2026-11-24_
+_Last updated: 2026-11-25_
 
 ## What this is
 
@@ -110,8 +110,8 @@ No runtime APIs, databases, or deploy targets. [VERIFY] whether any specialist s
 | Item | Where | Risk | Notes |
 |---|---|---|---|
 | Empty skill stub directories | `skills/{ami,api-and-interface-design,…}/` | Med | Confusing inventory; remove or fill in a dedicated cleanup |
-| README thin vs pack complexity | `README.md` | Med | Install + short gate ASCII only; diagrams/flows planned as a Feature after onboard |
-| No automated checks yet | (missing CI / tests) | Med | Kit E7–E9 still open; markdown/skills pack needs a tailored baseline |
+| README | `README.md` | Low | Flow and skill map shipped. Keep it aligned when a lane or wait-word changes. |
+| Coverage floor red on `main` | `.github/workflows/ci.yml` | Med | Hygiene tests and CI exist. Hook coverage measures 70 against `COV_MIN` 79. Do not lower the floor. |
 | Dual symlink targets | `~/.cursor/skills` and `~/.claude/skills` | Low | Easy to drift if only one side is updated; install docs must keep both |
 | Naming “Ami Skills specialist” in extras | several `SKILL.md` banners | Low | Historical; clarify ownership in README/docs [VERIFY] |
 
@@ -152,7 +152,7 @@ No runtime app modules. Scripts stay colocated under their skill (`scripts/`, sk
 |---|---|---|---|---|
 | 1 | Delete empty skill stub directories (`ami`, `api-and-interface-design`, `browser-testing-with-devtools`, `code-review-and-quality`, `code-simplification`, `debugging-and-error-recovery`, `test-driven-development`) | cleanup / refactor | todo | Single cleanup PR; update Modules + backlog when gone |
 | 2 | Add CI + hygiene tests (skill inventory, no secrets, basic path checks) | behavior / tests + CI | partial | E7 (tests) and E9 (gates/CI) in flight on `chore/onboarding` — finish there or follow-up Tiny/Change; do not duplicate |
-| 3 | Expand README with flow diagrams and skill-set explanation | Feature | todo | Already P1 in backlog; run `/spec` then Plan → Build → `/ship` after onboard |
+| 3 | Expand README with flow diagrams and skill-set explanation | docs | done | README has the lane diagram, the skill map, the status list, and the backlog that is still open |
 | 4 | Optional: lint skill frontmatter (`name`, `description`) in CI | behavior / CI | todo | After step 2 baseline exists; ask before changing CI |
 | 5 | Clarify “Ami Skills specialist” banner naming in extras | docs / tiny rename | todo | Historical banner in eight specialist `SKILL.md` files; pick heman-skills wording, keep orchestration sentence |
 
