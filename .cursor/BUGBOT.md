@@ -17,9 +17,9 @@ Bugbot reads this file, not .cursor/rules/. The General rules work without a Tea
 
 ## Project-specific rules
 - `skills/heman-dev/SKILL.md`: orchestration / branch / mode rules agents follow. Flag instruction changes that weaken tests-first, security floors, or allow working around hooks. Full human review.
-- `skills/ship/SKILL.md`: ship/PR gate procedure. Flag removal or weakening of coverage, security tests, secret-scan, or docs-update steps. Full human review.
+- `skills/heman-dev/references/ship.md`: ship/PR gate procedure. Flag removal or weakening of coverage, security tests, secret-scan, or docs-update steps. Full human review.
+- `skills/heman-dev/references/karpathy-guidelines.md`: craft floor inside heman-dev. Flag deletions or softenings of simplicity / surgical-change / goal-driven rules without an explicit plan.
 - `.cursor/hooks/*`: local secret/shell guards. Flag any bypass, disable, or broader allowlist. Blocking if secrets can be read or shell guards skipped.
-- `rules/karpathy-guidelines.mdc`: always-on coding floor (symlinked into `~/.cursor/rules/`). Flag deletions or softenings of simplicity / surgical-change / goal-driven rules without an explicit plan.
 - `.github/workflows/*`: CI merge gates (`tests`, `security`). Flag job renames, skipped scans, lowered `COV_MIN`, or removed gitleaks/bandit. Blocking if a scan is disabled without replacement.
 
 ## Learned rules
