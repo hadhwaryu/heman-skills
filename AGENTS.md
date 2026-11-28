@@ -24,7 +24,7 @@ Only commands verified or intended as noted.
 Three sizes:
 - **Tiny** (the diff fits in one sentence): Agent mode, with a test → `/ship`.
 - **Change** (several files or unclear approach): Plan mode → save plan to `.cursor/plans/` → Build → `/ship`.
-- **Feature** (new capability with real unknowns): one worktree agent: `/spec` → approve `docs/features/<feature>.md` → same agent, Plan mode from the spec → Build → `/ship`.
+- **Feature** (new capability with real unknowns): one agent: `/spec` → approve `docs/features/<feature>.md` → same agent, Plan mode from the spec → Build → `/ship`.
 One change type per PR (dependencies, formatting, refactor, behavior). If a build goes wrong, fix the plan or spec and rebuild; don't patch with follow-up prompts.
 
 ## Testing policy
