@@ -44,7 +44,9 @@ def test_r9_feat_branch_only_after_specs_approved():
 def test_r10_promote_renames_or_creates_named_branch():
     text = skill_text()
     assert "git branch -m <named>" in text
-    assert "git checkout -b <named>" in text
+    assert "git checkout -b <named> main" in text
+    assert "Not on `wip/*`" in text
+    assert "Park with no branch yet" in text
     assert "inside the job worktree" not in text
 
 

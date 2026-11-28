@@ -76,11 +76,12 @@ Do not create a linked worktree. Do all file and git work in this checkout.
 **Named lane** (Fix / Update / Cleanup, or New on `specs approved`):
 
 1. Target `fix|feat|update|refactor/<slug>`.
-2. Before creating it, if `git show-ref --verify --quiet refs/heads/<named>` succeeds, stop and name that branch. Do not create a second copy.
-3. From `wip/*` with **no** commits ahead of `main` → `git checkout -b <named> main`, then `git branch -d` the old `wip/<id>` if nothing else needs it.
-4. From `wip/*` **with** this job's commits → `git branch -m <named>`. Do not recreate that branch from `main`; that would drop the commits.
-5. Already on the right named branch → leave it.
-6. Update `.cursor/work.md` (`Branch`); continue that lane.
+2. Before creating it, if `git show-ref --verify --quiet refs/heads/<named>` succeeds, stop and name that branch (check it out if needed). Do not create a second copy.
+3. Already on the right named branch → leave it.
+4. From `wip/*` with **no** commits ahead of `main` → `git checkout -b <named> main`, then `git branch -d` the old `wip/<id>` if nothing else needs it.
+5. From `wip/*` **with** this job's commits → `git branch -m <named>`. Do not recreate that branch from `main`; that would drop the commits.
+6. Not on `wip/*` (Park with no branch yet, or still on `main` / `master`) → `git checkout -b <named> main` (use `master` if there is no `main`).
+7. Update `.cursor/work.md` (`Branch`); continue that lane.
 
 Do not create `feat/` until `specs approved`.
 
