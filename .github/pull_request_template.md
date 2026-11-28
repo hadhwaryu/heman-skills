@@ -15,9 +15,9 @@ Requirement → test:
 
 High-risk paths for this repo:
 - skills/heman-dev/SKILL.md
-- skills/ship/SKILL.md
+- skills/heman-dev/references/ship.md
+- skills/heman-dev/references/spec.md
 - .cursor/hooks/*
-- .cursor/rules/karpathy-guidelines.mdc
 - .github/workflows/*
 
 ## Tests

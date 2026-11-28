@@ -1,10 +1,13 @@
 # Feature: install symlinks and Karpathy rule
 
-- Status: built
+- Status: deprecated
 - Risk: low
 - Key files: `README.md`, `rules/karpathy-guidelines.mdc`, `references/*`
 
 ## Problem and goal
+
+**Deprecated by** [unified-skills-pack.md](unified-skills-pack.md): spec/ship/Karpathy live inside `heman-dev`; no always-on Karpathy rules install.
+
 
 Make the pack usable: symlink skills into Cursor/Claude skill dirs and install the always-on Karpathy craft rule; keep Craft checklists in `references/` for citation.
 

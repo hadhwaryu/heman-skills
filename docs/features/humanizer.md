@@ -2,7 +2,7 @@
 
 - Status: built
 - Risk: low
-- Key files: `skills/humanizer/SKILL.md`
+- Key files: `skills/human/humanizer/SKILL.md`
 
 ## Problem and goal
 
