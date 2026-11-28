@@ -22,7 +22,7 @@ flowchart TB
 
   subgraph loop [Coding loop on an onboarded product repo]
     Chat[Chat / ask — no branch]
-    Park[Park worktree wip/random]
+    Park[Park — pick a lane]
     Fix[fix/slug]
     New[New: wip through spec]
     Upd[update/slug]
@@ -84,7 +84,7 @@ flowchart LR
 
 | Path | Responsibility |
 |---|---|
-| `skills/heman-dev/` | Orchestrator: Chat, Isolate, Park/Promote, Hygiene, lanes, wait-words, Craft, fan-out; embeds spec, ship, Karpathy under `references/` |
+| `skills/heman-dev/` | Orchestrator: Chat, Park/Promote, Hygiene, current-checkout branches, lanes, wait-words, Craft, fan-out; embeds spec, ship, Karpathy under `references/` |
 | `skills/extras/*` | Phase deepeners (idea-refine, context, doubt, incremental, security, UI, a11y, perf, heman-design) |
 | `skills/situational/*` | Non-coding jobs (review, RCA, career, meeting, tech-doc, …) |
 | `skills/human/humanizer/` | Human scale: `/humanizer` only |
@@ -148,5 +148,6 @@ heman-skills/
 2026-11-24 · Coding orchestration stays in this repo; non-coding jobs stay in heman-agent-skills · Keep packs separable · Alternatives: one mega-skills repo — rejected per README split.
 2026-11-24 · New feature lane defers `feat/<slug>` until `specs approved` · Slug locked; branch cut from fresh main · Alternatives: Promote to feat at lane start — superseded by PR #5.
 2026-11-24 · Each coding chat gets a linked worktree and a 6-digit random `wip/` id; `feat/<slug>` is still created only on `specs approved`, inside that worktree. Disjoint build tasks fan out to at most 4 subagents; gates stay single-threaded. · Alternatives: unique branch in the shared checkout (still one working tree); fan-out during spec/ship (races the wait-words).
+2026-11-27 · Drop linked worktrees from `heman-dev`. Coding stays in the current checkout on a normal branch; Park asks which lane; the green **Next** status block is the user-facing step. · Alternatives: keep Isolate for multi-chat safety — rejected as too confusing for the operator.
 2026-11-25 · `humanizer` is a separate human scale, invoked only by `/humanizer`. It is not a heman-dev extra. It rewrites a dev-scale file only when the user names the target. · Alternatives: fold it into heman-dev extras — rejected; put it only in heman-agent-skills — rejected because this pack should hold the slash skill beside the dev scale, still unwired.
 2026-11-28 · One private unified pack in heman-skills; section dirs; heman-dev embeds spec, ship, and Karpathy (no Cursor rules install); situational absorbed; plan-and-loop archived; heman-agent-skills stubbed · Alternatives: keep two repos; keep always-on Karpathy rule — rejected per unified-skills-pack spec (option A).

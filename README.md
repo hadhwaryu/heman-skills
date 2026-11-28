@@ -17,12 +17,12 @@ Himanshu’s **one private pack** for agent skills. [Source](https://github.com/
 
 ## How a coding chat moves
 
-A question stays in Chat: no branch, no worktree, no edits. A new Agent window with coding intent parks in its own git worktree on `wip/` plus a 6-digit random id. You name the lane. A feature stays on that `wip/` through the interview and the proposed spec. `feat/<slug>` is created only when you say `specs approved`, inside the same worktree.
+A question stays in Chat: no branch, no edits. A new Agent window with coding intent Parks and asks which lane — look at the green **Next** line. Work stays in the current checkout on a normal branch. A feature uses `wip/<6-digit id>` through the interview and the proposed spec. `feat/<slug>` is created only when you say `specs approved`.
 
 ```mermaid
 flowchart LR
   Chat["Chat<br/>no branch"]
-  Park["Park<br/>worktree wip/######"]
+  Park["Park<br/>pick a lane"]
   Fix["fix/slug"]
   New["New<br/>interview, then spec"]
   Upd["update/slug"]

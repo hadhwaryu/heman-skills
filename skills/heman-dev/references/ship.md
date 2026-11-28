@@ -17,7 +17,7 @@ Runs in Agent mode after the work is done, for every change size. Nothing new ge
 When `heman-dev` set `Waiting: ship` and the user said `ship`, skip the "ask before committing" step: saying ship is the yes.
 
 ## 1. Preflight (stop if any fails)
-- Not on `main`/`master`. If so, create a branch named after the change and move the work there. (Agents running in a worktree already have their own branch.)
+- Not on `main`/`master`. If so, create a branch named after the change and move the work there. `heman-dev` should already be on the job branch in this checkout.
 - Find the plan in `.cursor/plans/` and, if it references one, the spec in `docs/features/`.
   - No plan: fine for a Tiny change (small diff, one behavior) or a hotfix from `heman-dev`. For anything bigger, ask the user to save the plan, or paste it, and save it to `.cursor/plans/<name>.md`.
   - With a plan: every task is ticked. If not, list what's left and stop.
