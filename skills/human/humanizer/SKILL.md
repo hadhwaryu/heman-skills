@@ -21,7 +21,7 @@ This is the **human scale**. It is its own skill. `heman-dev` does not load it, 
 
 Run it only when the user invokes `/humanizer`, `@humanizer`, or the word "humanizer". The work is the prose they paste, a file they name, or a follow-up in that same chat.
 
-The dev scale stays as it is: `skills/heman-dev/`, `skills/spec/`, `skills/ship/`, every other folder under `skills/` except `skills/humanizer/`, `rules/`, `references/`, `AGENTS.md`, and coding docs under `docs/`. Leave those files unread for this skill unless the user names one.
+The dev scale stays as it is: `skills/heman-dev/`, folders under `skills/extras/` and `skills/situational/`, every other product skill except `skills/human/humanizer/`, `references/`, `AGENTS.md`, and coding docs under `docs/`. Leave those files unread for this skill unless the user names one.
 
 A named dev update is a separate instruction in the same request or the next message. They can say `update dev of <thing>`, `update the dev copy of <thing>`, or give a path. Then read that file from disk and rewrite its prose only. If `<thing>` matches more than one file, ask which file. On a dev-scale file, change wording only. Do not add a fact, name, number, date, or citation that was not already in the file.
 
@@ -31,7 +31,7 @@ A named dev update is a separate instruction in the same request or the next mes
 
 /humanizer update dev of ship
 
-/humanizer skills/spec/SKILL.md
+/humanizer skills/heman-dev/references/spec.md
 ```
 
 Code blocks, inline code, commands, paths, YAML frontmatter, data, and link targets stay unchanged. The procedure below applies to the prose they handed you. It does not roam the repo.

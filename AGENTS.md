@@ -3,14 +3,14 @@
 Always-on context for any coding agent (Cursor, Claude Code). Keep under 100 lines.
 
 ## Project
-Himanshu’s coding pack: Karpathy craft rule, `heman-dev` gate loop (`spec` / `ship`), optional specialist skills, and Craft checklists under `references/`. Not a runnable app — agents discover skills by symlink. Sibling pack heman-agent-skills holds non-coding jobs.
+Himanshu’s **one private skills pack**: `heman-dev` (coding loop + spec + ship + Karpathy craft), sectioned extras / situational / human skills, and Craft checklists under `references/`. Not a runnable app — agents discover skills by flat symlink. Former sibling `heman-agent-skills` is retired (stub only).
 
 ## Stack
-Markdown skills pack (other). Optional bash under `skills/*/scripts/`. Hygiene tests: pytest (when `tests/` exists). No app runtime, package manager, or deploy.
+Markdown skills pack (other). Optional bash under `skills/**/scripts/`. Hygiene tests: pytest (when `tests/` exists). No app runtime, package manager, or deploy.
 
 ## Commands
 Only commands verified or intended as noted.
-- Install: symlink `skills/<name>` into `~/.cursor/skills/` and `~/.claude/skills/`; symlink `rules/karpathy-guidelines.mdc` → `~/.cursor/rules/` (see README).
+- Install: walk `skills/heman-dev`, `skills/extras/*`, `skills/situational/*`, `skills/human/*` and symlink each by **flat** name into `~/.cursor/skills/` and `~/.claude/skills/` (see README). Do **not** install Karpathy into `~/.cursor/rules/`.
 - Run: N/A (not an application).
 - Test (all, with coverage): `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/python -m pytest -q`
 - Test (security): same command (includes `tests/security/`).
@@ -43,10 +43,12 @@ One change type per PR (dependencies, formatting, refactor, behavior). If a buil
 - Ask before adding a dependency. Confirm the package name and publisher are real.
 
 ## Conventions
-- Each skill: `skills/<name>/SKILL.md` with YAML frontmatter `name` + `description`.
-- `heman-dev` owns the coding loop (lanes, wait-words, Craft); extras deepen a phase only.
-- `humanizer` is a separate human scale (`/humanizer` only). It is not a heman-dev extra. It rewrites a dev-scale file only when the user names it (`update dev of <thing>` or a path).
-- Shared Craft checklists live in `references/`; Karpathy is always-on via `rules/karpathy-guidelines.mdc`.
+- Product skills: `skills/heman-dev/`, `skills/extras/<name>/`, `skills/situational/<name>/`, `skills/human/<name>/`, each with YAML frontmatter `name` + `description`.
+- `heman-dev` owns the coding loop (lanes, wait-words, Craft, spec, ship, Karpathy craft in its `references/`).
+- Extras deepen a phase only. Situational skills are non-coding jobs in this same pack.
+- `humanizer` is under `skills/human/humanizer/` (`/humanizer` only). It is not a heman-dev extra.
+- Shared Craft checklists live in repo-root `references/`.
+- Do not run archived `plan-and-loop` (`archive/plan-and-loop/`) beside `heman-dev` on onboarded repos.
 
 ## Never do
 - Never commit secrets, API keys, or .env files.
@@ -60,11 +62,11 @@ One change type per PR (dependencies, formatting, refactor, behavior). If a buil
 ## High-risk paths
 Ask before changing; full human review on PRs:
 - `skills/heman-dev/SKILL.md`
-- `skills/ship/SKILL.md`
+- `skills/heman-dev/references/ship.md`
+- `skills/heman-dev/references/spec.md`
 - `.cursor/hooks/*`
 - `.github/workflows/*`
 - `.pre-commit-config.yaml`
-- `rules/karpathy-guidelines.mdc`
 
 ## Docs map
 - docs/architecture.md: what this is, how it works, modules, tech debt, refactor roadmap, decisions

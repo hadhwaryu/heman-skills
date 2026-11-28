@@ -1,10 +1,13 @@
 # Feature: ship skill
 
-- Status: built
+- Status: deprecated
 - Risk: medium
 - Key files: `skills/ship/SKILL.md`
 
 ## Problem and goal
+
+**Deprecated by** [unified-skills-pack.md](unified-skills-pack.md): spec/ship/Karpathy live inside `heman-dev`; no always-on Karpathy rules install.
+
 
 When work is done, land it safely: verify nothing weakened, run checks the repo defines, update living docs, then commit/push/PR — without designing new scope.
 
