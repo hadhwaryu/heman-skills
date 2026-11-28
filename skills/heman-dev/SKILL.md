@@ -8,8 +8,8 @@ description: >-
   then feat/<slug> on specs approved, same worktree. During build, independent
   plan tasks fan out to subagents. Hotfix, feature (interview→spec→plan→build),
   update, cleanup, sync main, specs approved, plan approved, let's build, ship,
-  merge, continue, where are we. Craft inside this skill folds TDD, thin slices,
-  doubt on non-trivial claims, security floor, and a done bar — do not stack a
+  merge, continue, where are we. Owns gates, lanes, Craft, plus inlined spec and
+  ship procedures and the Karpathy craft floor under references/ — do not stack a
   second plan/build skill beside it. Formerly agent-work.
 ---
 
@@ -21,7 +21,7 @@ If the repo has no `AGENTS.md` and the lane is a coding lane, say to onboard the
 
 If the user names the lane, use it. Otherwise: a question, advice, or exploration with no coding intent → Chat; if coding intent is clear but the lane is not yet named → **Park**, then ask which lane; if the lane is clear, go straight to that coding lane. A correction wins.
 
-Always-on craft (Karpathy) applies every turn via the user's Cursor rule / project `AGENTS.md`. This skill owns **gates and lanes**. Specialist skills in this repo deepen a phase; they never replace this loop.
+This skill owns **gates, lanes, Craft, spec, ship, and the Karpathy craft floor**. Read `skills/heman-dev/references/karpathy-guidelines.md` on every coding turn (not a separate Cursor rule). Spec and ship procedures live under `skills/heman-dev/references/` (`spec.md`, `ship.md`). Extras under `skills/extras/` deepen a phase; situational skills under `skills/situational/` are other jobs — they never replace this loop.
 
 ## Scale
 
@@ -42,7 +42,7 @@ Plain English is fine in Chat. Coding lanes use exact gate words. Do not treat a
 
 Load the smallest useful set, in this order — do not dump the whole repo into context:
 
-1. `AGENTS.md` (and always-on Karpathy / project rules)
+1. `AGENTS.md` and this skill's Karpathy craft (`references/karpathy-guidelines.md`)
 2. Spec + architecture / security docs for this feature
 3. Source files for the **current task only**
 4. Fresh error / test output for this iteration
@@ -158,7 +158,7 @@ Batch at most 5 pointed questions. Prefer:
 - What should never happen if the model or a vendor misbehaves?
 - How will they know in one glance or one command that it worked?
 
-Offer a recommended answer when you have one; they can reply "yes". Usually 1–2 rounds. Stop when requirements are testable. Set Waiting to `interview` for this whole stretch, including sharpen. End each of those turns with the interview status list. Do not tick Spec proposed until the spec file is written. Spec shape details: `spec` skill (this skill owns the gates).
+Offer a recommended answer when you have one; they can reply "yes". Usually 1–2 rounds. Stop when requirements are testable. Set Waiting to `interview` for this whole stretch, including sharpen. End each of those turns with the interview status list. Do not tick Spec proposed until the spec file is written. Spec shape details: `skills/heman-dev/references/spec.md` (gates stay here).
 
 ### Write the spec
 
@@ -313,7 +313,7 @@ Swap the lane name and branch for Fix, Update, and Cleanup. There is no step und
 | a coding lane name while Parked | `lane` | **New** → keep `wip`, set Lane New, set Waiting to `interview`, continue that lane, end with the interview status list. **Fix / Update / Cleanup** → **Promote**, then continue. |
 | `specs approved` | `specs approved` | Spec → `approved`. If this chat has no job worktree, Isolate before Promote. **Promote** to `feat/<slug>` inside the job worktree (from `main` only when `wip` has no commits of its own; otherwise `git branch -m`). Delete an empty/obsolete `wip/*`. Do not create `feat/` before this word. Write `.cursor/plans/<slug>.md` (plan-format; cite R-IDs; each task has **Done when**; mark a task `[parallel]` only when it does not share files and it does not depend on another task). Show plan. `Waiting: plan approved`. Stop. |
 | `plan approved` or `let's build` | `plan approved` | Build with **Craft**. **Fan-out** runs `[parallel]` tasks that do not share files and do not depend on another task; every other task is one at a time. Three failures → Notes blocker, stop. All done → **Done bar**, then `Waiting: ship`. Stop. |
-| `ship` | `ship` | `ship` skill (checks + docs). Saying ship is the yes: commit, push, PR. Do not stage `.cursor/work.md`. `Waiting: merge`. Stop. End with the **Status block**; **Next** is `merge`. |
+| `ship` | `ship` | Follow `skills/heman-dev/references/ship.md` (checks + docs). Saying ship is the yes: commit, push, PR. Do not stage `.cursor/work.md`. `Waiting: merge`. Stop. End with the **Status block**; **Next** is `merge`. |
 | `merge` (alias: `continue`, `merge it`, `land it`) | `merge` | Auto-merge only if risk Low, checks green, Bugbot clean. Else say what is left, then the **Status block**. If they say `continue` while Waiting is **not** `merge`, print the **Status block** only — do not merge. |
 
 Update / Cleanup first wait-word: `plan approved`. Fix after patch: `ship`. After PR: **`merge`**. Chat: none.
@@ -389,17 +389,17 @@ Standing bar for every coding lane (complements per-task acceptance / **Done whe
 - No weakened/skipped tests; lint/format clean for touched paths
 - Scoped to the task — no drive-by refactors
 - Security floor applied for any new input/output/secret
-- Docs this change needs are ready for the `ship` skill to update
+- Docs this change needs are ready for ship (`references/ship.md`) to update
 
-Full standing checklist: `references/definition-of-done.md`.
+Full standing checklist: `references/definition-of-done.md` at the heman-skills repo root.
 
 ## Rules
 
 One change type per branch. Tests first. Ask before high-risk paths, new dependencies, or CI / hooks / security config.
 
-This skill owns the loop. Do **not** invoke `plan-and-loop` or Addy `/plan`/`/build` as a peer on an onboarded repo. Extra skills in **this** repo deepen a phase; they must not replace the gates.
+This skill owns the loop. Do **not** invoke `plan-and-loop` (archived under `archive/plan-and-loop/`) or Addy `/plan`/`/build` as a peer on an onboarded repo. Extra skills under `skills/extras/` deepen a phase; situational skills under `skills/situational/` are other jobs — they must not replace the gates.
 
-### Extra skills (same repo — deepen a phase, never replace the loop)
+### Extra skills (`skills/extras/` — deepen a phase, never replace the loop)
 
 | When | Read / use |
 |---|---|
@@ -409,9 +409,9 @@ This skill owns the loop. Do **not** invoke `plan-and-loop` or Addy `/plan`/`/bu
 | Multi-file slice design detail | `incremental-implementation` |
 | Deep hardening / OWASP | `security-and-hardening` |
 | UI / a11y / performance as the job | `frontend-ui-engineering`, `accessibility-engineering`, `performance-optimization` |
-| Spec / ship procedures | `spec`, `ship` |
-| Reviews, RCA, exec briefs, etc. | [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) |
+| Desk / product visual one-shot | `heman-design` (`/heman-design`) |
+| Reviews, RCA, exec briefs, career, etc. | `skills/situational/*` in this pack |
 
 ## Which file to read
 
-Only in the phase that needs it. Interview/spec shape: `spec` (gates stay here). Plan format: `.cursor/rules/plan-format.mdc` (**Done when** per task). Ship: `ship` skill. Standing DoD / checklists: `references/` at the heman-skills repo root.
+Only in the phase that needs it. Karpathy craft: `skills/heman-dev/references/karpathy-guidelines.md`. Interview/spec shape: `skills/heman-dev/references/spec.md` (gates stay here). Plan format: `.cursor/rules/plan-format.mdc` (**Done when** per task). Ship: `skills/heman-dev/references/ship.md`. Standing DoD / checklists: `references/` at the heman-skills repo root.

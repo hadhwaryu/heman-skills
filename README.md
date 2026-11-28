@@ -1,12 +1,23 @@
 # Heman Skills
 
-The coding pack for agent work on onboarded repos. [Source](https://github.com/hadhwaryu/heman-skills).
+Himanshu’s **one private pack** for agent skills. [Source](https://github.com/hadhwaryu/heman-skills).
 
-Non-coding jobs (reviews, RCA, career, office docs) live in [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills). On an onboarded repo, `heman-dev` owns the loop. Do not run `plan-and-loop` or Addy `/plan` / `/build` beside it.
+`heman-dev` is the coding skill: lanes, wait-words, Craft, **spec**, **ship**, and the **Karpathy** craft floor (inside the skill — not a Cursor rules symlink). Extras, situational jobs, and `/humanizer` live in sections of this same repo. Do not run archived `plan-and-loop` or Addy `/plan` / `/build` beside `heman-dev` on onboarded repos. Former [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) is retired (stub only).
+
+## Sections
+
+| Section | Path | Role |
+|---|---|---|
+| Core | `skills/heman-dev/` | Only coding orchestrator (loop + spec + ship + Karpathy under its `references/`) |
+| Extras | `skills/extras/<name>/` | Deepen one coding phase; never replace `heman-dev` |
+| Situational | `skills/situational/<name>/` | Reviews, RCA, career, office-style jobs |
+| Human | `skills/human/humanizer/` | `/humanizer` only |
+| Checklists | `references/` | Shared Craft DoD / testing / security / perf / a11y |
+| Archive | `archive/plan-and-loop/` | Not installed; forbidden beside `heman-dev` on onboarded repos |
 
 ## How a coding chat moves
 
-A question stays in Chat: no branch, no worktree, no edits. A new Agent window with coding intent parks in its own git worktree on `wip/` plus a 6-digit random id, so two chats do not share a checkout. You name the lane. A feature stays on that `wip/` through the interview and the proposed spec. `feat/<slug>` is created only when you say `specs approved`, inside the same worktree.
+A question stays in Chat: no branch, no worktree, no edits. A new Agent window with coding intent parks in its own git worktree on `wip/` plus a 6-digit random id. You name the lane. A feature stays on that `wip/` through the interview and the proposed spec. `feat/<slug>` is created only when you say `specs approved`, inside the same worktree.
 
 ```mermaid
 flowchart LR
@@ -31,12 +42,13 @@ flowchart LR
   Build --> Ship --> Merge
 ```
 
-1. **Karpathy** — always-on craft (`rules/karpathy-guidelines.mdc` → `~/.cursor/rules/`).
-2. **Dev loop** — `heman-dev` (+ `spec` + `ship`): Chat, Park/Promote, Hygiene, wait-words, Craft.
-3. **Extra skills you can run while coding** — e.g. `idea-refine`, `doubt-driven-development`, `incremental-implementation`, `context-engineering`, `security-and-hardening`, UI/a11y/performance, **`heman-design`** (`/heman-design` one-shot desk visual pass). They deepen a phase; they do **not** replace `heman-dev`.
-4. **Human scale** — `humanizer` (`/humanizer` only). Rewrites prose you paste, or a file you name. Separate from the dev loop. It does not edit the dev scale unless you say `update dev of <thing>` or give a path.
-5. **Loop references** — `references/` checklists Craft may cite.
-During a build, tasks that do not share files and do not depend on each other run together, at most four at a time. High-risk tasks stay on the parent. `sync main` leaves a `wip/` that was never pushed, including another chat's park.
+1. **Dev skill** — `heman-dev`: Chat, Park/Promote, Hygiene, wait-words, Craft, spec, ship, Karpathy craft (`skills/heman-dev/references/`).
+2. **Extra skills** — under `skills/extras/` (idea-refine, doubt, slices, security, UI/a11y/perf, heman-design). Deepen a phase; do **not** replace `heman-dev`.
+3. **Situational** — under `skills/situational/` (code-review, RCA, career, …).
+4. **Human scale** — `humanizer` (`/humanizer` only).
+5. **Loop references** — repo-root `references/` checklists Craft may cite.
+
+During a build, tasks that do not share files and do not depend on each other run together, at most four at a time. High-risk tasks stay on the parent.
 
 ## What you say
 
@@ -70,20 +82,16 @@ Every coding reply ends with the path. Finished gates have a tick. The word you 
 - Ship
 - Merge
 
-While the interview is open, only Parked is ticked, and the green line is **answer the questions**. A spec written with no worktree yet does not tick Parked and does not invent a `wip/` id.
-
 ## What you can run
 
-`heman-dev` is the orchestrator. The others deepen one phase. Karpathy (`rules/karpathy-guidelines.mdc`) is always on as a Cursor rule. Checklists in `references/` (done, testing, security, performance, accessibility) are cited from Craft. They are not separate skills.
+`heman-dev` is the only coding orchestrator. Karpathy craft loads with that skill. Checklists in `references/` are not separate skills.
 
 ```mermaid
 flowchart LR
-  subgraph core [The loop]
+  subgraph core [Core]
     HD[heman-dev]
-    SP[spec]
-    SH[ship]
   end
-  subgraph phase [One phase, when that is the job]
+  subgraph extras [skills/extras]
     IR[idea-refine]
     CE[context-engineering]
     DD[doubt-driven-development]
@@ -92,61 +100,50 @@ flowchart LR
     UI[frontend-ui-engineering]
     A11Y[accessibility-engineering]
     PERF[performance-optimization]
-    DES["heman-design<br/>only when you name it"]
+    DES[heman-design]
   end
-  HD --> SP
-  HD --> SH
-  phase -.-> HD
+  subgraph situational [skills/situational]
+    CR[code-review]
+    RCA[incident-rca]
+    more[...]
+  end
+  subgraph human [skills/human]
+    HZ[humanizer]
+  end
+  extras -.-> HD
+  situational -.->|other jobs| HD
 ```
 
-Then type `/heman-design` in a coding chat.
+**Extra skills** (phase deepeners): `idea-refine`, `context-engineering`, `doubt-driven-development`, `incremental-implementation`, `security-and-hardening`, `frontend-ui-engineering`, `accessibility-engineering`, `performance-optimization`, `heman-design` (`/heman-design`).
 
-**humanizer (human scale, slash-only):**
-
-```bash
-ln -sfn "$ROOT/humanizer" "$HOME/.cursor/skills/humanizer"
-ln -sfn "$ROOT/humanizer" "$HOME/.claude/skills/humanizer"
-```
-
-Then type `/humanizer`. It does not run during the dev loop. To rewrite one dev file, say `update dev of <thing>` in that same request.
-
-## heman-dev flow
-| Skill | Use it when |
-|---|---|
-| `heman-dev` | Any coding chat. Lanes, worktrees, wait-words, Craft. |
-| `spec` | The shape of `docs/features/<slug>.md`. The gates stay in `heman-dev`. |
-| `ship` | Tests, docs, commit, push, pull request. |
-| `idea-refine` | The ask is still a vibe, before the spec interview. |
-| `context-engineering` | A cold session, or the agent starts inventing patterns. |
-| `doubt-driven-development` | A non-trivial claim needs a fresh adversary. |
-| `incremental-implementation` | A slice is about to become a wide dump. |
-| `security-and-hardening` | The job is an OWASP pass, not the everyday floor. |
-| `frontend-ui-engineering` | Production UI is the job. |
-| `accessibility-engineering` | A WCAG audit or remediation. |
-| `performance-optimization` | Speed is the job. |
-| `heman-design` | You type `/heman-design`. One desk or product pass. It does not load on ordinary CSS edits. |
+**Human scale:** type `/humanizer`. It does not run during the dev loop unless you name a file (`update dev of <thing>`).
 
 ## Install
 
-From this clone, link the loop into both Cursor and Claude Code:
+From this clone, symlink every product skill by **flat** name into Cursor and Claude Code. Do **not** install Karpathy into `~/.cursor/rules/` — craft lives inside `heman-dev`.
 
 ```bash
 ROOT="$HOME/Desktop/Heman_Projects/heman-skills"
-for s in heman-dev spec ship; do
-  ln -sfn "$ROOT/skills/$s" "$HOME/.cursor/skills/$s"
-  ln -sfn "$ROOT/skills/$s" "$HOME/.claude/skills/$s"
-done
+mkdir -p "$HOME/.cursor/skills" "$HOME/.claude/skills"
 
-mkdir -p "$HOME/.cursor/rules"
-ln -sfn "$ROOT/rules/karpathy-guidelines.mdc" \
-  "$HOME/.cursor/rules/karpathy-guidelines.mdc"
+link_skill() {
+  local name="$1" src="$2"
+  ln -sfn "$src" "$HOME/.cursor/skills/$name"
+  ln -sfn "$src" "$HOME/.claude/skills/$name"
+}
+
+link_skill heman-dev "$ROOT/skills/heman-dev"
+for d in "$ROOT/skills/extras"/* "$ROOT/skills/situational"/* "$ROOT/skills/human"/*; do
+  [ -d "$d" ] && [ -f "$d/SKILL.md" ] || continue
+  link_skill "$(basename "$d")" "$d"
+done
 ```
 
-Link any other folder under `skills/` the same way when you want it by name. `heman-design` is one of those. After the link, type `/heman-design`.
+Do not symlink `archive/plan-and-loop`. After linking, type `/heman-design` or `/humanizer` when you want those slash skills.
 
 ## Still ahead
 
-Tracked in [docs/backlog.md](docs/backlog.md). Next, in that order:
+Tracked in [docs/backlog.md](docs/backlog.md).
 
 | Waiting | You say |
 |---|---|
@@ -158,15 +155,3 @@ Tracked in [docs/backlog.md](docs/backlog.md). Next, in that order:
 | after build / hotfix | `ship` |
 | after PR | **`merge`** |
 | anytime | `where are we` |
-
-## Split at a glance
-
-| Repo | For |
-|---|---|
-| **heman-skills** | Coding loop (`heman-dev` + extras + Karpathy) and a separate human scale (`/humanizer`) |
-| **heman-agent-skills** | Other unrelated jobs |
-- Hook tests so CI meets the coverage floor of 79. The floor stays. The tests job is red until those lines are covered.
-- Procedure tests for the Chat rule and the Craft section.
-- Delete the empty skill folders left from an older layout.
-- Rename the old "Ami" banner inside the specialist skills.
-- Write down which tools the accessibility and idea-refine scripts expect.

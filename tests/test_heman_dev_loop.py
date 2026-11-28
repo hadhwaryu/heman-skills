@@ -85,7 +85,9 @@ def test_interview_status_does_not_tick_spec():
 
 
 def test_standalone_spec_does_not_fake_park():
-    spec = (ROOT / "skills" / "spec" / "SKILL.md").read_text(encoding="utf-8")
+    spec = (ROOT / "skills" / "heman-dev" / "references" / "spec.md").read_text(
+        encoding="utf-8"
+    )
     assert "do not tick Parked" in spec
     assert "no worktree yet" in spec
     skill = skill_text()

@@ -1,10 +1,13 @@
 # Feature: spec skill
 
-- Status: built
+- Status: deprecated
 - Risk: low
 - Key files: `skills/spec/SKILL.md`, `docs/features/_template.md`
 
 ## Problem and goal
+
+**Deprecated by** [unified-skills-pack.md](unified-skills-pack.md): spec/ship/Karpathy live inside `heman-dev`; no always-on Karpathy rules install.
+
 
 New capabilities need a short, testable written spec before planning or code, so agents do not invent scope.
 
