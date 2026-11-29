@@ -2,18 +2,77 @@
 
 Himanshu’s **one private pack** for agent skills. [Source](https://github.com/hadhwaryu/heman-skills).
 
-`heman-dev` is the coding skill: lanes, wait-words, Craft, **spec**, **ship**, and the **Karpathy** craft floor (inside the skill — not a Cursor rules symlink). Extras, situational jobs, and `/humanizer` live in sections of this same repo. Do not run archived `plan-and-loop` or Addy `/plan` / `/build` beside `heman-dev` on onboarded repos. Former [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) is retired (stub only).
+`heman-dev` owns coding on onboarded repos (lanes, Craft, spec, ship, Karpathy inside the skill). Situational skills cover non-coding jobs. Do not run archived `plan-and-loop` or Addy `/plan` / `/build` beside `heman-dev`. Former [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) is retired (stub only).
+
+**Extra skills** deepen one coding phase only; they never replace `heman-dev`.
+
+**Human scale** is `/humanizer` only — not a heman-dev extra.
+
+Each skill folder has a short `README.md` card (use when / not for / invoke). Agents still follow `SKILL.md`.
+
+## Catalog
+
+### Core
+
+| Skill | What it does |
+|---|---|
+| [heman-dev](skills/heman-dev/) | Coding orchestrator: lanes, wait-words, Craft, spec, ship, Karpathy |
+
+### Extras — `skills/extras/`
+
+| Skill | What it does |
+|---|---|
+| [idea-refine](skills/extras/idea-refine/) | Sharpen a vague idea before the spec |
+| [context-engineering](skills/extras/context-engineering/) | Fix cold sessions and invented patterns |
+| [doubt-driven-development](skills/extras/doubt-driven-development/) | Adversarial review of a non-trivial claim |
+| [incremental-implementation](skills/extras/incremental-implementation/) | Thin, verifiable implementation slices |
+| [security-and-hardening](skills/extras/security-and-hardening/) | OWASP-depth hardening pass |
+| [frontend-ui-engineering](skills/extras/frontend-ui-engineering/) | Production UI quality |
+| [accessibility-engineering](skills/extras/accessibility-engineering/) | WCAG 2.2 AA audit and fix |
+| [performance-optimization](skills/extras/performance-optimization/) | Speed, CWV, query bottlenecks |
+| [heman-design](skills/extras/heman-design/) | One-shot desk/product design (`/heman-design` only) |
+
+Section index: [skills/extras/README.md](skills/extras/README.md).
+
+### Situational — `skills/situational/`
+
+| Skill | What it does |
+|---|---|
+| [architecture-review](skills/situational/architecture-review/) | Scored design / architecture review |
+| [code-review](skills/situational/code-review/) | Diff / PR review with ranked findings |
+| [exec-summary](skills/situational/exec-summary/) | One-page brief for leadership |
+| [incident-rca](skills/situational/incident-rca/) | Blameless RCA from raw incident material |
+| [linkedin-profile-writer](skills/situational/linkedin-profile-writer/) | LinkedIn profile for a 6-second skim |
+| [meeting-followup](skills/situational/meeting-followup/) | Recap, owners, sendable follow-up email |
+| [migration-runbook](skills/situational/migration-runbook/) | Phased migration with rollback and gates |
+| [star-story-bank](skills/situational/star-story-bank/) | STAR interview stories |
+| [tech-doc](skills/situational/tech-doc/) | Structured tech docs, optional PDF |
+
+Section index: [skills/situational/README.md](skills/situational/README.md).
+
+### Human — `skills/human/`
+
+| Skill | What it does |
+|---|---|
+| [humanizer](skills/human/humanizer/) | De-AI prose (`/humanizer` only) |
+
+Section index: [skills/human/README.md](skills/human/README.md).
+
+### Also in the repo
+
+| Path | Role |
+|---|---|
+| `references/` | Shared Craft checklists (DoD, testing, security, perf, a11y) |
+| `archive/plan-and-loop/` | Not installed; forbidden beside `heman-dev` on onboarded repos |
 
 ## Sections
 
 | Section | Path | Role |
 |---|---|---|
-| Core | `skills/heman-dev/` | Only coding orchestrator (loop + spec + ship + Karpathy under its `references/`) |
-| Extras | `skills/extras/<name>/` | Deepen one coding phase; never replace `heman-dev` |
+| Core | `skills/heman-dev/` | Only coding orchestrator |
+| Extras | `skills/extras/<name>/` | Deepen one coding phase |
 | Situational | `skills/situational/<name>/` | Reviews, RCA, career, office-style jobs |
-| Human | `skills/human/humanizer/` | `/humanizer` only |
-| Checklists | `references/` | Shared Craft DoD / testing / security / perf / a11y |
-| Archive | `archive/plan-and-loop/` | Not installed; forbidden beside `heman-dev` on onboarded repos |
+| Human | `skills/human/<name>/` | `/humanizer` only |
 
 ## How a coding chat moves
 
@@ -42,13 +101,7 @@ flowchart LR
   Build --> Ship --> Merge
 ```
 
-1. **Dev skill** — `heman-dev`: Chat, Park/Promote, Hygiene, wait-words, Craft, spec, ship, Karpathy craft (`skills/heman-dev/references/`).
-2. **Extra skills** — under `skills/extras/` (idea-refine, doubt, slices, security, UI/a11y/perf, heman-design). Deepen a phase; do **not** replace `heman-dev`.
-3. **Situational** — under `skills/situational/` (code-review, RCA, career, …).
-4. **Human scale** — `humanizer` (`/humanizer` only).
-5. **Loop references** — repo-root `references/` checklists Craft may cite.
-
-During a build, tasks that do not share files and do not depend on each other run together, at most four at a time. High-risk tasks stay on the parent.
+During a build, disjoint tasks run together (at most four). High-risk tasks stay on the parent.
 
 ## What you say
 
@@ -82,45 +135,9 @@ Every coding reply ends with the path. Finished gates have a tick. The word you 
 - Ship
 - Merge
 
-## What you can run
-
-`heman-dev` is the only coding orchestrator. Karpathy craft loads with that skill. Checklists in `references/` are not separate skills.
-
-```mermaid
-flowchart LR
-  subgraph core [Core]
-    HD[heman-dev]
-  end
-  subgraph extras [skills/extras]
-    IR[idea-refine]
-    CE[context-engineering]
-    DD[doubt-driven-development]
-    II[incremental-implementation]
-    SEC[security-and-hardening]
-    UI[frontend-ui-engineering]
-    A11Y[accessibility-engineering]
-    PERF[performance-optimization]
-    DES[heman-design]
-  end
-  subgraph situational [skills/situational]
-    CR[code-review]
-    RCA[incident-rca]
-    more[...]
-  end
-  subgraph human [skills/human]
-    HZ[humanizer]
-  end
-  extras -.-> HD
-  situational -.->|other jobs| HD
-```
-
-**Extra skills** (phase deepeners): `idea-refine`, `context-engineering`, `doubt-driven-development`, `incremental-implementation`, `security-and-hardening`, `frontend-ui-engineering`, `accessibility-engineering`, `performance-optimization`, `heman-design` (`/heman-design`).
-
-**Human scale:** type `/humanizer`. It does not run during the dev loop unless you name a file (`update dev of <thing>`).
-
 ## Install
 
-From this clone, symlink every product skill by **flat** name into Cursor and Claude Code. Do **not** install Karpathy into `~/.cursor/rules/` — craft lives inside `heman-dev`.
+Symlink every product skill by **flat** name into Cursor and Claude Code. Do **not** install Karpathy into `~/.cursor/rules/` — craft lives inside `heman-dev`.
 
 ```bash
 ROOT="$HOME/Desktop/Heman_Projects/heman-skills"
@@ -144,14 +161,3 @@ Do not symlink `archive/plan-and-loop`. After linking, type `/heman-design` or `
 ## Still ahead
 
 Tracked in [docs/backlog.md](docs/backlog.md).
-
-| Waiting | You say |
-|---|---|
-| just talking | `chat` / `ask` / `explain` |
-| parked on `wip/…` | `hotfix` / `feature` / `update` / `cleanup` |
-| tree dirty / behind | `sync main` |
-| after proposed spec | `specs approved` |
-| after plan | `plan approved` or `let's build` |
-| after build / hotfix | `ship` |
-| after PR | **`merge`** |
-| anytime | `where are we` |
