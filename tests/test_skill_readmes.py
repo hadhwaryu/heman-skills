@@ -1,0 +1,81 @@
+"""Human-facing skill README cards, section indexes, and root catalog."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILLS = ROOT / "skills"
+README = ROOT / "README.md"
+
+CARD_MARKERS = ("**Use when**", "**Not for**", "**Invoke**")
+
+SECTION_INDEXES = (
+    SKILLS / "extras" / "README.md",
+    SKILLS / "situational" / "README.md",
+    SKILLS / "human" / "README.md",
+)
+
+
+def _product_skill_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    heman = SKILLS / "heman-dev"
+    if (heman / "SKILL.md").is_file():
+        dirs.append(heman)
+    for section in ("extras", "situational", "human"):
+        base = SKILLS / section
+        if not base.is_dir():
+            continue
+        for child in sorted(base.iterdir()):
+            if child.is_dir() and (child / "SKILL.md").is_file():
+                dirs.append(child)
+    return dirs
+
+
+def _skill_names() -> list[str]:
+    return [d.name for d in _product_skill_dirs()]
+
+
+def test_every_product_skill_has_readme_card():
+    missing = []
+    weak = []
+    for skill_dir in _product_skill_dirs():
+        card = skill_dir / "README.md"
+        if not card.is_file():
+            missing.append(skill_dir.relative_to(ROOT).as_posix())
+            continue
+        text = card.read_text(encoding="utf-8")
+        if not text.lstrip().startswith("# "):
+            weak.append(f"{card.relative_to(ROOT)}: missing H1")
+        for marker in CARD_MARKERS:
+            if marker not in text:
+                weak.append(f"{card.relative_to(ROOT)}: missing {marker}")
+    assert not missing, "skills missing README.md:\n" + "\n".join(missing)
+    assert not weak, "README cards missing required shape:\n" + "\n".join(weak)
+
+
+def test_section_indexes_list_their_skills():
+    missing_files = [p.relative_to(ROOT).as_posix() for p in SECTION_INDEXES if not p.is_file()]
+    assert not missing_files, "missing section indexes:\n" + "\n".join(missing_files)
+
+    for section in ("extras", "situational", "human"):
+        index = SKILLS / section / "README.md"
+        text = index.read_text(encoding="utf-8")
+        names = [
+            d.name
+            for d in sorted((SKILLS / section).iterdir())
+            if d.is_dir() and (d / "SKILL.md").is_file()
+        ]
+        absent = [n for n in names if n not in text]
+        assert not absent, f"{index.relative_to(ROOT)} missing skills: {absent}"
+
+
+def test_root_readme_catalog_lists_every_skill():
+    text = README.read_text(encoding="utf-8")
+    assert "## Catalog" in text, "root README needs a ## Catalog section first for cold open"
+    # Catalog should appear before the coding-loop deep dive.
+    catalog_at = text.index("## Catalog")
+    loop_markers = [m for m in ("## How a coding chat moves", "## Install") if m in text]
+    assert loop_markers, "root README should still document install or the coding loop"
+    assert catalog_at < min(text.index(m) for m in loop_markers), (
+        "## Catalog must appear before Install / coding-loop sections"
+    )
+    absent = [n for n in _skill_names() if n not in text]
+    assert not absent, "root README catalog missing skills:\n" + "\n".join(absent)

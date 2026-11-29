@@ -1,12 +1,11 @@
 # heman-design
 
-Heman's one-shot design skill. Invoke: `/heman-design`
+Heman’s one-shot desk/product design pass (primary target: Trade Researcher).
 
-Install (symlink into Cursor):
+| | |
+|---|---|
+| **Use when** | You explicitly want that full visual pass end-to-end. |
+| **Not for** | Ordinary CSS edits, Plan mode, `/spec`, or “make it prettier” without naming this skill. |
+| **Invoke** | `/heman-design`, `@heman-design`, or “heman-design”. |
 
-```bash
-ln -sfn "$HOME/Desktop/Heman_Projects/heman-skills/skills/heman-design" \
-  "$HOME/.cursor/skills/heman-design"
-```
-
-`references/` holds archived upstream sources (desk-design, dashboard-design, Impeccable Operate). Do not run those as skills.
+`references/` holds archived upstream sources. Do not run those as skills.

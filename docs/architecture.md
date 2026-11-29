@@ -1,6 +1,6 @@
 # Architecture
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-28 (skill README cards)_
 
 ## What this is
 
@@ -88,6 +88,7 @@ flowchart LR
 | `skills/extras/*` | Phase deepeners (idea-refine, context, doubt, incremental, security, UI, a11y, perf, heman-design) |
 | `skills/situational/*` | Non-coding jobs (review, RCA, career, meeting, tech-doc, …) |
 | `skills/human/humanizer/` | Human scale: `/humanizer` only |
+| `skills/**/README.md` | Human-facing cards (use when / not for / invoke); section indexes under `extras/`, `situational/`, `human/`; agents still follow `SKILL.md` |
 | `archive/plan-and-loop/` | Archived; not installed; forbidden beside heman-dev on onboarded repos |
 | `references/` | Shared Craft checklists (DoD, testing, security, perf, a11y) |
 | `docs/` | Kit docs for this repo |

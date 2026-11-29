@@ -1,12 +1,9 @@
 # humanizer
 
-Human scale. Separate from `heman-dev`. Invoke: `/humanizer`
+Human scale. Rewrite AI-sounding prose so it reads like the writer without changing what it says.
 
-Rewrites prose you paste, or a file you name. It does not edit the dev scale unless you say `update dev of <thing>` or give a path.
-
-```bash
-ln -sfn "$HOME/Desktop/Heman_Projects/heman-skills/skills/human/humanizer" \
-  "$HOME/.cursor/skills/humanizer"
-ln -sfn "$HOME/Desktop/Heman_Projects/heman-skills/skills/human/humanizer" \
-  "$HOME/.claude/skills/humanizer"
-```
+| | |
+|---|---|
+| **Use when** | You want pasted prose (or a named file) de-AIed. |
+| **Not for** | Auto-loading during coding, plans, specs, or commits. Does not edit the dev scale unless you say `update dev of <thing>` or give a path. |
+| **Invoke** | `/humanizer`, `@humanizer`, or “humanizer” only. |
