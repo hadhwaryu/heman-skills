@@ -402,14 +402,20 @@ This skill owns the loop. Do **not** invoke `plan-and-loop` (archived under `arc
 
 | When | Read / use |
 |---|---|
-| Vague idea before New interview | `idea-refine` |
+| Vague idea before New interview | `idea-refine` (grill mode when alignment needs relentless questions) |
 | Session context / quality drop | `context-engineering` |
 | Non-trivial claim needs fresh-context review | `doubt-driven-development` |
 | Multi-file slice design detail | `incremental-implementation` |
+| Tests-first depth at agreed seams | `test-driven-development` |
+| Hard bug / unclear root cause | `debugging-and-error-recovery` |
+| Shrink a noisy but correct diff | `code-simplification` |
+| Module / API seam design | `api-and-interface-design` |
+| Shared domain language / glossary | `domain-modeling` |
 | Deep hardening / OWASP | `security-and-hardening` |
 | UI / a11y / performance as the job | `frontend-ui-engineering`, `accessibility-engineering`, `performance-optimization` |
+| Live browser confirmation of a UI path | `browser-testing-with-devtools` |
 | Desk / product visual one-shot | `heman-design` (`/heman-design`) |
-| Reviews, RCA, exec briefs, career, etc. | `skills/situational/*` in this pack |
+| Reviews, RCA, exec briefs, career, handoff, prototype, etc. | `skills/situational/*` in this pack |
 
 ## Which file to read
 

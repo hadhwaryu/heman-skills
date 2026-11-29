@@ -312,9 +312,39 @@ function useToggleTask() {
 }
 ```
 
+## React production craft
+
+Inspired by vercel-labs/agent-skills React best practices (rewritten — fold craft here; do not add a second UI skill).
+
+Apply when the project is React / Next (or similar). Prefer the repo’s existing patterns when they conflict with this list.
+
+### Composition
+
+- Prefer composition over configuration props that encode multiple UIs
+- Keep server/client boundaries intentional: default to Server Components where the stack allows; mark `"use client"` only for interactivity
+- Lift state only as far as shared consumers need
+
+### Waterfalls
+
+- Avoid sequential awaits that could be parallel (`Promise.all` / multiple reads in one pass)
+- Do not block the whole page on data needed only by a below-fold island
+- Prefetch or stream when the framework supports it; measure before clever caching
+
+### Bundle pitfalls
+
+- Watch client **bundle** size: dynamic-import heavy charts/editors; avoid pulling server-only modules into client components
+- Do not ship entire icon/lib barrels when a single export suffices
+- Keep third-party client SDKs behind a boundary so they do not inflate every route
+
+### Verification extras
+
+- [ ] No obvious request waterfalls on the critical path
+- [ ] Client components justified; bundle-heavy pieces split or deferred
+
 ## See Also
 
 For detailed accessibility requirements and testing tools, see `../../references/accessibility-checklist.md`.
+For live browser confirmation, see `browser-testing-with-devtools`.
 
 ## Common Rationalizations
 

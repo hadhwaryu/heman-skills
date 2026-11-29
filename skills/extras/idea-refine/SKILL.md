@@ -26,6 +26,17 @@ Refines raw ideas into sharp, actionable concepts worth building through structu
 2.  **Evaluate & Converge:** Cluster ideas, stress-test them, and surface hidden assumptions.
 3.  **Sharpen & Ship:** Produce a concrete markdown one-pager moving work forward.
 
+## Grill mode (relentless interview)
+
+Inspired by mattpocock/skills `grill-me` / `grilling` (rewritten). Use when the user wants alignment grilling before a one-pager, or says “grill me”.
+
+- **Stateless by default:** ask until every open branch of the design tree is resolved; do not invent files unless they ask to save the one-pager.
+- **Rounds = frontier:** each round asks only questions whose prerequisites are already settled. Never ask something that depends on an answer you have not heard.
+- **One clear question cluster per round** (at most ~5). Prefer decisions that change what gets built.
+- Offer a **recommended answer** when you have one; they can say “yes”.
+- Stop grilling when requirements are testable; then converge into the normal one-pager (or return to `heman-dev` for the spec interview).
+- Grill mode does **not** own coding lanes or wait-words — after alignment, hand back to heman-dev.
+
 ## Usage
 
 This skill is primarily an interactive dialogue. Invoke it with an idea, and the agent will guide you through the process.
