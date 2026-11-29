@@ -22,12 +22,18 @@ Each skill folder has a short `README.md` card (use when / not for / invoke). Ag
 
 | Skill | What it does |
 |---|---|
-| [idea-refine](skills/extras/idea-refine/) | Sharpen a vague idea before the spec |
+| [idea-refine](skills/extras/idea-refine/) | Sharpen a vague idea before the spec (grill mode) |
 | [context-engineering](skills/extras/context-engineering/) | Fix cold sessions and invented patterns |
 | [doubt-driven-development](skills/extras/doubt-driven-development/) | Adversarial review of a non-trivial claim |
 | [incremental-implementation](skills/extras/incremental-implementation/) | Thin, verifiable implementation slices |
+| [test-driven-development](skills/extras/test-driven-development/) | Red-green slices at agreed test seams |
+| [debugging-and-error-recovery](skills/extras/debugging-and-error-recovery/) | Tight-loop diagnosis before the fix |
+| [code-simplification](skills/extras/code-simplification/) | Shrink a correct but noisy diff |
+| [api-and-interface-design](skills/extras/api-and-interface-design/) | Deep modules / stable public seams |
+| [domain-modeling](skills/extras/domain-modeling/) | Shared glossary / ubiquitous language |
 | [security-and-hardening](skills/extras/security-and-hardening/) | OWASP-depth hardening pass |
-| [frontend-ui-engineering](skills/extras/frontend-ui-engineering/) | Production UI quality |
+| [frontend-ui-engineering](skills/extras/frontend-ui-engineering/) | Production UI quality (+ React craft) |
+| [browser-testing-with-devtools](skills/extras/browser-testing-with-devtools/) | Live browser confirmation of UI paths |
 | [accessibility-engineering](skills/extras/accessibility-engineering/) | WCAG 2.2 AA audit and fix |
 | [performance-optimization](skills/extras/performance-optimization/) | Speed, CWV, query bottlenecks |
 | [heman-design](skills/extras/heman-design/) | One-shot desk/product design (`/heman-design` only) |
@@ -41,10 +47,12 @@ Section index: [skills/extras/README.md](skills/extras/README.md).
 | [architecture-review](skills/situational/architecture-review/) | Scored design / architecture review |
 | [code-review](skills/situational/code-review/) | Diff / PR review with ranked findings |
 | [exec-summary](skills/situational/exec-summary/) | One-page brief for leadership |
+| [handoff](skills/situational/handoff/) | Compact brief so another agent can continue |
 | [incident-rca](skills/situational/incident-rca/) | Blameless RCA from raw incident material |
 | [linkedin-profile-writer](skills/situational/linkedin-profile-writer/) | LinkedIn profile for a 6-second skim |
 | [meeting-followup](skills/situational/meeting-followup/) | Recap, owners, sendable follow-up email |
 | [migration-runbook](skills/situational/migration-runbook/) | Phased migration with rollback and gates |
+| [prototype](skills/situational/prototype/) | Throwaway spike to answer a design question |
 | [star-story-bank](skills/situational/star-story-bank/) | STAR interview stories |
 | [tech-doc](skills/situational/tech-doc/) | Structured tech docs, optional PDF |
 

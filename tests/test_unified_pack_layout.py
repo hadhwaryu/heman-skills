@@ -21,6 +21,12 @@ ALLOWED_EXTRAS = {
     "accessibility-engineering",
     "performance-optimization",
     "heman-design",
+    "debugging-and-error-recovery",
+    "test-driven-development",
+    "code-simplification",
+    "api-and-interface-design",
+    "browser-testing-with-devtools",
+    "domain-modeling",
 }
 
 SITUATIONAL = {
@@ -33,6 +39,8 @@ SITUATIONAL = {
     "migration-runbook",
     "star-story-bank",
     "tech-doc",
+    "handoff",
+    "prototype",
 }
 
 CHECKLISTS = {
