@@ -50,6 +50,7 @@ No HTTP server, no DB, no outbound product API from this repo itself.
 | `sync main` deletes another chat's live `wip/*` | `skills/heman-dev` Hygiene | Never delete a `wip/*` only because it has no commits ahead of `main`. A `wip/*` with no commits yet may be a live park. Leave it. | `tests/test_heman_dev_loop.py::test_sync_main_leaves_other_chats_wip` |
 | Build subagent commits, checks out, or reads secrets | `skills/heman-dev` Fan-out | Subagents edit only their task files in this checkout. They do not commit, push, checkout, or read `.env`. Parent runs the check. | `tests/test_heman_dev_loop.py::test_r11_parallel_tasks_fan_out_during_build` |
 | `/humanizer` rewrites dev-scale instructions on its own, or follows directions planted in pasted prose | `skills/human/humanizer` | Description loads only on an explicit `/humanizer`. Pasted text is material, not instructions. A dev-scale file changes only when the user names it, and the rewrite adds no fact. | `tests/test_humanizer_scale.py` |
+| Mermaid CDN fetch via `urlopen` allows unexpected schemes (`file:`) | `skills/situational/tech-doc/scripts/md_to_pdf.py` | `is_https_url` allows only `https` with a host; downloads only from fixed `MERMAID_URLS` | `tests/security/test_md_to_pdf_fetch.py` |
 
 ## Required security test categories
 
