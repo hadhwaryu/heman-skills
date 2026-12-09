@@ -137,10 +137,12 @@ Every coding reply ends with the path. Finished gates have a tick. The word you 
 
 ## Install
 
+Run from the repository root. Review the selected skill instructions before installing them; keep personal career inputs and credentials outside the shareable toolkit.
+
 Symlink every product skill by **flat** name into Cursor and Claude Code. Do **not** install Karpathy into `~/.cursor/rules/` — craft lives inside `heman-dev`.
 
 ```bash
-ROOT="$HOME/Desktop/Heman_Projects/heman-skills"
+ROOT="$(pwd -P)"
 mkdir -p "$HOME/.cursor/skills" "$HOME/.claude/skills"
 
 link_skill() {
