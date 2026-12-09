@@ -1,5 +1,11 @@
 # Heman Skills
 
+> **A structured operating system for agent-assisted engineering — from problem framing to shipping.**
+>
+> Agent skills · SDLC · Quality gates · Technical communication
+
+A reusable development workflow with specialized engineering, review and communication skills.
+
 Himanshu’s **one private pack** for agent skills. [Source](https://github.com/hadhwaryu/heman-skills).
 
 `heman-dev` owns coding on onboarded repos (lanes, Craft, spec, ship, Karpathy inside the skill). Situational skills cover non-coding jobs. Do not run archived `plan-and-loop` or Addy `/plan` / `/build` beside `heman-dev`. Former [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) is retired (stub only).
