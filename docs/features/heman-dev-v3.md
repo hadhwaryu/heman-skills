@@ -1,6 +1,6 @@
 # Heman Dev v3 upgrade
 
-Status: in development. The existing skill remains the active workflow until the integration and release changes land.
+Status: implemented on the upgrade branch, pending release review and host validation.
 
 ## Findings
 
@@ -23,4 +23,4 @@ The installer links the existing skill directories from a stable checkout. Docto
 
 ## Remaining release work
 
-Merged PR attestation and cleanup, plan and PR records, orchestration and adapter migration, catalog review, release documentation and live client smoke tests are required before v3.0.0.
+Same-repository GitHub attestation, local cleanup and lease-protected remote retirement are implemented. Live discovery on all three clients, a live merged-PR cleanup smoke test and Heman Whisper validation remain pending.

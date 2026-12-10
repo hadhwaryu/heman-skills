@@ -70,3 +70,20 @@ Tests live in `tests/security/` once E7 adds them. For **this** skills pack:
 
 - Skills are executable-by-agent instructions without a formal test suite until E7 — accepted short-term; backlog owns characterization tests.
 - Maintainers may use `gh` with their own credentials; not inventoried here.
+
+## Portable session boundaries
+
+- Session IDs and branch slugs are restricted to a narrow grammar. Artifact
+  paths must resolve to Markdown within the session workspace.
+- The session helper uses argument-vector Git commands and bounded subprocess
+  timeouts. It reports Git exit status without raw hook output.
+- Session cleanup requires same-repository GitHub evidence matching the base,
+  branch and submitted head. Worktree removals are unforced, the local ref
+  update compares its prior value, and remote deletion requires a matching
+  lease. Host-owned, dirty or diverged workspaces are preserved.
+- Installer conflicts are reported without overwriting destinations.
+- Regression checks live in `tests/test_v3_workspace.py`,
+  `tests/test_v3_cleanup.py`, and `tests/test_v3_install.py`.
+- Treat the state directory and local Git configuration as trusted. Run workspace
+  mutations with exclusive access to that workspace. The legacy Cursor
+  worktree bootstrap should be reviewed before use in repos with credentials.
