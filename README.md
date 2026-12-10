@@ -2,11 +2,9 @@
 
 ![Project banner](docs/portfolio-banner.svg)
 
-> **A structured operating system for agent-assisted engineering — from problem framing to shipping.**
->
-> Agent skills · SDLC · Quality gates · Technical communication
+**A private skills toolkit for agent-assisted engineering. Start with `heman-dev` for the coding workflow, then load specialist skills for the phase or task at hand.**
 
-A reusable development workflow with specialized engineering, review and communication skills.
+[Catalog](#catalog) · [Engineering workflow](#engineering-workflow) · [Install](#install) · [CI](https://github.com/hadhwaryu/heman-skills/actions/workflows/ci.yml)
 
 Himanshu’s **one private pack** for agent skills. [Source](https://github.com/hadhwaryu/heman-skills).
 
@@ -91,6 +89,20 @@ Section index: [skills/human/README.md](skills/human/README.md).
 | Human | `skills/human/<name>/` | `/humanizer` only |
 
 ## Engineering workflow
+
+```mermaid
+flowchart LR
+    Request["Choose a lane"] --> Plan["Plan or reproduce"]
+    Plan --> Build["Implement and verify"]
+    Build --> Ship["Review and ship"]
+
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    class Request input
+    classDef process fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    class Plan,Build process
+    classDef result fill:#f3e8ff,stroke:#7e22ce,color:#3b0764
+    class Ship result
+```
 
 Heman Dev v3 runs in Codex, Claude Code and Cursor. Use ordinary language or
 name a lane. Discussion, reviews and audits can run read-only. Coding lanes reuse
