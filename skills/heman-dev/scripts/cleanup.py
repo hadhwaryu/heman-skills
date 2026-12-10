@@ -27,11 +27,15 @@ def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remo
         or evidence["branch"] != branch
     ):
         raise ValueError("merged PR identity and recorded head must match")
-    if state["ownership"] != "session":
-        raise ValueError("host-owned workspace must be retired by the host")
     workspace = Path(state["workspace"])
     ref = f"refs/heads/{branch}"
     exists = workspace.exists()
+    if state["ownership"] == "host":
+        registrations = git(repo, "worktree", "list", "--porcelain", "-z").split("\0")
+        if exists or f"worktree {workspace}" in registrations:
+            raise ValueError("host-owned workspace must be retired by the host")
+    elif not exists and state["phase"] != "cleaning":
+        raise ValueError("workspace is missing before cleanup")
     if exists:
         if workspace_branch(workspace) != ref:
             raise ValueError("workspace branch changed; preserve workspace")
@@ -42,8 +46,13 @@ def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remo
         verify_reflog(repo, ref, pr["head"])
         state["phase"] = "cleaning"
         checkpoint()
-    elif state["phase"] != "cleaning":
-        raise ValueError("workspace is missing before cleanup")
+    tip = git(repo, "show-ref", "--verify", "--hash", ref, optional=True)
+    if tip is not None and tip != pr["head"]:
+        raise ValueError("local branch tip changed; preserve branch")
+    if not exists and tip is not None:
+        if git(repo, "for-each-ref", "--format=%(worktreepath)", ref):
+            raise ValueError("local branch is checked out; preserve branch")
+        verify_reflog(repo, ref, tip)
     if retire_remote is not None:
         retire_remote()
     if exists:
