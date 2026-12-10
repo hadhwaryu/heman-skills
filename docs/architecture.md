@@ -54,15 +54,20 @@ flowchart LR
     CE[context-engineering]
     DDD[doubt-driven-development]
     II[incremental-implementation]
+    TDD[test-driven-development]
+    DBG[debugging-and-error-recovery]
     SEC[security-and-hardening]
     UI[frontend-ui-engineering]
     A11Y[accessibility-engineering]
     PERF[performance-optimization]
     DES[heman-design]
+    moreX[api domain simplify browser…]
   end
   subgraph situational [skills/situational]
     CR[code-review]
     AR[architecture-review]
+    HO[handoff]
+    PR[prototype]
     more[...]
   end
   subgraph refs [references/]
@@ -85,8 +90,8 @@ flowchart LR
 | Path | Responsibility |
 |---|---|
 | `skills/heman-dev/` | Orchestrator: Chat, Park/Promote, Hygiene, current-checkout branches, lanes, wait-words, Craft, fan-out; embeds spec, ship, Karpathy under `references/` |
-| `skills/extras/*` | Phase deepeners (idea-refine, context, doubt, incremental, security, UI, a11y, perf, heman-design) |
-| `skills/situational/*` | Non-coding jobs (review, RCA, career, meeting, tech-doc, …) |
+| `skills/extras/*` | Phase deepeners (idea-refine, context, doubt, incremental, TDD, debugging, simplify, API/domain, security, UI/browser, a11y, perf, heman-design) |
+| `skills/situational/*` | Non-coding jobs (review, RCA, career, meeting, tech-doc, handoff, prototype, …) |
 | `skills/human/humanizer/` | Human scale: `/humanizer` only |
 | `skills/**/README.md` | Human-facing cards (use when / not for / invoke); section indexes under `extras/`, `situational/`, `human/`; agents still follow `SKILL.md` |
 | `archive/plan-and-loop/` | Archived; not installed; forbidden beside heman-dev on onboarded repos |
@@ -152,6 +157,7 @@ heman-skills/
 2026-11-27 · Drop linked worktrees from `heman-dev`. Coding stays in the current checkout on a normal branch; Park asks which lane; the green **Next** status block is the user-facing step. · Alternatives: keep Isolate for multi-chat safety — rejected as too confusing for the operator.
 2026-11-25 · `humanizer` is a separate human scale, invoked only by `/humanizer`. It is not a heman-dev extra. It rewrites a dev-scale file only when the user names the target. · Alternatives: fold it into heman-dev extras — rejected; put it only in heman-agent-skills — rejected because this pack should hold the slash skill beside the dev scale, still unwired.
 2026-11-28 · One private unified pack in heman-skills; section dirs; heman-dev embeds spec, ship, and Karpathy (no Cursor rules install); situational absorbed; plan-and-loop archived; heman-agent-skills stubbed · Alternatives: keep two repos; keep always-on Karpathy rule — rejected per unified-skills-pack spec (option A).
+2026-11-29 · Famous phase skills adapted in-pack (extras + handoff/prototype); heman-dev Extra skills table wired; no second orchestrator · Alternatives: `npx skills add` upstream only — rejected so the pack stays one voice with banners/tests.
 
 ## Heman Dev v3 runtime
 
