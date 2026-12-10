@@ -9,3 +9,5 @@ Heman’s one-shot desk/product design pass (primary target: Trade Researcher).
 | **Invoke** | `/heman-design`, `@heman-design`, or “heman-design”. |
 
 `references/` holds archived upstream sources. Do not run those as skills.
+
+[Skill instructions](SKILL.md) · [Section index](../README.md)

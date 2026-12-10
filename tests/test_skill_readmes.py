@@ -79,3 +79,20 @@ def test_root_readme_catalog_lists_every_skill():
     )
     absent = [n for n in _skill_names() if n not in text]
     assert not absent, "root README catalog missing skills:\n" + "\n".join(absent)
+
+
+def test_each_card_links_to_its_own_skill_instructions():
+    missing = [
+        path.name for path in _product_skill_dirs()
+        if "](SKILL.md)" not in (path / "README.md").read_text(encoding="utf-8")
+    ]
+    assert not missing, f"cards missing a direct link to SKILL.md: {missing}"
+
+
+def test_catalog_links_point_to_skill_cards():
+    root_text = README.read_text(encoding="utf-8")
+    for skill in _product_skill_dirs():
+        assert f"]({skill.relative_to(ROOT).as_posix()}/README.md)" in root_text
+        if skill.parent != SKILLS:
+            section_text = (skill.parent / "README.md").read_text(encoding="utf-8")
+            assert f"]({skill.name}/README.md)" in section_text
