@@ -2,9 +2,11 @@
 
 ![Project banner](docs/portfolio-banner.svg)
 
-A structured agent-assisted engineering toolkit for Codex, Claude Code, and Cursor, covering software delivery workflows, architecture review, security, testing, and technical communication. Start with
+A unified agent-assisted engineering toolkit for Codex, Claude Code, and Cursor, covering software delivery workflows, architecture review, security, testing, and technical communication. Start with
 [Heman Dev](skills/heman-dev/README.md) for repository work. Each skill card
 explains when to use it and links to the instructions the agent follows.
+
+The former `heman-agent-skills` collection has been consolidated here; this is the single active skills pack.
 
 [Catalog](#catalog) · [Engineering workflow](#engineering-workflow) · [Install](#install) · [CI](https://github.com/hadhwaryu/heman-skills/actions/workflows/ci.yml)
 
