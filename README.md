@@ -1,5 +1,7 @@
 # Heman Skills
 
+![Project banner](docs/portfolio-banner.svg)
+
 > **A structured operating system for agent-assisted engineering — from problem framing to shipping.**
 >
 > Agent skills · SDLC · Quality gates · Technical communication
