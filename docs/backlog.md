@@ -19,3 +19,9 @@ Tags: bug · gap · debt · security · refactor · ops. Priority: P1 (next) →
 | Date | Plan | What happened | Takeaway |
 |---|---|---|---|
 | 2026-11-24 | onboarding | E9 parallel agent stalled ~30m; interrupt + parent finish | Prefer parent-owned CI for kit `other` stack next onboard |
+
+## v3 release verification
+
+- Smoke test live skill discovery and invocation in Codex, Claude Code and Cursor.
+- Validate cleanup end to end on a disposable GitHub PR and exercise Heman Whisper after human review.
+- Review migration of the repository-local Cursor environment bootstrap and automatic handoff for host-managed workspace retirement.

@@ -2,9 +2,10 @@
 
 The approved upgrade brief defines scope. Release risk is high and requires human review.
 
-- [ ] Audit tracked workflows and document contradictions and compatibility decisions.
-- [ ] Implement test-first session storage, transitions and isolated workspaces.
-- [ ] Verify merged PR identity and safely retire owned resources.
-- [ ] Implement installer and doctor, then align adapters and skill guidance.
-- [ ] Document migration and map each requirement to verification.
-- [ ] Run gates, independently review and open a non-merging PR.
+- [x] Audit the workflow, metadata, adapters and tests and document migration risks.
+- [x] Implement and test session storage, transitions and isolated workspaces.
+- [x] Verify PR identity and guard retirement of session-owned resources.
+- [x] Implement installer and doctor, then align workflow and adapter guidance.
+- [x] Document migration, test coverage and known limitations.
+- [x] Independently review and open a draft pull request.
+- [ ] Finish live compatibility and cleanup smoke tests before release.

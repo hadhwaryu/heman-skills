@@ -14,7 +14,8 @@ PREFIXES = {"hotfix": "fix", "update": "update", "cleanup": "refactor"}
 TRANSITIONS = {
     "plan": {"build"},
     "build": {"verify"},
-    "verify": {"build", "shipped"},
+    "verify": {"build"},
+    "shipped": {"build"},
 }
 
 
@@ -123,6 +124,8 @@ def workspace_branch(workspace):
 
 
 def abort(path, state, common, workspace):
+    from cleanup import verify_reflog
+
     if state["phase"] == "aborted":
         return state
     if state["ownership"] != "session":
@@ -138,6 +141,7 @@ def abort(path, state, common, workspace):
             raise ValueError("preserve workspace with uncommitted, untracked or ignored files")
         if git(workspace, "rev-parse", "HEAD") != state["base_commit"]:
             raise ValueError("preserve workspace with commits beyond its starting point")
+        verify_reflog(common, ref, state["base_commit"])
         state["phase"] = "aborting"
         save(path, state)
         git(common, "worktree", "remove", str(workspace))
@@ -147,9 +151,56 @@ def abort(path, state, common, workspace):
     if tip is not None:
         if tip != state["base_commit"]:
             raise ValueError("preserve branch whose tip moved during abort")
+        verify_reflog(common, ref, tip)
         git(common, "branch", "-d", "--", branch)
     state.update(phase="aborted", cleanup="complete")
     return state
+
+
+def refresh_origin(repo):
+    git(repo, "fetch", "--prune", "--no-tags", "--no-prune-tags", "--refmap=",
+        "origin", "+refs/heads/*:refs/remotes/origin/*")
+
+
+def record_pr(state, workspace, number):
+    from cleanup import github_pr, github_repository
+
+    previous = state["pr"]
+    if state["phase"] != "verify" or number < 1:
+        raise ValueError("a positive PR number and verify phase are required")
+    repository = github_repository(workspace)
+    if previous and (previous["number"] != number or previous["repository"] != repository):
+        raise ValueError("only the original PR can be re-recorded")
+    evidence = github_pr(repository, number, state["base_branch"], state["branch"])
+    if evidence["state"] not in {"OPEN", "MERGED"} or evidence["head"] != git(workspace, "rev-parse", "HEAD"):
+        raise ValueError("open or merged PR must match the local HEAD")
+    state.update(pr={"number": number, "head": evidence["head"], "repository": repository},
+                 phase="shipped")
+
+
+def cleanup_pr(repo, path, state):
+    from cleanup import cleanup_local, delete_remote_branch, github_pr, github_repository
+
+    if state["phase"] == "complete":
+        return
+    pr = state["pr"]
+    if not pr or github_repository(repo) != pr["repository"]:
+        raise ValueError("original GitHub PR repository must match origin")
+    evidence = github_pr(pr["repository"], pr["number"], state["base_branch"], state["branch"])
+    workspace = Path(state["workspace"])
+    if state["ownership"] == "session" and workspace != path.parent / "workspace":
+        raise ValueError("session-owned workspace path does not match the journal")
+    if workspace.exists() and Path(git(workspace, "rev-parse", "--path-format=absolute",
+                                      "--git-common-dir")).resolve() != repo:
+        raise ValueError("workspace belongs to a different repository")
+    if state["cleanup"] != "local-complete":
+        cleanup_local(repo, state, evidence, lambda: save(path, state), finish=False,
+                      retire_remote=lambda: delete_remote_branch(repo, state["branch"], pr["head"]))
+    elif not evidence["merged"] or evidence["head"] != pr["head"]:
+        raise ValueError("merged PR head no longer matches recorded evidence")
+    refresh_origin(repo)
+    state.update(phase="complete", cleanup="complete")
+    save(path, state)
 
 
 def mutate(path, args, root):
@@ -162,6 +213,9 @@ def mutate(path, args, root):
         raise ValueError("session is locked; verify the previous writer has stopped before recovery") from error
     try:
         state = json.loads(path.read_text())
+        if args.command == "cleanup":
+            cleanup_pr(root.parent, path, state)
+            return state
         workspace = Path(state["workspace"])
         if args.command == "resume" and state["phase"] == "provisioning" and not workspace.exists():
             if state["ownership"] != "session" or workspace != path.parent / "workspace":
@@ -201,6 +255,16 @@ def mutate(path, args, root):
                 raise ValueError("workspace moved during branch promotion; preserve it for review")
             del state["promotion"]
             state.update(branch=branch, phase="plan", spec_approved=True)
+        elif args.command == "record":
+            artifact = Path(args.path)
+            if artifact.is_absolute() or ".." in artifact.parts or artifact.suffix.lower() != ".md":
+                raise ValueError("artifact path must be relative Markdown within the workspace")
+            source = (workspace / artifact).resolve()
+            if not source.is_relative_to(workspace) or not source.is_file():
+                raise ValueError("artifact must be a file within the workspace")
+            state[args.kind] = str(artifact)
+        elif args.command == "record-pr":
+            record_pr(state, workspace, args.number)
         elif args.command == "transition":
             if args.phase not in TRANSITIONS.get(state["phase"], ()):
                 raise ValueError(f'invalid transition from phase {state["phase"]}')
@@ -218,16 +282,22 @@ def main():
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list")
+    commands.add_parser("sync")
     begin = commands.add_parser("start")
     begin.add_argument("lane", choices=(*READ_ONLY, "feature", *PREFIXES))
     begin.add_argument("slug", nargs="?")
     begin.add_argument("--base")
     begin.add_argument("--host-workspace", action="store_true")
-    for name in ("status", "resume", "approve-spec", "transition", "abort"):
+    for name in ("status", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup"):
         command = commands.add_parser(name)
         command.add_argument("id")
         if name == "approve-spec":
             command.add_argument("slug")
+        elif name == "record":
+            command.add_argument("kind", choices=("spec", "plan"))
+            command.add_argument("path")
+        elif name == "record-pr":
+            command.add_argument("number", type=int)
         elif name == "transition":
             command.add_argument("phase")
     args = parser.parse_args()
@@ -238,6 +308,9 @@ def main():
         root = Path(common).resolve() / "heman-dev"
         if args.command == "start":
             result = start(repo, root, args)
+        elif args.command == "sync":
+            refresh_origin(repo)
+            result = {"remote": "origin", "status": "fetched"}
         elif args.command == "list":
             result = [
                 json.loads(path.read_text())

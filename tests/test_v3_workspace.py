@@ -149,3 +149,32 @@ def test_resume_provisions_missing_worktree_from_journal(repo):
     assert call(repo, "list") == [state]
     assert call(repo, "resume", state["id"])["phase"] == "plan"
     assert git(workspace, "branch", "--show-current") == "update/example"
+
+
+def test_record_artifacts_accepts_only_session_markdown(repo):
+    state = call(repo, "start", "feature")
+    workspace = Path(state["workspace"])
+    (workspace / "proposal.md").write_text("# Proposal")
+    archived = call(repo, "record", state["id"], "spec", "proposal.md")
+    assert archived["spec"] == "proposal.md"
+    assert "relative" in call(repo, "record", state["id"], "plan", "../plan.md", success=False)
+    external = repo / "external.md"
+    external.write_text("another file")
+    (workspace / "external.md").symlink_to(external)
+    assert "workspace" in call(repo, "record", state["id"], "plan", "external.md", success=False)
+
+
+def test_sync_writes_only_remote_tracking_refs(repo):
+    remote = repo.parent / "origin.git"
+    remote.mkdir()
+    git(remote, "init", "--bare")
+    git(repo, "remote", "add", "origin", str(remote))
+    git(repo, "push", "origin", "trunk")
+    git(repo, "config", "--replace-all", "remote.origin.fetch", "+refs/heads/*:refs/heads/*")
+    git(repo, "config", "fetch.pruneTags", "true")
+    git(repo, "branch", "local-only")
+    git(repo, "tag", "local-tag")
+    assert call(repo, "sync")["status"] == "fetched"
+    assert "local-only" in git(repo, "branch", "--list")
+    assert git(repo, "tag", "--list") == "local-tag"
+    assert git(repo, "rev-parse", "refs/remotes/origin/trunk") == git(repo, "rev-parse", "HEAD")

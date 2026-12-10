@@ -152,3 +152,17 @@ heman-skills/
 2026-11-27 · Drop linked worktrees from `heman-dev`. Coding stays in the current checkout on a normal branch; Park asks which lane; the green **Next** status block is the user-facing step. · Alternatives: keep Isolate for multi-chat safety — rejected as too confusing for the operator.
 2026-11-25 · `humanizer` is a separate human scale, invoked only by `/humanizer`. It is not a heman-dev extra. It rewrites a dev-scale file only when the user names the target. · Alternatives: fold it into heman-dev extras — rejected; put it only in heman-agent-skills — rejected because this pack should hold the slash skill beside the dev scale, still unwired.
 2026-11-28 · One private unified pack in heman-skills; section dirs; heman-dev embeds spec, ship, and Karpathy (no Cursor rules install); situational absorbed; plan-and-loop archived; heman-agent-skills stubbed · Alternatives: keep two repos; keep always-on Karpathy rule — rejected per unified-skills-pack spec (option A).
+
+## Heman Dev v3 runtime
+
+The core skill routes natural language and approval gates to three small CLI
+modules. `session.py` owns Git workspace setup, the session journal and state
+transitions. `cleanup.py` retrieves GitHub evidence and checks branch identity
+before retiring local and remote resources. `install.py` validates and links the
+same skill catalog to the three host paths.
+
+The common Git directory is the repository-local state root and remains
+available across linked worktrees. Each session owns one journal and workspace.
+GitHub attestation uses the submitted head to verify squash and rebase merges,
+where a simple ancestry check cannot prove that the PR landed. Keep merge
+eligibility and human review in the host workflow.
