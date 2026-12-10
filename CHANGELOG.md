@@ -1,0 +1,9 @@
+# Changelog
+
+## 3.0.0 — unreleased
+
+- Add portable engineering lanes, approval gates and compact status.
+- Isolate coding sessions in Git worktrees and persist session state outside the tracked tree.
+- Verify same-repository GitHub PR evidence before retiring session-owned resources.
+- Add a conflict-safe installer and doctor for Codex, Claude Code and Cursor.
+- Replace the v2 current-checkout workflow and Cursor-specific status notes. See the [migration guide](docs/migration-v3.md).

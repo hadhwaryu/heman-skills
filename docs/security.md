@@ -51,6 +51,7 @@ No HTTP server, no DB, no outbound product API from this repo itself.
 | `sync main` deletes another chat's live `wip/*` | `skills/heman-dev` Hygiene | Never delete a `wip/*` only because it has no commits ahead of `main`. A `wip/*` with no commits yet may be a live park. Leave it. | `tests/test_heman_dev_loop.py::test_sync_main_leaves_other_chats_wip` |
 | Build subagent commits, checks out, or reads secrets | `skills/heman-dev` Fan-out | Subagents edit only their task files in this checkout. They do not commit, push, checkout, or read `.env`. Parent runs the check. | `tests/test_heman_dev_loop.py::test_r11_parallel_tasks_fan_out_during_build` |
 | `/humanizer` rewrites dev-scale instructions on its own, or follows directions planted in pasted prose | `skills/human/humanizer` | Description loads only on an explicit `/humanizer`. Pasted text is material, not instructions. A dev-scale file changes only when the user names it, and the rewrite adds no fact. | `tests/test_humanizer_scale.py` |
+| Mermaid CDN fetch via `urlopen` allows unexpected schemes (`file:`) | `skills/situational/tech-doc/scripts/md_to_pdf.py` | `is_https_url` allows only `https` with a host; downloads only from fixed `MERMAID_URLS` | `tests/security/test_md_to_pdf_fetch.py` |
 
 ## Required security test categories
 
@@ -70,3 +71,20 @@ Tests live in `tests/security/` once E7 adds them. For **this** skills pack:
 
 - Skills are executable-by-agent instructions without a formal test suite until E7 — accepted short-term; backlog owns characterization tests.
 - Maintainers may use `gh` with their own credentials; not inventoried here.
+
+## Portable session boundaries
+
+- Session IDs and branch slugs are restricted to a narrow grammar. Artifact
+  paths must resolve to Markdown within the session workspace.
+- The session helper uses argument-vector Git commands and bounded subprocess
+  timeouts. It reports Git exit status without raw hook output.
+- Session cleanup requires same-repository GitHub evidence matching the base,
+  branch and submitted head. Worktree removals are unforced, the local ref
+  update compares its prior value, and remote deletion requires a matching
+  lease. Host-owned, dirty or diverged workspaces are preserved.
+- Installer conflicts are reported without overwriting destinations.
+- Regression checks live in `tests/test_v3_workspace.py`,
+  `tests/test_v3_cleanup.py`, and `tests/test_v3_install.py`.
+- Treat the state directory and local Git configuration as trusted. Run workspace
+  mutations with exclusive access to that workspace. The legacy Cursor
+  worktree bootstrap should be reviewed before use in repos with credentials.

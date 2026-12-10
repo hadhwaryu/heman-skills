@@ -1,0 +1,24 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CORE = ROOT / "skills/heman-dev"
+
+
+def test_portable_workflow_contract():
+    text = (CORE / "SKILL.md").read_text()
+    for command in ("chat", "hotfix", "feature", "update", "cleanup", "review",
+                    "audit", "specs approved", "plan approved", "let's build",
+                    "ship", "merge", "status", "resume", "abort", "sync main"):
+        assert f"`{command}`" in text
+    assert "3.0.0" in text
+    assert "session.py" in text
+    assert ".cursor/work.md" not in text
+    assert "<span" not in text
+
+
+def test_ship_and_spec_delegate_gates_to_core():
+    for name in ("ship", "spec"):
+        text = (CORE / f"references/{name}.md").read_text()
+        assert "heman-dev" in text
+        assert ".cursor/work.md" not in text
+        assert "<span" not in text

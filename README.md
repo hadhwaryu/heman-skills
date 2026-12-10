@@ -1,5 +1,13 @@
 # Heman Skills
 
+![Project banner](docs/portfolio-banner.svg)
+
+> **A structured operating system for agent-assisted engineering — from problem framing to shipping.**
+>
+> Agent skills · SDLC · Quality gates · Technical communication
+
+A reusable development workflow with specialized engineering, review and communication skills.
+
 Himanshu’s **one private pack** for agent skills. [Source](https://github.com/hadhwaryu/heman-skills).
 
 `heman-dev` owns coding on onboarded repos (lanes, Craft, spec, ship, Karpathy inside the skill). Situational skills cover non-coding jobs. Do not run archived `plan-and-loop` or Addy `/plan` / `/build` beside `heman-dev`. Former [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) is retired (stub only).
@@ -82,89 +90,39 @@ Section index: [skills/human/README.md](skills/human/README.md).
 | Situational | `skills/situational/<name>/` | Reviews, RCA, career, office-style jobs |
 | Human | `skills/human/<name>/` | `/humanizer` only |
 
-## How a coding chat moves
+## Engineering workflow
 
-A question stays in Chat: no branch, no edits. A new Agent window with coding intent Parks and asks which lane — look at the green **Next** line. Work stays in the current checkout on a normal branch. A feature uses `wip/<6-digit id>` through the interview and the proposed spec. `feat/<slug>` is created only when you say `specs approved`.
+Heman Dev v3 runs in Codex, Claude Code and Cursor. Use ordinary language or
+name a lane. Discussion, reviews and audits can run read-only. Coding lanes reuse
+an isolated host workspace or create a session-owned Git worktree.
 
-```mermaid
-flowchart LR
-  Chat["Chat<br/>no branch"]
-  Park["Park<br/>pick a lane"]
-  Fix["fix/slug"]
-  New["New<br/>interview, then spec"]
-  Upd["update/slug"]
-  Cln["refactor/slug"]
-  Spec["specs approved<br/>feat/slug + plan"]
-  Plan["plan approved<br/>or let's build"]
-  Build["Build<br/>disjoint tasks fan out"]
-  Ship[ship]
-  Merge[merge]
+| Task | Example |
+| --- | --- |
+| Feature | “Feature: add offline search.” Review the spec, say `specs approved`, then approve the plan. |
+| Hotfix | “Hotfix: fix startup with an empty cache.” Reproduce, write the failing test and verify the minimal patch. |
+| Update | “Update the cache expiry policy.” Approve the impact plan before work begins. |
+| Cleanup | “Cleanup: simplify the cache adapter.” Approve a plan beginning with characterization tests. |
+| Resume | “Resume offline search.” Recover the recorded session and continue at its current gate. |
+| Merge | “Merge PR 42 after required checks.” Confirm authorization and eligibility, then verify the merge and clean up. |
 
-  Chat -.-> Park
-  Park --> Fix & New & Upd & Cln
-  New --> Spec --> Plan --> Build
-  Fix --> Build
-  Upd --> Plan
-  Cln --> Plan
-  Build --> Ship --> Merge
-```
-
-During a build, disjoint tasks run together (at most four). High-risk tasks stay on the parent.
-
-## What you say
-
-| You are here | You say |
-|---|---|
-| Just talking | `chat`, `ask`, or `explain` |
-| Parked, lane not chosen | `hotfix`, `feature`, `update`, or `cleanup` |
-| Questions still open | Answer them. The spec is not proposed yet. |
-| Spec is proposed | `specs approved` |
-| Plan is written | `plan approved` or `let's build` |
-| Build or hotfix is done | `ship` |
-| Pull request is open | `merge` (`continue`, `merge it`, `land it`) |
-| Tree is dirty or behind | `sync main` |
-| Any time | `where are we` |
-
-`approved` or `go` alone is not a gate. Ask which one.
-
-## What you see
-
-Every coding reply ends with the path. Finished gates have a tick. The word you say is the large green line. Steps still ahead stay plain.
-
-**New** · `wip/482913`
-
-- ✅ Parked
-- ✅ Spec proposed
-
-### 🟢 **Next:** say `specs approved`
-
-- Plan
-- Build
-- Ship
-- Merge
+Use `status` for the current phase, `ship` to verify and open a PR, and
+`sync main` to refresh remote refs. See the [workspace guide](skills/heman-dev/references/workspace.md)
+for session operations and the [migration guide](docs/migration-v3.md) for v2 sessions.
 
 ## Install
 
-Symlink every product skill by **flat** name into Cursor and Claude Code. Do **not** install Karpathy into `~/.cursor/rules/` — craft lives inside `heman-dev`.
+Run from a stable checkout:
 
 ```bash
-ROOT="$HOME/Desktop/Heman_Projects/heman-skills"
-mkdir -p "$HOME/.cursor/skills" "$HOME/.claude/skills"
-
-link_skill() {
-  local name="$1" src="$2"
-  ln -sfn "$src" "$HOME/.cursor/skills/$name"
-  ln -sfn "$src" "$HOME/.claude/skills/$name"
-}
-
-link_skill heman-dev "$ROOT/skills/heman-dev"
-for d in "$ROOT/skills/extras"/* "$ROOT/skills/situational"/* "$ROOT/skills/human"/*; do
-  [ -d "$d" ] && [ -f "$d/SKILL.md" ] || continue
-  link_skill "$(basename "$d")" "$d"
-done
+python3 skills/heman-dev/scripts/install.py install
+python3 skills/heman-dev/scripts/install.py doctor
 ```
 
-Do not symlink `archive/plan-and-loop`. After linking, type `/heman-design` or `/humanizer` when you want those slash skills.
+Use `--agent codex`, `--agent claude`, or `--agent cursor` to select targets.
+The installer creates flat skill links under `~/.agents/skills`,
+`~/.claude/skills`, and `~/.cursor/skills`. Existing conflicting paths are
+reported and left alone. Doctor checks the local filesystem and metadata.
+Keep Karpathy craft scoped to heman-dev.
 
 ## Still ahead
 

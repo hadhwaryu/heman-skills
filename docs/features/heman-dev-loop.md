@@ -1,5 +1,7 @@
 # Feature: heman-dev loop
 
+The v2 behavior below is historical. See [Heman Dev v3](heman-dev-v3.md) for the current design.
+
 - Status: built
 - Risk: high
 - Key files: `skills/heman-dev/SKILL.md`, `README.md` (gate summary)
