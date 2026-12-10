@@ -2,7 +2,7 @@
 
 ![Project banner](docs/portfolio-banner.svg)
 
-One private pack for Codex, Claude Code, and Cursor. Start with
+A structured agent-assisted engineering toolkit for Codex, Claude Code, and Cursor, covering software delivery workflows, architecture review, security, testing, and technical communication. Start with
 [Heman Dev](skills/heman-dev/README.md) for repository work. Each skill card
 explains when to use it and links to the instructions the agent follows.
 
