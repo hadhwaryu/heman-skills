@@ -1,5 +1,13 @@
 # Heman Skills
 
+![Project banner](docs/portfolio-banner.svg)
+
+> **A structured operating system for agent-assisted engineering — from problem framing to shipping.**
+>
+> Agent skills · SDLC · Quality gates · Technical communication
+
+A reusable development workflow with specialized engineering, review and communication skills.
+
 Himanshu’s **one private pack** for agent skills. [Source](https://github.com/hadhwaryu/heman-skills).
 
 `heman-dev` owns coding on onboarded repos (lanes, Craft, spec, ship, Karpathy inside the skill). Situational skills cover non-coding jobs. Do not run archived `plan-and-loop` or Addy `/plan` / `/build` beside `heman-dev`. Former [heman-agent-skills](https://github.com/hadhwaryu/heman-agent-skills) is retired (stub only).
@@ -137,10 +145,12 @@ Every coding reply ends with the path. Finished gates have a tick. The word you 
 
 ## Install
 
+Run from the repository root. Review the selected skill instructions before installing them; keep personal career inputs and credentials outside the shareable toolkit.
+
 Symlink every product skill by **flat** name into Cursor and Claude Code. Do **not** install Karpathy into `~/.cursor/rules/` — craft lives inside `heman-dev`.
 
 ```bash
-ROOT="$HOME/Desktop/Heman_Projects/heman-skills"
+ROOT="$(pwd -P)"
 mkdir -p "$HOME/.cursor/skills" "$HOME/.claude/skills"
 
 link_skill() {
