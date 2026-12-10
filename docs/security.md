@@ -88,3 +88,12 @@ Tests live in `tests/security/` once E7 adds them. For **this** skills pack:
 - Treat the state directory and local Git configuration as trusted. Run workspace
   mutations with exclusive access to that workspace. The legacy Cursor
   worktree bootstrap should be reviewed before use in repos with credentials.
+
+### Workflow evidence
+
+The optional Heman Dev evidence grader reads bounded JSON event labels from
+standard input. It rejects unknown actions and malformed or oversized inputs,
+never runs commands from traces, and does not echo rejected data. Run behavioral
+cases in disposable repositories with fake integrations and no credentials.
+`tests/test_heman_dev_behavior.py` covers reordered evidence, attempted
+unsafe actions, oversized input, malformed input, and output redaction.
