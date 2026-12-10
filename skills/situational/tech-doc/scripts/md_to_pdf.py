@@ -18,6 +18,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 CSS = """
@@ -56,6 +58,12 @@ MERMAID_URLS = [
 MERMAID_CACHE = Path.home() / ".cache" / "md_to_pdf" / "mermaid.min.js"
 
 
+def is_https_url(url: str) -> bool:
+    """True only for https URLs with a host (blocks file:/ and other schemes)."""
+    parsed = urllib.parse.urlparse(url)
+    return parsed.scheme == "https" and bool(parsed.netloc)
+
+
 def load_mermaid_js() -> str | None:
     """Return Mermaid's JS source: $MERMAID_JS file, local cache, or a one-time download."""
     env = os.environ.get("MERMAID_JS")
@@ -63,10 +71,12 @@ def load_mermaid_js() -> str | None:
         return Path(env).read_text(encoding="utf-8")
     if MERMAID_CACHE.is_file() and MERMAID_CACHE.stat().st_size > 0:
         return MERMAID_CACHE.read_text(encoding="utf-8")
-    import urllib.request
     for url in MERMAID_URLS:
+        if not is_https_url(url):
+            continue
         try:
-            with urllib.request.urlopen(url, timeout=30) as resp:
+            # Scheme checked above; fixed allowlist in MERMAID_URLS only.
+            with urllib.request.urlopen(url, timeout=30) as resp:  # nosec B310
                 src = resp.read().decode("utf-8")
             MERMAID_CACHE.parent.mkdir(parents=True, exist_ok=True)
             MERMAID_CACHE.write_text(src, encoding="utf-8")

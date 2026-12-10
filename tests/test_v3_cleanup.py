@@ -1,0 +1,149 @@
+"""Exercise local cleanup against real Git histories and a mocked provider."""
+import sys
+from pathlib import Path
+
+import pytest
+
+from test_v3_workspace import CLI, call, git, repo
+
+sys.path.insert(0, str(CLI.parent))
+from cleanup import cleanup_local
+
+
+@pytest.mark.parametrize("strategy", ["merge", "squash", "rebase"])
+def test_cleanup_uses_verified_pr_head_even_when_squashed(repo, strategy):
+    state = call(repo, "start", "hotfix", "cleanup")
+    workspace = Path(state["workspace"])
+    (workspace / "file").write_text("fix")
+    git(workspace, "add", "file")
+    identity = ("-c", "user.name=Test", "-c", "user.email=test@example.org")
+    git(workspace, *identity, "commit", "-m", "pr commit")
+    head = git(workspace, "rev-parse", "HEAD")
+    if strategy == "merge":
+        git(repo, *identity, "merge", "--no-ff", state["branch"])
+    elif strategy == "squash":
+        git(repo, "merge", "--squash", state["branch"])
+        git(repo, *identity, "commit", "-m", "squashed")
+    else:
+        git(repo, *identity, "commit", "--allow-empty", "-m", "base moved")
+        git(repo, *identity, "cherry-pick", head)
+    merged = {"merged": True, "head": head, "branch": state["branch"]}
+    state.update(pr={"number": 1, "head": head}, phase="shipped")
+    cleanup_local(repo, state, merged, lambda: None)
+    cleanup_local(repo, state, merged, lambda: None)
+    assert state["phase"] == "complete"
+    assert not workspace.exists()
+    assert git(repo, "branch", "--list") == "* trunk"
+
+
+@pytest.mark.parametrize("problem", ["unmerged", "wrong_head", "dirty", "extra_commit"])
+def test_unproven_or_unique_work_is_preserved(repo, problem):
+    state = call(repo, "start", "hotfix", "keep")
+    workspace = Path(state["workspace"])
+    head = git(workspace, "rev-parse", "HEAD")
+    state.update(pr={"number": 1, "head": head}, phase="shipped")
+    merged = {"merged": problem != "unmerged", "head": head, "branch": state["branch"]}
+    if problem == "wrong_head":
+        merged["head"] = "a" * 40
+    if problem == "dirty":
+        (workspace / "local").write_text("keep me")
+    if problem == "extra_commit":
+        git(workspace, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+            "commit", "--allow-empty", "-m", "work")
+    with pytest.raises(ValueError):
+        cleanup_local(repo, state, merged, lambda: None)
+    assert workspace.exists()
+    assert git(workspace, "branch", "--show-current") == "fix/keep"
+
+
+@pytest.mark.parametrize("moved", [False, True])
+def test_remote_delete_respects_expected_tip(repo, moved):
+    from cleanup import delete_remote_branch
+
+    remote = repo.parent / "remote.git"
+    remote.mkdir()
+    git(remote, "init", "--bare")
+    git(repo, "remote", "add", "origin", str(remote))
+    git(repo, "push", "origin", "HEAD:refs/heads/fix/cleanup")
+    head = git(repo, "rev-parse", "HEAD")
+    if moved:
+        git(repo, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+            "commit", "--allow-empty", "-m", "new work")
+        git(repo, "push", "origin", "HEAD:refs/heads/fix/cleanup")
+        with pytest.raises(ValueError):
+            delete_remote_branch(repo, "fix/cleanup", head)
+        assert git(remote, "rev-parse", "refs/heads/fix/cleanup") != head
+    else:
+        delete_remote_branch(repo, "fix/cleanup", head)
+        delete_remote_branch(repo, "fix/cleanup", head)
+        assert not git(remote, "branch", "--list")
+
+
+def test_remote_block_preserves_workspace(repo):
+    state = call(repo, "start", "hotfix", "keep")
+    workspace = Path(state["workspace"])
+    head = git(workspace, "rev-parse", "HEAD")
+    state.update(pr={"number": 1, "head": head}, phase="shipped")
+
+    def denied():
+        raise ValueError("remote deletion denied")
+
+    with pytest.raises(ValueError, match="denied"):
+        cleanup_local(repo, state, {"merged": True, "head": head, "branch": state["branch"]},
+                      lambda: None, retire_remote=denied)
+    assert workspace.is_dir()
+    assert git(workspace, "branch", "--show-current") == state["branch"]
+
+
+@pytest.mark.parametrize("cross_repo", [False, True])
+def test_provider_matches_same_repo_head(monkeypatch, cross_repo):
+    import json
+    import subprocess
+
+    from cleanup import github_pr
+
+    payload = {"number": 1, "state": "MERGED", "baseRefName": "trunk",
+               "headRefName": "fix/test", "headRefOid": "a" * 40,
+               "isCrossRepository": cross_repo}
+
+    def fake_run(argv, **options):
+        assert argv[:6] == ["gh", "pr", "view", "1", "--repo", "github.com/test/project"]
+        assert options["timeout"] == 30
+        return subprocess.CompletedProcess(argv, 0, json.dumps(payload))
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    if cross_repo:
+        with pytest.raises(ValueError, match="identity mismatch"):
+            github_pr("test/project", 1, "trunk", "fix/test")
+    else:
+        assert github_pr("test/project", 1, "trunk", "fix/test")["merged"]
+
+
+def test_cleanup_preserves_rewound_commits(repo):
+    state = call(repo, "start", "hotfix", "keep")
+    workspace = Path(state["workspace"])
+    head = git(workspace, "rev-parse", "HEAD")
+    git(workspace, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+        "commit", "--allow-empty", "-m", "work")
+    git(workspace, "reset", "--hard", head)
+    state.update(pr={"number": 1, "head": head}, phase="shipped")
+    merged = {"merged": True, "head": head, "branch": state["branch"]}
+    with pytest.raises(ValueError, match="reflog"):
+        cleanup_local(repo, state, merged, lambda: None)
+    assert workspace.exists()
+
+
+def test_host_cleanup_resumes_after_host_workspace_retirement(repo):
+    workspace = repo.parent / "host"
+    git(repo, "worktree", "add", "--detach", str(workspace))
+    state = call(workspace, "start", "hotfix", "host", "--host-workspace")
+    tip = git(workspace, "rev-parse", "HEAD")
+    state.update(pr={"number": 1, "head": tip}, phase="shipped")
+    merged = {"merged": True, "head": tip, "branch": state["branch"]}
+    with pytest.raises(ValueError, match="host"):
+        cleanup_local(repo, state, merged, lambda: None)
+    assert workspace.exists()
+    git(repo, "worktree", "remove", str(workspace))
+    cleanup_local(repo, state, merged, lambda: None)
+    assert state["phase"] == "complete"
+    assert git(repo, "branch", "--list") == "* trunk"

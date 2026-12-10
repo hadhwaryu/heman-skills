@@ -1,17 +1,17 @@
 # AGENTS.md
 
-Always-on context for any coding agent (Cursor, Claude Code). Keep under 100 lines.
+Always-on context for any coding agent (Codex, Cursor, Claude Code). Keep under 100 lines.
 
 ## Project
 Himanshu’s **one private skills pack**: `heman-dev` (coding loop + spec + ship + Karpathy craft), sectioned extras / situational / human skills, and Craft checklists under `references/`. Not a runnable app — agents discover skills by flat symlink. Former sibling `heman-agent-skills` is retired (stub only).
 
 ## Stack
-Markdown skills pack (other). Optional bash under `skills/**/scripts/`. Hygiene tests: pytest (when `tests/` exists). No app runtime, package manager, or deploy.
+Markdown skills with Python 3.10+ and Git helpers under `skills/heman-dev/scripts/`. Tests use pytest. No deploy.
 
 ## Commands
 Only commands verified or intended as noted.
-- Install: walk `skills/heman-dev`, `skills/extras/*`, `skills/situational/*`, `skills/human/*` and symlink each by **flat** name into `~/.cursor/skills/` and `~/.claude/skills/` (see README). Do **not** install Karpathy into `~/.cursor/rules/`.
-- Run: N/A (not an application).
+- Install: `python3 skills/heman-dev/scripts/install.py install`. Verify links with the same command using `doctor`.
+- Run: workspace CLI in `skills/heman-dev/scripts/session.py` (see workspace guide).
 - Test (all, with coverage): `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/python -m pytest -q`
 - Test (security): same command (includes `tests/security/`).
 - Test (UI, web apps): N/A.
@@ -21,11 +21,11 @@ Only commands verified or intended as noted.
   - `gitleaks detect --source . --log-opts="--all" --redact` (verified; no leaks).
 
 ## How work happens
-Three sizes:
-- **Tiny** (the diff fits in one sentence): Agent mode, with a test → `/ship`.
-- **Change** (several files or unclear approach): Plan mode → save plan to `.cursor/plans/` → Build → `/ship`.
-- **Feature** (new capability with real unknowns): one agent: `/spec` → approve `docs/features/<feature>.md` → same agent, Plan mode from the spec → Build → `/ship`.
-One change type per PR (dependencies, formatting, refactor, behavior). If a build goes wrong, fix the plan or spec and rebuild; don't patch with follow-up prompts.
+Use `heman-dev` for repository work. Read-only discussion and review leave Git and files alone.
+- Hotfix: isolated workspace, reproduction, failing test, minimal fix, verification.
+- Feature: approved spec under `docs/features/`, then an approved implementation plan.
+- Update or cleanup: approved plan. Start cleanup with characterization tests.
+- Ship: verify, review and open a PR. Merge requires explicit authorization and required review. Only retire session-owned resources or hand host-owned cleanup to the host.
 
 ## Testing policy
 - Tests first: write failing tests, then the code that makes them pass.
