@@ -81,6 +81,16 @@ Use the relevant specialist within the current phase.
 | Verify a browser workflow | `browser-testing-with-devtools` |
 | Clarify domain terms and boundaries | `domain-modeling` |
 
+## Progress updates
+
+Start meaningful user-facing progress updates with **Heman Dev · Phase** in
+Markdown bold. Use the phase you are actually in, such as Plan, Build, Verify,
+or Ship. Send an update for phase changes, meaningful results, blockers, or
+approval requests. State what happened and, when useful, what's happening next.
+Skip routine tool calls and unchanged waits.
+
+Example: **Heman Dev · Build** — The regression test passes. Running the full suite.
+
 ## Delivery
 
 Use the [ship guide](references/ship.md) for verification, independent review,
@@ -89,12 +99,19 @@ merged automatically. After confirmed merge, perform the cleanup steps the
 session owns and hand host-owned workspace retirement to the host. Report the
 specific reason any cleanup step was blocked.
 
-Show compact status when it helps, for example:
+After merge and cleanup, give the PR and completion result.
 
-```text
-Feature · feat/smart-dictation
+## Final status
+
+Show compact status when it helps. Start the final status block with the same bold
+**Heman Dev · Phase** prefix, followed by the lane and branch when known. Use
+the current phase, or the phase just reached when waiting for approval. Include
+the result, any blocker, or the exact next approval phrase when applicable.
+
+```markdown
+**Heman Dev · Build** · Feature · `feat/smart-dictation`
+
 Spec ✓ | Plan ✓ | Build 3/5
+
 Waiting for implementation completion
 ```
-
-After merge and cleanup, give the PR and completion result.
