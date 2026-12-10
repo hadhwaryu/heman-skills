@@ -60,6 +60,14 @@ situational skills handle review, audit and other specialist tasks. Humanizer
 runs independently when explicitly invoked. For AI behavior and upstream
 contributions, see [specialized engineering checks](references/specialized-checks.md).
 
+### Testing and security requirements
+
+- Never delete, skip, or weaken tests to obtain a passing result.
+- Never expose secrets in code, logs, commits, or tool output.
+- Validate untrusted inputs and escape values before rendering them.
+- Bound network timeouts and retries.
+- Ask before changing hooks, CI, or security configuration.
+
 ### Specialist skills
 
 Use the relevant specialist within the current phase.

@@ -22,3 +22,15 @@ def test_ship_and_spec_delegate_gates_to_core():
         assert "heman-dev" in text
         assert ".cursor/work.md" not in text
         assert "<span" not in text
+
+
+def test_portable_skill_preserves_testing_and_security_floors():
+    text = (CORE / "SKILL.md").read_text()
+    for rule in (
+        "Never delete, skip, or weaken tests",
+        "Never expose secrets",
+        "Validate untrusted inputs",
+        "Bound network timeouts and retries",
+        "Ask before changing hooks, CI, or security configuration",
+    ):
+        assert rule in text
