@@ -40,3 +40,12 @@ N/A (not deployed). Watch GitHub PR checks once CI exists (E9).
 2. `git status` / `git pull` on this checkout.
 3. Fix via Plan → Build → `/ship` (or Tiny Agent → `/ship`).
 4. Log ops gaps in `docs/backlog.md` (tag `ops`).
+
+## Heman Dev v3 operations
+
+Install from a stable checkout, then run doctor. For recovery, use the CLI from
+a surviving checkout. Run `list`, identify the session and use `resume` with
+its ID. Inspect any stale lock before removing it. After a verified merge,
+retry cleanup if a network or permission error interrupts it. Use the host
+controls for a host-owned worktree after checking its state. See the
+[migration guide](migration-v3.md).
