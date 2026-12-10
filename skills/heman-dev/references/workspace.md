@@ -16,5 +16,5 @@ another directory or retiring the active worktree.
 - After review fixes, return the shipped session to build, verify the new head, then record the same PR again. If cleanup reports unique reflog history, preserve it and review it before manual retirement.
 - Use `resume <id>` to reconcile a recorded, interrupted operation. A lock left by a killed process requires checking that its writer has stopped before clearing the lock directory. Never use a forced Git removal to recover.
 - Use `abort <id>` to retire disposable resources only after the user has authorized abandoning the session. A blocked abort preserves work.
-- Use the host control to retire host-managed workspaces. Before doing so verify clean state and the merged PR's submitted head, and preserve any unrelated changes.
+- Use the host control to retire host-managed workspaces. Before doing so verify clean state and the merged PR's submitted head, and preserve any unrelated changes. Then rerun cleanup from a surviving checkout.
 - Before merge, archive the completed plan in its tracked plan history; include that archival change in the submitted PR head. Plans and specs use the target repository's conventions.

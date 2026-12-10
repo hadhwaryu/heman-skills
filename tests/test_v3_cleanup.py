@@ -131,3 +131,19 @@ def test_cleanup_preserves_rewound_commits(repo):
     with pytest.raises(ValueError, match="reflog"):
         cleanup_local(repo, state, merged, lambda: None)
     assert workspace.exists()
+
+
+def test_host_cleanup_resumes_after_host_workspace_retirement(repo):
+    workspace = repo.parent / "host"
+    git(repo, "worktree", "add", "--detach", str(workspace))
+    state = call(workspace, "start", "hotfix", "host", "--host-workspace")
+    tip = git(workspace, "rev-parse", "HEAD")
+    state.update(pr={"number": 1, "head": tip}, phase="shipped")
+    merged = {"merged": True, "head": tip, "branch": state["branch"]}
+    with pytest.raises(ValueError, match="host"):
+        cleanup_local(repo, state, merged, lambda: None)
+    assert workspace.exists()
+    git(repo, "worktree", "remove", str(workspace))
+    cleanup_local(repo, state, merged, lambda: None)
+    assert state["phase"] == "complete"
+    assert git(repo, "branch", "--list") == "* trunk"
