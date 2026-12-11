@@ -26,6 +26,29 @@ Review current examples if accessible; never copy branding or claim affiliation.
 ## Visual system
 Use a restrained single accent (teal, blue, amber or slate), strong hierarchy, generous space, and a local SVG banner only when it improves recognition. Keep diagrams readable at 320px, split complex graphs, use descriptive alt text and do not rely on color alone. Use real screenshots with sensitive information removed. Label synthetic examples. Prefer GitHub-native Markdown and Mermaid, avoid scripts, trackers, remote fonts and badge walls. Never fake CI passing or downloads. Keep the first screen useful without images. Verify actual rendered README in both themes where possible.
 
+## Example: One outing, from bill to repayment
+
+The [Hisab AI README workflow](https://github.com/hadhwaryu/hisaab-ai#one-outing-from-bill-to-repayment) demonstrates a single reader-facing product flow. Use this pattern when a reader needs to understand what changes after a user action. Show the ordinary path first, including visible state changes, and link to the architecture or product rules for exceptions and implementation details. If consolidating an existing README, preserve unique historical diagrams in linked docs when they are still needed.
+
+Use a vertical layout and short node labels for phone widths. Give color a consistent meaning, add text for pending and optional states, and make optional steps visually distinct. In this example, the dashed gray node is optional, green marks the ordinary path, and amber marks awaiting confirmation. Adapt the palette and labels to the product. Check the rendered diagram in light and dark themes at phone and desktop widths.
+
+```mermaid
+flowchart TD
+    A[Suggest next payer · optional] --> B[Record bill and confirm split]
+    B --> C[Mock group post appears]
+    C --> D[Report external repayment]
+    D --> E[Post shows awaiting confirmation]
+    E --> F[Confirm receipt]
+    F --> G[Post shows updated balance]
+
+    classDef optional fill:#f0f2f1,stroke:#52645d,color:#24352f,stroke-dasharray:4 3;
+    classDef main fill:#164e3b,stroke:#43866f,color:#ffffff;
+    classDef pending fill:#ffe3a3,stroke:#986500,color:#382600;
+    class A optional;
+    class B,C,D,F,G main;
+    class E pending;
+```
+
 ## Quality rubric
 | Dimension | Points | Full-credit evidence |
 |---|---:|---|
