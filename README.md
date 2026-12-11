@@ -39,6 +39,7 @@ The former `heman-agent-skills` collection has been consolidated here; this is t
 | [accessibility-engineering](skills/extras/accessibility-engineering/README.md) | WCAG 2.2 AA audit and fix |
 | [performance-optimization](skills/extras/performance-optimization/README.md) | Speed, CWV, query bottlenecks |
 | [heman-design](skills/extras/heman-design/README.md) | One-shot desk/product design (`/heman-design` only) |
+| [readme-engineering](skills/extras/readme-engineering/README.md) | Evidence-based README generation, visuals and validation |
 
 Section index: [skills/extras/README.md](skills/extras/README.md).
 

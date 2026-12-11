@@ -1,0 +1,88 @@
+"""Offline README checks and original SVG banner rendering."""
+import argparse
+import html
+import json
+import re
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+COLORS = {"teal": "#5eead4", "blue": "#93c5fd", "amber": "#fcd34d", "slate": "#cbd5e1"}
+LIMIT = 256_000
+
+
+def banner(title, subtitle, accent="teal"):
+    if not 1 <= len(title) <= 45 or not 1 <= len(subtitle) <= 95:
+        raise ValueError("title or subtitle length outside banner limits")
+    if any(ord(c) < 32 for c in title + subtitle):
+        raise ValueError("control characters are not allowed")
+    t, s = html.escape(title), html.escape(subtitle)
+    color = COLORS[accent]
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" role="img" aria-labelledby="title desc">
+<title id="title">{t}</title><desc id="desc">{s}</desc>
+<rect width="960" height="240" rx="12" fill="#101827"/>
+<path d="M40 42V198" stroke="{color}" stroke-width="5"/>
+<path d="M790 36L920 120L790 204L660 120Z M790 36V204 M660 120H920" fill="none" stroke="{color}" opacity=".16"/>
+<text x="68" y="74" font-family="sans-serif" font-size="16" letter-spacing="3" fill="{color}">ENGINEERING / PROJECT</text>
+<text x="68" y="133" font-family="sans-serif" font-size="38" font-weight="bold" fill="#f8fafc">{t}</text>
+<text x="68" y="174" font-family="sans-serif" font-size="17" fill="#cbd5e1">{s}</text>
+</svg>'''
+
+
+def check(root):
+    root = Path(root).resolve()
+    readme = root / "README.md"
+    if readme.is_symlink() or not readme.is_file() or readme.stat().st_size > LIMIT:
+        return {"errors": ["README missing, symlinked or oversized"], "external_links": 0}
+    with readme.open(encoding="utf-8") as stream:
+        text = stream.read(LIMIT + 1)
+    if len(text) > LIMIT:
+        return {"errors": ["README oversized"], "external_links": 0}
+    errors = []
+    if not re.search(r"^#\s+\S", text, re.M):
+        errors.append("Missing H1")
+    external = 0
+    # Basic inline Markdown links only; full Markdown rendering is a separate check.
+    prose = re.sub(r"(?ms)^ {0,3}(\x60{3,}|~{3,}).*?^ {0,3}\1[ \t]*$", "", text)
+    for i, target in enumerate(re.findall(r"\]\(([^)\s]+)\)", prose), 1):
+        try:
+            url = urlsplit(target.strip("<>"))
+            if url.scheme in ("https", "http") and url.netloc:
+                external += 1
+                continue
+            if url.scheme or url.netloc or url.path.startswith("/"):
+                errors.append(f"Link {i}: unsupported target")
+                continue
+            if not url.path:
+                continue
+            dest = (root / unquote(url.path)).resolve()
+            if not dest.is_relative_to(root) or not dest.exists():
+                errors.append(f"Link {i}: missing or outside repository")
+        except (ValueError, OSError, RuntimeError):
+            errors.append(f"Link {i}: invalid target")
+    return {"errors": errors, "external_links": external,
+            "limitations": "Inline links only; external URLs, anchors, HTML, accuracy and secrets not verified."}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    c = sub.add_parser("check")
+    c.add_argument("root", type=Path)
+    b = sub.add_parser("banner")
+    b.add_argument("title")
+    b.add_argument("subtitle")
+    b.add_argument("--accent", choices=COLORS, default="teal")
+    args = parser.parse_args()
+    try:
+        if args.command == "banner":
+            print(banner(args.title, args.subtitle, args.accent))
+            return 0
+        result = check(args.root)
+        print(json.dumps(result, indent=2))
+        return int(bool(result["errors"]))
+    except (OSError, ValueError, RuntimeError):
+        parser.exit(1, "Invalid input or unreadable file\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

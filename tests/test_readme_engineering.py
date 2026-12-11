@@ -1,0 +1,44 @@
+import importlib.util
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/extras/readme-engineering/scripts/readme_tool.py"
+spec = importlib.util.spec_from_file_location("readme_tool", SCRIPT)
+tool = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(tool)
+
+
+def test_banner_escapes_markup():
+    svg = tool.banner("A < B", "<script>bad</script>")
+    root = ET.fromstring(svg)
+    assert not any(node.tag.endswith("script") for node in root.iter())
+    assert "&lt;script&gt;" in svg
+
+
+def test_banner_rejects_control_and_long_text():
+    for title in ("a\nb", "a" * 46):
+        with pytest.raises(ValueError):
+            tool.banner(title, "subtitle")
+
+
+def test_local_links(tmp_path):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "README.md").write_text("# Title\n[docs](docs) [web](https://example.org)")
+    result = tool.check(tmp_path)
+    assert result["errors"] == []
+    assert result["external_links"] == 1
+
+
+def test_unsafe_links_are_redacted(tmp_path):
+    (tmp_path / "README.md").write_text("# Title\n[x](../secret) [y](file:///secret) [z](missing)")
+    result = tool.check(tmp_path)
+    assert len(result["errors"]) == 3
+    assert "secret" not in str(result)
+
+
+def test_symlink_readme_is_rejected(tmp_path):
+    (tmp_path / "other").write_text("# Secret")
+    (tmp_path / "README.md").symlink_to(tmp_path / "other")
+    assert tool.check(tmp_path)["errors"]

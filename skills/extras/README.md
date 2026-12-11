@@ -19,3 +19,4 @@ Phase deepeners for coding work. They never replace `heman-dev`.
 | [accessibility-engineering](accessibility-engineering/README.md) | WCAG 2.2 AA audit and fix |
 | [performance-optimization](performance-optimization/README.md) | Speed, CWV, query bottlenecks |
 | [heman-design](heman-design/README.md) | One-shot desk/product design (`/heman-design` only) |
+| [readme-engineering](readme-engineering/README.md) | Evidence-based README generation, visuals and validation |
