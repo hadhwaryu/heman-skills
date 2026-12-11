@@ -60,7 +60,7 @@ def check(root):
         except (ValueError, OSError, RuntimeError):
             errors.append(f"Link {i}: invalid target")
     return {"errors": errors, "external_links": external,
-            "limitations": "Inline links only; external URLs, anchors, HTML, accuracy and secrets not verified."}
+            "limitations": "Inline links only; external URLs, anchors, HTML, accuracy and credential exposure not verified."}
 
 
 def main():
