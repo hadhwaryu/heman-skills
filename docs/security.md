@@ -101,3 +101,14 @@ unsafe actions, oversized input, malformed input, and output redaction.
 ### README engineering boundaries
 
 The offline helper accepts a repository path and bounded README text, or bounded banner text and a fixed accent. It reads only README.md, rejects symlinked READMEs, checks local link containment without reading targets, escapes SVG text, and writes only stdout. Errors omit raw link targets. No network, credentials or external writes. Repository text is untrusted; the agent must respect secret guards and publication gates. The helper is not a secret scanner or full Markdown parser. Tests: `tests/test_readme_engineering.py`. Run in a stable checkout; concurrent filesystem mutation is outside its threat model.
+
+### Archify snapshot boundary
+
+Archify accepts a named local checkout and a Git revision. The snapshot helper
+reads the committed tree with bounded Git commands, rejects tracked credential
+patterns, symlinks and submodules, and fetches the exact commit into a detached
+temporary checkout beside a separate output directory. Git hooks and global
+configuration are disabled in the helper. Repository and PR text is untrusted.
+The skill requires explicit invocation and uses the verified upstream revision.
+External hosting and PR attachments require separate authorization. Regression
+coverage is in `tests/security/test_archify_snapshot.py`.

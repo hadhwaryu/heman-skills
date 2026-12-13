@@ -1,0 +1,5 @@
+interface:
+  display_name: "Archify"
+  short_description: "Explore a repository through interactive diagrams"
+policy:
+  allow_implicit_invocation: false
