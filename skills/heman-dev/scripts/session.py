@@ -263,6 +263,18 @@ def mutate(path, args, root):
             if not source.is_relative_to(workspace) or not source.is_file():
                 raise ValueError("artifact must be a file within the workspace")
             state[args.kind] = str(artifact)
+        elif args.command == "authorize-delivery":
+            if state["phase"] not in {"spec", "plan", "build"} or state["pr"]:
+                raise ValueError("authorization must be recorded before verification and publication")
+            if not args.scope.strip() or len(args.scope) > 4000:
+                raise ValueError("bounded scope is required")
+            if state.get("delivery_authorization"):
+                raise ValueError("existing authorization cannot be overwritten")
+            state["delivery_authorization"] = {
+                "scope": args.scope, "mode": args.mode,
+                "eligible_merge": args.mode == "autonomous" and args.eligible_merge,
+                "base_branch": state["base_branch"], "session": state["id"],
+            }
         elif args.command == "record-pr":
             record_pr(state, workspace, args.number)
         elif args.command == "transition":
@@ -288,10 +300,14 @@ def main():
     begin.add_argument("slug", nargs="?")
     begin.add_argument("--base")
     begin.add_argument("--host-workspace", action="store_true")
-    for name in ("status", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup"):
+    for name in ("status", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup", "authorize-delivery"):
         command = commands.add_parser(name)
         command.add_argument("id")
-        if name == "approve-spec":
+        if name == "authorize-delivery":
+            command.add_argument("--scope", required=True)
+            command.add_argument("--mode", choices=("interactive", "autonomous", "strict"), required=True)
+            command.add_argument("--eligible-merge", action="store_true")
+        elif name == "approve-spec":
             command.add_argument("slug")
         elif name == "record":
             command.add_argument("kind", choices=("spec", "plan"))
