@@ -6,10 +6,10 @@ description: >-
   specification and plan approvals, shipping, merging, status and recovery.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
-# Heman Dev 3.0.0
+# Heman Dev 3.1.0
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -36,6 +36,10 @@ before coding. Use the user's intent when it is clear. A bare “approved”, �
 Ask which coding lane only when materially ambiguous. Clear preapproved scope
 can satisfy the corresponding gates. Preserve explicit approval for merging and
 other consequential decisions outside that scope.
+
+## Delivery modes
+
+Interactive is the default. Explicit bounded authorization for autonomous delivery may cover spec, plan, implementation, publication and eligible merge in one request. Record scope and authorization in the session plan. Strict mode overrides autonomous mode for sensitive or unknown-risk changes. Follow [autonomous delivery](references/autonomous-delivery.md); if any required enforcement or independent review is unavailable, stop before merge. Never treat a generic continuation as new authorization.
 
 ## Workspace and execution
 

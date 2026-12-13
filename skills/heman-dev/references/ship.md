@@ -3,6 +3,8 @@
 The `heman-dev` core owns delivery approval. Work from the job branch and
 confirm the target base. Use the repository's required checks and review gates.
 
+For explicitly authorized autonomous tasks, apply [autonomous delivery](autonomous-delivery.md) in addition to these gates. Recorded authorization can satisfy the merge authorization requirement only for eligible ordinary changes. Recheck the exact head after every update.
+
 ## Ship
 
 - Verify every plan item and map spec requirements to passing checks. Retain existing tests, coverage floors, hooks and security scans.
