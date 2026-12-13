@@ -8,8 +8,16 @@ import sys
 import tempfile
 import uuid
 from pathlib import Path
+from time import time
 
 READ_ONLY = ("chat", "review", "audit")
+DELIVERY_MODES = ("interactive", "autonomous", "strict")
+DELIVERY_PHASES = {
+    "publish": {"verify"},
+    "remediate": {"shipped"},
+    "merge-request": {"shipped"},
+}
+DELIVERY_MAX_HOURS = 168
 PREFIXES = {"hotfix": "fix", "update": "update", "cleanup": "refactor"}
 TRANSITIONS = {
     "plan": {"build"},
@@ -203,6 +211,81 @@ def cleanup_pr(repo, path, state):
     save(path, state)
 
 
+def delivery_scope_valid(scope):
+    return isinstance(scope, str) and bool(scope.strip()) and len(scope) <= 4000
+
+
+def authorize_delivery(state, workspace, args):
+    from cleanup import github_repository
+
+    if "delivery_authorization" in state:
+        raise ValueError("existing authorization cannot be overwritten")
+    if state["phase"] not in {"spec", "plan", "build"} or state["pr"] or state.get("verified"):
+        raise ValueError("authorization must be recorded before verification and publication")
+    if not delivery_scope_valid(args.scope):
+        raise ValueError("bounded scope is required")
+    if not 1 <= args.hours <= DELIVERY_MAX_HOURS:
+        raise ValueError(f"authorization must last between 1 and {DELIVERY_MAX_HOURS} hours")
+    operations = set(args.operation)
+    if args.eligible_merge:
+        operations.add("merge-request")
+    if operations and args.mode != "autonomous":
+        raise ValueError("automatic operations require autonomous mode")
+    now = int(time())
+    return {
+        "version": 1, "scope": args.scope, "mode": args.mode,
+        "operations": sorted(operations), "eligible_merge": args.eligible_merge,
+        "base_branch": state["base_branch"], "base_commit": state["base_commit"],
+        "session": state["id"], "repository": github_repository(workspace),
+        "issued_at": now, "expires_at": now + args.hours * 3600,
+    }
+
+
+def check_delivery(state, workspace, identifier, operation):
+    from cleanup import github_repository
+
+    approval = state.get("delivery_authorization")
+    if not isinstance(approval, dict) or type(approval.get("version")) is not int or approval["version"] != 1:
+        raise ValueError("current delivery authorization required")
+    if (
+        approval.get("session") != identifier or state["id"] != identifier
+        or approval.get("base_branch") != state["base_branch"]
+        or approval.get("base_commit") != state["base_commit"]
+        or approval.get("repository") != github_repository(workspace)
+    ):
+        raise ValueError("delivery authorization identity mismatch")
+    if approval.get("mode") != "autonomous" or not delivery_scope_valid(approval.get("scope")):
+        raise ValueError("bounded autonomous delivery authorization required")
+    issued, expires = approval.get("issued_at"), approval.get("expires_at")
+    if (
+        type(issued) is not int or type(expires) is not int
+        or not issued <= int(time()) < expires
+        or not 0 < expires - issued <= DELIVERY_MAX_HOURS * 3600
+    ):
+        raise ValueError("delivery authorization is expired or has invalid timestamps")
+    operations = approval.get("operations")
+    if (
+        not isinstance(operations, list)
+        or any(not isinstance(item, str) or item not in DELIVERY_PHASES for item in operations)
+        or approval.get("eligible_merge") is not ("merge-request" in operations)
+        or operation not in operations
+    ):
+        raise ValueError("delivery operation is not authorized")
+    if state["phase"] not in DELIVERY_PHASES[operation]:
+        raise ValueError("delivery operation is unavailable in the current phase")
+    if operation != "publish":
+        pr = state["pr"]
+        if (
+            not isinstance(pr, dict) or pr.get("repository") != approval["repository"]
+            or type(pr.get("number")) is not int or pr["number"] < 1
+            or not isinstance(pr.get("head"), str)
+            or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", pr["head"])
+        ):
+            raise ValueError("recorded pull request must match delivery authorization")
+        return {**approval, "pull_request": pr}
+    return approval
+
+
 def mutate(path, args, root):
     if args.command == "status":
         return json.loads(path.read_text())
@@ -264,17 +347,9 @@ def mutate(path, args, root):
                 raise ValueError("artifact must be a file within the workspace")
             state[args.kind] = str(artifact)
         elif args.command == "authorize-delivery":
-            if state["phase"] not in {"spec", "plan", "build"} or state["pr"]:
-                raise ValueError("authorization must be recorded before verification and publication")
-            if not args.scope.strip() or len(args.scope) > 4000:
-                raise ValueError("bounded scope is required")
-            if state.get("delivery_authorization"):
-                raise ValueError("existing authorization cannot be overwritten")
-            state["delivery_authorization"] = {
-                "scope": args.scope, "mode": args.mode,
-                "eligible_merge": args.mode == "autonomous" and args.eligible_merge,
-                "base_branch": state["base_branch"], "session": state["id"],
-            }
+            state["delivery_authorization"] = authorize_delivery(state, workspace, args)
+        elif args.command == "check-delivery":
+            return check_delivery(state, workspace, args.id, args.operation)
         elif args.command == "record-pr":
             record_pr(state, workspace, args.number)
         elif args.command == "transition":
@@ -283,6 +358,8 @@ def mutate(path, args, root):
             if state["phase"] == "plan":
                 state["plan_approved"] = True
             state["phase"] = args.phase
+            if args.phase == "verify":
+                state["verified"] = True
         save(path, state)
         return state
     finally:
@@ -300,13 +377,17 @@ def main():
     begin.add_argument("slug", nargs="?")
     begin.add_argument("--base")
     begin.add_argument("--host-workspace", action="store_true")
-    for name in ("status", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup", "authorize-delivery"):
+    for name in ("status", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup", "authorize-delivery", "check-delivery"):
         command = commands.add_parser(name)
         command.add_argument("id")
         if name == "authorize-delivery":
             command.add_argument("--scope", required=True)
-            command.add_argument("--mode", choices=("interactive", "autonomous", "strict"), required=True)
+            command.add_argument("--mode", choices=DELIVERY_MODES, required=True)
             command.add_argument("--eligible-merge", action="store_true")
+            command.add_argument("--operation", action="append", choices=("publish", "remediate"), default=[])
+            command.add_argument("--hours", type=int, default=24)
+        elif name == "check-delivery":
+            command.add_argument("operation", choices=tuple(DELIVERY_PHASES))
         elif name == "approve-spec":
             command.add_argument("slug")
         elif name == "record":

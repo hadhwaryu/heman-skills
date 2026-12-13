@@ -1,0 +1,168 @@
+"""Evaluate GitHub evidence from an operator-controlled checkout and policy."""
+import argparse
+import json
+import re
+import subprocess
+from pathlib import Path
+
+if __package__:
+    from .risk_classification import classify
+else:
+    from risk_classification import classify
+
+
+def evaluate(*, repository, base, head, policy, pr, files, reviews, checks, protection):
+    try:
+        return _evaluate(repository, base, head, policy, pr, files, reviews, checks, protection)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return "invalid evidence"
+
+
+def _evaluate(repository, base, head, policy, pr, files, reviews, checks, protection):
+    if (
+        not re.fullmatch(r"[0-9a-f]{40}", head)
+        or pr["head"]["sha"] != head
+        or pr["base"]["ref"] != base
+        or any(pr[side]["repo"]["full_name"].lower() != repository.lower()
+               for side in ("head", "base"))
+        or pr["state"] != "open"
+        or pr["draft"] is not False
+    ):
+        return "pull request scope changed"
+    if len(files) != pr["changed_files"] or classify(files) != "low":
+        return "human review and merge required by risk policy"
+
+    required = policy["checks"]
+    reviewers = policy["reviewers"]
+    if (
+        not isinstance(required, dict) or not required
+        or any(not name or type(app) is not int or app <= 0 or app == 15368
+               for name, app in required.items())
+        or not isinstance(reviewers, list) or not reviewers
+        or any(type(reviewer) is not int or reviewer <= 0 for reviewer in reviewers)
+    ):
+        return "invalid trusted policy"
+    status = protection["required_status_checks"]
+    review_rule = protection["required_pull_request_reviews"]
+    bypass = review_rule.get("bypass_pull_request_allowances", {})
+    if (
+        protection["enforce_admins"]["enabled"] is not True
+        or protection["allow_force_pushes"]["enabled"] is not False
+        or protection["allow_deletions"]["enabled"] is not False
+        or status["strict"] is not True
+        or review_rule["dismiss_stale_reviews"] is not True
+        or review_rule["require_last_push_approval"] is not True
+        or review_rule["required_approving_review_count"] < 1
+        or any(bypass.values())
+        or not set(required.items()).issubset(
+            (item["context"], item["app_id"]) for item in status["checks"]
+        )
+    ):
+        return "required protections are missing"
+
+    decisions = {}
+    for review in sorted(reviews, key=lambda entry: entry["id"]):
+        reviewer = review["user"]["id"]
+        if reviewer in reviewers and reviewer != pr["user"]["id"]:
+            if review["state"] in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
+                decisions[reviewer] = (review["state"], review["commit_id"])
+    if not any(value == ("APPROVED", head) for value in decisions.values()):
+        return "independent approval is missing"
+    if any(state == "CHANGES_REQUESTED" for state, _ in decisions.values()):
+        return "independent reviewer requested changes"
+
+    for name, app_id in required.items():
+        runs = [entry for entry in checks if entry["name"] == name and entry["app"]["id"] == app_id
+                and entry["app"].get("slug") != "github-actions"]
+        if not runs or any(
+            entry["head_sha"] != head or entry["status"] != "completed"
+            or entry["conclusion"] != "success" for entry in runs
+        ):
+            return "trusted checks are missing or unsuccessful"
+    return "eligible"
+
+
+def regular_files(api, endpoint, sha, paths):
+    tree_sha = api(f"{endpoint}/git/commits/{sha}")["tree"]["sha"]
+    if not re.fullmatch(r"[0-9a-f]{40}", tree_sha):
+        return False
+    tree = api(f"{endpoint}/git/trees/{tree_sha}")
+    return tree.get("truncated", False) is False and paths.issubset(
+        entry["path"] for entry in tree["tree"]
+        if entry["type"] == "blob" and entry["mode"] in {"100644", "100755"}
+    )
+
+
+def github(endpoint, *, pages=False):
+    command = ["gh", "api", "--hostname", "github.com"]
+    if pages:
+        command.extend(["--paginate", "--slurp"])
+    response = subprocess.run(
+        [*command, endpoint], capture_output=True, check=True, timeout=45,
+    )
+    return json.loads(response.stdout)
+
+
+def fetch_decision(repository, base, number, head, policy, api=github):
+    from urllib.parse import quote
+
+    repo_endpoint = f"repos/{repository}"
+    endpoint = f"{repo_endpoint}/pulls/{number}"
+    pr = api(endpoint)
+    if pr["number"] != number or pr["head"]["sha"] != head or pr["base"]["ref"] != base:
+        return "pull request scope changed"
+    if not 0 < pr["changed_files"] <= 100:
+        return "human review and merge required by risk policy"
+    files = [item for page in api(f"{endpoint}/files?per_page=100", pages=True) for item in page]
+    if len(files) != pr["changed_files"] or classify(files) != "low":
+        return "human review and merge required by risk policy"
+    paths = {entry["filename"] for entry in files}
+    base_sha = pr["base"]["sha"]
+    if not re.fullmatch(r"[0-9a-f]{40}", base_sha) or not all(
+        regular_files(api, repo_endpoint, sha, paths) for sha in (base_sha, head)
+    ):
+        return "human review and merge required by risk policy"
+    decision = evaluate(
+        repository=repository, base=base, head=head, policy=policy, pr=pr,
+        files=files,
+        reviews=[item for page in api(f"{endpoint}/reviews?per_page=100", pages=True) for item in page],
+        checks=[
+            item for page in api(
+                f"{repo_endpoint}/commits/{head}/check-runs?per_page=100&filter=latest", pages=True,
+            ) for item in page["check_runs"]
+        ],
+        protection=api(f"{repo_endpoint}/branches/{quote(base, safe='')}/protection"),
+    )
+    latest = api(endpoint)
+    fields = ("head", "base", "state", "draft", "changed_files", "updated_at")
+    if any(pr.get(field) != latest.get(field) for field in fields):
+        return "pull request changed during evaluation"
+    return decision
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repository")
+    parser.add_argument("base")
+    parser.add_argument("number", type=int)
+    parser.add_argument("head")
+    parser.add_argument("policy", type=Path)
+    args = parser.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+", args.repository):
+        parser.error("expected OWNER/REPOSITORY")
+    if args.number < 1 or not re.fullmatch(r"[0-9a-f]{40}", args.head):
+        parser.error("expected a positive PR number and exact head SHA")
+    try:
+        decision = fetch_decision(
+            args.repository, args.base, args.number, args.head,
+            json.loads(args.policy.read_text(encoding="utf-8")),
+        )
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError,
+            subprocess.SubprocessError):
+        decision = "trusted GitHub evidence unavailable"
+    print(decision)
+    return 0 if decision == "eligible" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

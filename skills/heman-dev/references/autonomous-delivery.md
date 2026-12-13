@@ -1,6 +1,6 @@
-# Autonomous delivery (V3.1 proposal)
+# Autonomous delivery (V3.1)
 
-Interactive remains the default unless the user explicitly authorizes autonomous delivery for a bounded task. Strict mode overrides autonomous mode for sensitive changes. Record the approved scope, repository, base, permitted operations and merge authorization in the session plan; recover them on resume. Never infer authorization from a bare continue.
+Interactive remains the default unless the user explicitly authorizes autonomous delivery for a bounded task. Strict mode overrides autonomous mode for sensitive changes. Record the approved scope, repository, base, permitted operations and merge authorization with the installed session helper. Validate the grant with `check-delivery` on resume and before each operation. Never infer authorization from a bare continue.
 
 ## Execution
 
@@ -9,7 +9,7 @@ Interactive remains the default unless the user explicitly authorizes autonomous
 3. Run full applicable checks and fresh-context independent review. If independent review is unavailable, stop before automatic merge.
 4. Fix findings on the same branch; rerun checks and review on the exact new head. Limit remediation to three attempts; never weaken controls.
 5. Classify actual diff, including renames, generated files and dependencies. Unknown risk is high. Security, auth, payments, trading execution, infrastructure, migrations, CI, skills controlling approval, and policy changes require explicit human review and merge. Ordinary code requires trusted policy eligibility, independent review and CI; documentation-only changes may qualify for lower risk but never override required checks.
-6. For eligible PRs only, use native GitHub auto-merge (gh pr merge --auto --squash) after checking that trusted required checks and protections are configured and merge authorization is recorded. Do not use admin bypass or self-approval. If protections are missing, stop. Re-evaluate on every head change; do not rely on author-controlled labels or checks. Do not enable auto-merge where subsequent commits could bypass the risk gate.
+6. Use the read-only merge gate from a trusted operator checkout to assess current GitHub evidence. Automated merging requires a server-side gate that binds the actual target branch and head when GitHub merges. Keep merges human-operated until that control is deployed and verified. Re-evaluate on every head change and require a dedicated check publisher.
 7. Confirm provider-reported merge and submitted head, then use existing cleanup procedures. If waiting for CI beyond the session lifetime, report pending status, not completion.
 
 ## Repository rollout
@@ -18,7 +18,7 @@ Audit first; preserve existing protections. Use a disposable pilot repository be
 
 ## Acceptance cases
 
-- Authorized ordinary feature with all gates satisfied: eligible for native auto-merge.
+- Authorized documentation-only diff with all gates satisfied: eligible evidence for the operator. Other diffs require human review and merge in this rollout.
 - Failed CI or unavailable independent review: no merge.
 - Sensitive diff or unknown classification: human review and merge required.
 - New commit after review: invalidate prior eligibility.
