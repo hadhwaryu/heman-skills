@@ -27,3 +27,12 @@ On the private disposable repository, the original documentation commit `0b85230
 - [Repaired review](https://github.com/hadhwaryu/heman-v31-delivery-pilot/actions/runs/49119715506)
 
 The shared Actions bot is accepted solely for this disposable repository with `--pilot-actions-reviewer`. A production deployment needs a dedicated reviewer identity whose credentials are outside the implementation workspace. The pilot exercised no merge operation and made no production settings changes.
+
+## Hosted retargeting pilot
+
+A GitHub-hosted read-only workflow on the disposable repository ran the same target verifier against live pull request metadata. Retargeting PR #1 from `main` to `alternate-target` failed the check even though both branches pointed to the same base commit and the PR head was unchanged. Returning the PR to `main` passed. Both target branch tips stayed unchanged and the PR stayed open.
+
+- [Retarget denied](https://github.com/hadhwaryu/heman-v31-delivery-pilot/actions/runs/49122130885)
+- [Original target accepted](https://github.com/hadhwaryu/heman-v31-delivery-pilot/actions/runs/49122172489)
+
+GitHub returned HTTP 403 for native protection and rulesets on this private personal repository. The hosted test establishes target validation only. A supported organization repository and dedicated App are required to verify the full admission, queue check and merge path. [GitHub merge queue requirements](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)
