@@ -22,3 +22,7 @@ Read [the skill](SKILL.md) and the [workspace guide](references/workspace.md).
 Use [workspace and recovery](references/workspace.md) for session commands,
 [behavior checks](evals/README.md) to verify how the agent follows the workflow,
 and the [migration guide](../../docs/migration-v3.md) for existing v2 sessions.
+
+## Autonomous delivery
+
+Say “Implement this bounded feature autonomously, including eligible merge” to authorize the delivery lifecycle once. See [delivery policy](references/autonomous-delivery.md). Sensitive changes, missing independent review or missing trusted enforcement stop automatic merge. Interactive remains the default.
