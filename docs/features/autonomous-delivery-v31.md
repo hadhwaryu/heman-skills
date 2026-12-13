@@ -11,6 +11,19 @@ V3.1 follows the delivery contract introduced in PR #34. The follow-up preserves
 | Reusable CI | The existing CI workflow can be called at a reviewed commit. Existing PR and main checks retain their coverage and security steps. |
 | Review and remediation | An independent adapter reviews each new head. An authorized durable budget caps attempts across restarts. Stale, unavailable and pending evidence stops the loop. |
 | Audit, preview, dashboard | Explicit repositories are queried using bounded GET requests. Missing evidence remains visible. |
-| Pilot | A disposable Git repository exercises the real branch and commit lifecycle with simulated remote CI and review. A hosted pilot is required before enabling live merge credentials. |
+| Pilot | A disposable Git repository exercises the real branch and commit lifecycle with simulated remote CI and review. A disposable GitHub pilot verified live review and remediation. Provider-side merge enforcement still requires its own pilot. |
 
 Rollout and rollback instructions are in [Repository automation](../../automation/README.md).
+
+## Hosted review and remediation pilot
+
+On the private disposable repository, the original documentation commit `0b85230` failed CI and received an exact-head changes-requested review from a separate Actions bot identity. The live adapter consumed one SQLite reservation and fast-forwarded only the pilot feature branch to `6664c84`. CI passed on the replacement head and the independent reviewer approved that head against the same base SHA. The read-only adapter returned `verified`. A dispatch targeting a mismatched SHA failed before review submission.
+
+- [Disposable pilot PR](https://github.com/hadhwaryu/heman-v31-delivery-pilot/pull/1)
+- [Original CI failure](https://github.com/hadhwaryu/heman-v31-delivery-pilot/actions/runs/49119551890)
+- [Original review](https://github.com/hadhwaryu/heman-v31-delivery-pilot/actions/runs/49119571581)
+- [Mismatched SHA denial](https://github.com/hadhwaryu/heman-v31-delivery-pilot/actions/runs/49119673089)
+- [Repaired CI](https://github.com/hadhwaryu/heman-v31-delivery-pilot/actions/runs/49119667574)
+- [Repaired review](https://github.com/hadhwaryu/heman-v31-delivery-pilot/actions/runs/49119715506)
+
+The shared Actions bot is accepted solely for this disposable repository with `--pilot-actions-reviewer`. A production deployment needs a dedicated reviewer identity whose credentials are outside the implementation workspace. The pilot exercised no merge operation and made no production settings changes.

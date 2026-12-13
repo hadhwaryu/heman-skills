@@ -43,6 +43,16 @@ A passing decision is eligibility evidence for an operator. GitHub's merge opera
 
 Call `.github/workflows/ci.yml` at a full reviewed commit SHA from a consumer with the same Python test layout and security baseline. Give the caller the minimal read permissions needed by the reusable workflow. Install the trusted check publisher separately and protect its code and credentials. Reviewers and administrators should verify access controls, check provenance and the app's inability to bypass protections before activation.
 
-Run the disposable local pilot with `python -m pytest -q tests/test_delivery_pilot.py`. Before rollout, repeat with a disposable GitHub repository using the intended plan, App and branch protection. Exercise low-risk approval, high-risk denial, failed CI, stale review, a moved head and an exhausted remediation budget. Enable production merge credentials only after those checks pass and an administrator approves the repository setup.
+Run the disposable local pilot with `python -m pytest -q tests/test_delivery_pilot.py`. The [hosted remediation pilot](../docs/features/autonomous-delivery-v31.md#hosted-review-and-remediation-pilot) verified the live adapters in a disposable GitHub repository. Before a merge rollout, run a separate disposable pilot using the intended App and branch protection. Exercise low-risk approval, high-risk denial, failed CI, stale review, a moved head and an exhausted remediation budget. Enable production merge credentials only after those checks pass and an administrator approves the repository setup.
 
 To roll back, remove the operator's merge grant or credential and stop the review/remediation worker. Keep required checks and branch protections enabled. Use the audit and dashboard to confirm the resulting configuration and outstanding PR state.
+
+## Live GitHub adapter
+
+Run the adapter from the reviewed toolkit checkout with authenticated GitHub CLI access. It reads the named Actions workflow on the exact base and head and accepts decisions from explicitly configured independent reviewer accounts. The review must target the exact head and include a standalone `Heman-Base: <base-sha>` line. Use a protected workflow and its trusted dependencies. The adapter returns JSON describing verification, pending evidence, or a denial.
+
+```sh
+python3 -m automation.github_remediation OWNER/REPO PR_NUMBER main fix/topic ci.yml REVIEWER_ID
+```
+
+To publish a repair, add `--fix COMMIT_SHA --workspace /path/to/session/workspace --session SESSION --budget /trusted/budget.sqlite`. Supply a vetted, locally prepared direct-child commit that modifies only allowlisted regular documentation. The live PR must also be a documentation-only change. The adapter verifies the session grant, reserves an attempt, and updates only the recorded non-default feature branch with an expected-head lease. It never generates patches from review text or runs PR scripts. A newly published head returns pending until fresh evidence is available. Rerun in read-only mode and re-record the verified head using the session helper before authorizing any further write against it.
