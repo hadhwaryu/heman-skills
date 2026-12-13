@@ -63,11 +63,12 @@ Section index: [skills/situational/README.md](skills/situational/README.md).
 
 ### Human — `skills/human/`
 
-**Human scale** covers intentional prose editing, invoked with `/humanizer`.
+**Human scale** includes intentional prose editing and on-demand architecture visuals.
 
 | Skill | What it does |
 |---|---|
 | [humanizer](skills/human/humanizer/README.md) | Edit prose to preserve the writer’s voice (`/humanizer` only) |
+| [Archify](skills/human/archify/README.md) | Explore one runtime flow with `/archify slice <flow>` or map the whole repository with `/archify project` |
 
 Section index: [skills/human/README.md](skills/human/README.md).
 
@@ -85,7 +86,7 @@ Section index: [skills/human/README.md](skills/human/README.md).
 | Core | `skills/heman-dev/` | Only coding orchestrator |
 | Extras | `skills/extras/<name>/` | Deepen one coding phase |
 | Situational | `skills/situational/<name>/` | Reviews, RCA, career, office-style jobs |
-| Human | `skills/human/<name>/` | `/humanizer` only |
+| Human | `skills/human/<name>/` | Explicit specialist commands such as `/humanizer` and `/archify` |
 
 ## Engineering workflow
 
