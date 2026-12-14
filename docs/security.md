@@ -291,3 +291,15 @@ Queries time out after 30 seconds without retries. Reject responses above
 merge queues and queued requests. See tests/test_native_merge.py for mocked
 drift, hostile inputs and recovery. This check cannot grant permission or
 replace the operator's final live review.
+
+## Heman Dev 4.0.4 progress and local results
+
+The lead records progress for a current, active assignment by bounded key.
+No worker-supplied clock, free text or remote write is accepted. Local clock
+values in schema 403 are optional hints. Missing or unreliable time cannot
+release ownership, approve a result or authorize delivery. The workers map
+and local verification status are advisory. Recheck current suite evidence
+against the clean checkout before reporting verified work. The conversation
+grader consumes bounded labels only. Optional advice and independent finishes
+must preserve turn boundaries, approval order and forbidden-action checks.
+See the session, worker and behavior tests in tests/test_v404_*.py.

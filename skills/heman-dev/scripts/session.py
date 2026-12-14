@@ -547,7 +547,9 @@ def next_checkpoint(state, workspace, identifier):
     result = {"phase": phase, "next": phase}
     operations = []
     if state.get("coordination", {}).get("active"):
-        return {"phase": phase, "next": "resolve-workers"}
+        from coordination import worker_details
+
+        return {"phase": phase, "next": "resolve-workers", "workers": worker_details(state)}
     if "delivery_authorization" in state and decision_check(state) == set(DELIVERY_PHASES):
         result["operations"] = []
     elif "delivery_authorization" in state:
@@ -560,11 +562,17 @@ def next_checkpoint(state, workspace, identifier):
                           else "check-direct-instructions")
         if can_publish and state["pr"]:
             result["next"] = retry_checkpoint(state, workspace) or result["next"]
-        if result["next"] == "review-for-publication":
+        if result["next"] in ("review-for-publication", "check-direct-instructions"):
             try:
                 require_verification(state, workspace)
             except ValueError:
-                result["next"] = "verify-candidate"
+                if can_publish:
+                    result["next"] = "verify-candidate"
+                else:
+                    result["local_status"] = "verify-candidate"
+            else:
+                if not can_publish:
+                    result["local_status"] = "verified"
     elif phase == "shipped":
         from cleanup import github_repository
 

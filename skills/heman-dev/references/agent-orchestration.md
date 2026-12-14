@@ -85,6 +85,23 @@ _**Heman Dev · Build** — Two workers started. One owns the client form and it
 
 ## Reassess and integrate
 
+At a milestone, a stall, or after five minutes of continued work, check
+whether another worker could shorten the remaining phase. Revisit during
+long phases at natural progress updates. Keep a quick fix serial. While a
+suite runs, investigate independent evidence if useful. Avoid launching
+duplicate runs or waking solely to check elapsed time.
+
+For a long assignment, record a concrete milestone with
+`session.py coordinate ID REV progress KEY` using the current revision.
+A poll or a timer is not progress. With active assignments, `next` returns
+`resolve-workers` and a `workers` map keyed by assignment. Elapsed and idle
+seconds measure time since assignment and last recorded progress. Unknown
+times require host inspection. On `attention` (stale scope or at least five
+minutes idle), check the host and ask for progress once. Let healthy work
+continue. For stale work or a confirmed stall, preserve edits and wait for
+confirmed termination before recording stop or transferring resources.
+Time alone never cancels a worker. Continue unaffected work.
+
 On a hold or scope change, suspend affected assignments and queued actions
 immediately. Confirm workers stopped before releasing resources. Inspect and
 preserve partial changes, including shared working-tree edits. Keep excluded
