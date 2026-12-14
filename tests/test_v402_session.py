@@ -163,3 +163,21 @@ def test_relabelling_cannot_republish_cancelled_repair(repo, job, monkeypatch):
     call(repo, "reserve-repair", sid, base, head, fix, "1", "--defect", "other", success=False)
     assert call(repo, "status", sid) == state
     assert call(repo, "next", sid)["next"] == "replan-preserved-fix"
+
+
+def test_migrated_cancellation_without_marker_preserves_fix(repo, job, monkeypatch):
+    sid, base, head, fix = job
+    call(repo, "reserve-repair", sid, base, head, fix, "0")
+    provider(monkeypatch, base, head)
+    state = call(repo, "cancel-repair", sid, fix)
+    # 401 retained the reservation ledger but no explicit cancellation marker.
+    state.pop("cancelled_fix")
+    state["schema"] = 401
+    grant = state["delivery_authorization"]
+    grant["operations"].append("merge-request")
+    grant["eligible_merge"] = True
+    journal(state).write_text(json.dumps(state))
+    call(repo, "migrate", sid, "--pr-used", "1", "--review-used", "0")
+    assert call(repo, "next", sid)["next"] == "replan-preserved-fix"
+    call(repo, "check-delivery", sid, "merge-request", success=False)
+    call(repo, "reserve-repair", sid, base, head, fix, "1", "--defect", "new", success=False)

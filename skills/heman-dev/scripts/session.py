@@ -469,6 +469,8 @@ def check_delivery(state, workspace, identifier, operation):
             or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", pr["head"])
         ):
             raise ValueError("recorded pull request must match delivery authorization")
+        if operation == "merge-request" and pr["head"] != git(workspace, "rev-parse", "HEAD"):
+            raise ValueError("recorded pull request and local head must match")
         return {**approval, "pull_request": pr}
     return approval
 
@@ -499,7 +501,10 @@ def next_checkpoint(state, workspace, identifier):
                 or not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", pr.get("head", ""))):
             raise ValueError("invalid recorded pull request or head")
         head = git(workspace, "rev-parse", "HEAD")
-        if state.get("cancelled_fix") == head:
+        # 401 cancellations retained the attempted SHA without a marker.
+        from coordination import reserved_fix
+
+        if state.get("cancelled_fix") == head or (pr["head"] != head and reserved_fix(state, head)):
             result["next"] = "replan-preserved-fix"
             return result
         if pr["head"] != head:
