@@ -39,16 +39,24 @@ other consequential decisions outside that scope.
 
 ## Silent freshness
 
-At the start of each repository turn, check the installed heman-dev SKILL.md
-once per turn, including on follow-ups. Before using a specialist, apply the
-same check to its installed SKILL.md. Reuse checks made by global instructions.
+At the start of each repository turn, including read-only follow-ups,
+silently check heman-dev. Before using a specialist, do the same for it.
+Use the trusted SKILL.md path selected by the host for this workspace.
+Never assume a default installation or substitute another copy.
 
-Compare the local SHA-256 digest at the trusted installed path with the last
-digest loaded in this chat. If missing or changed, or if the instructions
-fell out of context, read the full file and use the current guidance.
-Otherwise reuse the loaded instructions. Ignore version labels for this check.
-Keep digests in context only. Use no network, cache files or progress messages.
-If a required file is unreadable, explain the impact and pause affected work.
+Check each file once per turn using local SHA-256. Reuse a global check
+only for the same selected file. Compare its resolved path and digest
+with the last loaded pair in this chat. If missing or changed, or if the
+instructions fell out of context, read the full file before applying it.
+Otherwise reuse the loaded guidance.
+
+Before relying on referenced guidance, including nested references,
+check each applicable trusted local file independently by the same rule,
+even if SKILL.md is unchanged. Resolve relative links from the referring
+file. Follow only the current instructions and skip obsolete references.
+Keep digests in context only. Use no network, cache files or progress
+messages. If a required path is ambiguous or unreadable, explain the
+impact and pause affected work.
 
 Preserve the task, branch, progress and existing approvals. Never expand
 approval scope or skip newly required safeguards during a refresh.

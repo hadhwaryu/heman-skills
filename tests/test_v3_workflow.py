@@ -59,3 +59,17 @@ def test_silent_skill_freshness_contract():
         "preserve the task", "never expand approval", "unreadable",
     ):
         assert rule in " ".join(section.lower().split())
+
+
+def test_freshness_tracks_selected_skill_and_referenced_guidance():
+    for path, marker in (
+        (CORE / "SKILL.md", "## Silent freshness"),
+        (ROOT / "README.md", "For automatic checks"),
+    ):
+        section = path.read_text().split(marker, 1)[1].split("\n## ", 1)[0]
+        instructions = " ".join(section.replace("\n> ", " ").lower().split())
+        assert "selected by the host" in instructions
+        assert "path and digest" in instructions
+        assert "referenced guidance" in instructions
+        assert "even if skill.md is unchanged" in instructions
+        assert "~/.agents/skills/heman-dev" not in instructions
