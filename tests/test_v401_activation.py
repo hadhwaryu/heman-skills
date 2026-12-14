@@ -21,7 +21,7 @@ def installation(repo, tmp_path):
     core = repo / "skills/heman-dev"
     core.mkdir(parents=True)
     (core / "helper.py").write_text("x = 1\n")
-    (core / "SKILL.md").write_text('---\nname: heman-dev\ndescription: Test\nmetadata:\n  version: "4.0.2"\n---\n')
+    (core / "SKILL.md").write_text('---\nname: heman-dev\ndescription: Test\nmetadata:\n  version: "4.0.3"\n---\n')
     for adapter in [".agents", ".claude", ".cursor"]:
         links = home / adapter / "skills"
         links.mkdir(parents=True)
@@ -44,7 +44,7 @@ def test_exact_release_preserves_previous_and_is_repeatable(repo, installation):
     for _ in range(2):
         result = run(repo, args)
         assert result.returncode == 0, result.stderr
-        assert "4.0.2" in (active / "skills/heman-dev/SKILL.md").read_text()
+        assert "4.0.3" in (active / "skills/heman-dev/SKILL.md").read_text()
         assert Path(args[-1]).is_dir()
 
 

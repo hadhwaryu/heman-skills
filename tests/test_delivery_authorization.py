@@ -4,7 +4,7 @@ from time import time
 
 import pytest
 
-from test_v3_workspace import call, git, repo
+from test_v3_workspace import call, git, repo, record_artifact, verify_suite
 
 
 def start(repo):
@@ -27,6 +27,7 @@ def test_authorization_survives_resume_and_only_grants_explicit_operations(repo)
     approval = authorize(repo, state, "--operation", "publish")["delivery_authorization"]
     assert call(repo, "resume", identifier)["delivery_authorization"] == approval
     call(repo, "transition", identifier, "verify")
+    verify_suite(repo, identifier)
     assert call(repo, "check-delivery", identifier, "publish") == approval
     assert "operation" in call(repo, "check-delivery", identifier, "remediate", success=False)
     assert "overwritten" in authorize(repo, state, "--operation", "publish", success=False)
@@ -108,6 +109,7 @@ def test_documented_follow_through_grant_survives_phase_changes(repo):
     assert grant["scope"] == "Fix issue 7"
     assert call(repo, "resume", identifier)["delivery_authorization"] == grant
     call(repo, "transition", identifier, "verify")
+    verify_suite(repo, identifier)
     assert call(repo, "check-delivery", identifier, "publish") == grant
     current = json.loads(journal(state).read_text())
     current["phase"] = "shipped"
@@ -131,14 +133,20 @@ def test_start_tracks_delivery_across_lanes(repo, lane):
     sid = state["id"]
     assert state["delivery_authorization"]["operations"] == ["merge-request", "publish", "remediate"]
     if lane == "feature":
+        record_artifact(repo, state, "spec")
         call(repo, "approve-spec", sid, "cache")
     if lane != "hotfix":
+        record_artifact(repo, state, "plan")
         call(repo, "transition", sid, "build")
+        work = state["workspace"]
+        git(work, "add", ".")
+        git(work, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m", "artifacts")
     call(repo, "transition", sid, "verify")
+    verify_suite(repo, sid)
     call(repo, "resume", sid)
     assert call(repo, "next", sid)["next"] == "review-for-publication"
     current = json.loads(journal(state).read_text())
-    current.update(phase="shipped", pr=dict(number=2, head=state["base_commit"], repository="example/project"))
+    current.update(phase="shipped", pr=dict(number=2, head=git(state["workspace"], "rev-parse", "HEAD"), repository="example/project"))
     journal(state).write_text(json.dumps(current))
     assert call(repo, "next", sid)["next"] == "monitor-and-check-merge"
     current["pr"]["head"] = "b" * 40
@@ -166,7 +174,7 @@ def test_next_distinguishes_local_and_publish_only(repo):
     state = call(repo, "start", "hotfix", "second", "--base", "trunk",
                  "--scope", "Fix issue 2", "--operation", "publish")
     sid = state["id"]
-    state.update(phase="shipped", pr=dict(number=2, head=state["base_commit"], repository="example/project"))
+    state.update(phase="shipped", pr=dict(number=2, head=git(state["workspace"], "rev-parse", "HEAD"), repository="example/project"))
     journal(state).write_text(json.dumps(state))
     assert call(repo, "next", sid)["next"] == "monitor-pr"
     state["delivery_authorization"]["expires_at"] = 1
@@ -200,11 +208,13 @@ def test_direct_ship_after_verification_tracks_pr_without_grant(repo, monkeypatc
     call(repo, "transition", sid, "verify")
     assert call(repo, "next", sid)["next"] == "check-direct-instructions"
     gh = tmp_path / "gh"
-    pr = dict(number=4, state="OPEN", baseRefName="trunk", headRefName=state["branch"],
+    pr = dict(number=4, state="OPEN", baseRefName="trunk", baseRefOid=state["base_commit"], headRefName=state["branch"],
               headRefOid=state["base_commit"], isCrossRepository=False)
     gh.write_text("#!/bin/sh\necho '" + json.dumps(pr) + "'\n")
     gh.chmod(0o700)
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    call(repo, "record-pr", sid, "4", success=False)
+    verify_suite(repo, sid)
     call(repo, "record-pr", sid, "4")
     call(repo, "resume", sid)
     assert call(repo, "next", sid) == {"phase": "shipped", "next": "monitor-pr"}

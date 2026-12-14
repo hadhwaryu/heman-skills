@@ -34,7 +34,10 @@ interpret user text, perform review or make delivery writes on GitHub.
 | Checkpoint | Lead action |
 | --- | --- |
 | spec, plan, build | Follow lane rules. Reuse approved scope and honor required gates. |
-| review-for-publication | Verify, commit, obtain independent review, check publication authority, push and record the matching PR. |
+| resolve-workers | Confirm completion or termination and close the assignments before delivery. |
+| verify-candidate | Run checks and record the suite against the clean committed head and current base. |
+| review-for-publication | Obtain independent review of the verified commit, check publication authority, push and record the matching PR. |
+| retry-limit | Preserve the candidate and report the spent budget. Never start another job to reset it. |
 | monitor-pr | Follow checks and findings even after direct shipping. Only remediate with permission. Check any direct merge instruction against the ship gates. |
 | monitor-and-check-merge | Follow the PR, check merge authority, live target, head, review and enforcement. Confirm the provider result before cleanup. |
 | check-direct-instructions | Recheck the conversation. A direct ship request after verification goes through the normal ship procedure. Without authorization report the local result. |

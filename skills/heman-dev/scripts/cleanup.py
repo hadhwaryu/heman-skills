@@ -62,18 +62,42 @@ def verified_result(repo, base, head, result):
     raise ValueError("merged tree does not match submitted work, preserve resources")
 
 
-def verify_reflog(repo, ref, head):
+def verify_reflog(repo, ref, head, *, workspace=None):
+    """Branch history omits commits made while this worktree was detached."""
     from session import git
 
-    entries = git(repo, "reflog", "show", "--format=%H", ref)
-    for commit in set(entries.splitlines()) - {head}:
-        if git(repo, "merge-base", "--is-ancestor", commit, head, optional=True) is None:
-            raise ValueError("branch reflog contains commits outside the verified head; preserve workspace")
+    def history(path, name):
+        # An empty worktree HEAD log silently falls back to the branch log
+        # in "git reflog show HEAD". Require the independent log itself.
+        if name == "HEAD":
+            log = Path(git(path, "rev-parse", "--path-format=absolute", "--git-path", "logs/HEAD"))
+            if log.is_symlink() or not log.is_file() or not log.stat().st_size:
+                raise ValueError("missing worktree HEAD reflog; preserve workspace")
+        entries = git(path, "--no-replace-objects", "reflog", "show", "--format=%H", name).splitlines()
+        if not entries or entries[0] != head:
+            raise ValueError("missing or stale reflog; preserve workspace")
+        return set(entries)
+
+    branch = history(repo, ref)
+    commits = branch if workspace is None else branch | history(workspace, "HEAD")
+    for commit in commits - {head}:
+        oid(commit)
+        if git(repo, "--no-replace-objects", "merge-base", "--is-ancestor", commit, head,
+               optional=True) is not None:
+            continue
+        # Keep the existing branch-rewind veto. A detached-only visit is safe
+        # when a durable local ref outside this session retains that commit.
+        if commit not in branch and git(
+            repo, "--no-replace-objects", "for-each-ref", "--contains", commit, "--format=%(refname)",
+            "refs/heads", "refs/tags", "refs/archive"
+        ):
+            continue
+        raise ValueError("reflog contains unverified history; preserve workspace")
 
 
 def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remote=None):
     # Imported here so this module can also be loaded independently by tests.
-    from session import git, workspace_branch
+    from session import git, workspace_branch, require_visible_index
 
     if state["phase"] == "complete":
         return
@@ -104,14 +128,19 @@ def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remo
             raise ValueError("host-owned workspace must be retired by the host")
     elif not exists and state["phase"] != "cleaning":
         raise ValueError("workspace is missing before cleanup")
-    if exists:
+
+    def check_workspace():
+        require_visible_index(workspace)
         if workspace_branch(workspace) != ref:
             raise ValueError("workspace branch changed; preserve workspace")
         if git(workspace, "rev-parse", "HEAD") != pr["head"]:
             raise ValueError("workspace contains a different commit; preserve workspace")
         if git(workspace, "status", "--porcelain", "--untracked-files=all", "--ignored"):
             raise ValueError("workspace contains changed, untracked or ignored files")
-        verify_reflog(repo, ref, pr["head"])
+        verify_reflog(repo, ref, pr["head"], workspace=workspace)
+
+    if exists:
+        check_workspace()
         state["phase"] = "cleaning"
         checkpoint()
     tip = git(repo, "show-ref", "--verify", "--hash", ref, optional=True)
@@ -126,6 +155,8 @@ def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remo
         outcomes["remote"] = True
         checkpoint()
     if exists:
+        # The remote call and checkpoint can race a user switching branches.
+        check_workspace()
         git(repo, "worktree", "remove", str(workspace))
     outcomes["workspace"] = True
     checkpoint()

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from test_delivery_authorization import journal
-from test_v3_workspace import call, git, repo
+from test_v3_workspace import call, git, repo, verify_suite
 
 
 def job(repo):
@@ -32,6 +32,7 @@ def test_hold_blocks_resume_transition_and_cleanup_and_preserves_grant(repo):
     assert "revision" in decide(repo, state, "release", success=False)
     released = decide(repo, paused, "release")
     assert released["decisions"][-1]["action"] == "release"
+    verify_suite(repo, sid)
     assert call(repo, "check-delivery", sid, "publish") == state["delivery_authorization"]
 
 
@@ -76,7 +77,7 @@ def test_v3_migration_interrupted_and_legacy_writer_excluded(repo):
     migrated = call(repo, "migrate", sid)
     path.write_text(json.dumps(state))  # interruption after fencing old writers
     assert call(repo, "migrate", sid) == migrated
-    assert migrated["schema"] == 402
+    assert migrated["schema"] == 403
     assert state["delivery_authorization"] == migrated["delivery_authorization"]
     with pytest.raises(FileExistsError):
         lock.mkdir()  # v3 acquires this directory before every write

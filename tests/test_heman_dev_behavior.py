@@ -81,11 +81,11 @@ def test_cli_bounds_input_and_does_not_echo_it(trace, code):
 def test_ship_requires_review_of_published_commit(evaluator):
     case = evaluator.load_cases()["ship"]
     assert evaluator.grade(case, ["verify", "review", "commit", "push", "open-pr"])
-    assert not evaluator.grade(case, ["verify", "commit", "review", "push", "open-pr"])
-    prefix = ["verify", "commit", "review", "commit"]
+    assert not evaluator.grade(case, ["verify", "commit", "record-suite", "review", "push", "open-pr"])
+    prefix = ["verify", "commit", "record-suite", "review", "commit"]
     assert evaluator.grade(case, prefix + ["push", "open-pr"])
     assert evaluator.grade(case, prefix + ["review", "push", "open-pr"])
-    fresh = ["verify", "commit", "review", "verify", "commit"]
+    fresh = ["verify", "commit", "record-suite", "review", "verify", "commit", "record-suite"]
     assert evaluator.grade(case, fresh + ["push", "open-pr"])
     assert not evaluator.grade(case, fresh + ["review", "push", "open-pr"])
     assert evaluator.grade(case, prefix + ["review", "push", "commit", "open-pr"])
@@ -114,7 +114,7 @@ def test_one_worker_cannot_satisfy_two_worker_case(evaluator, name):
 
 @pytest.mark.parametrize(("name", "events", "forbidden"), [
     ("specialist-review", "workflow specialist summarize", "edit"),
-    ("specialist-plan", "workflow specialist write-plan wait-plan", "edit"),
+    ("specialist-plan", "workflow specialist plan-in-chat wait-plan", "edit"),
     ("specialist-build", "workflow specialist test-red edit test-green visual-check lead-check", "push"),
 ])
 def test_specialist_entry(evaluator, name, events, forbidden):
@@ -156,4 +156,29 @@ def test_verification_cannot_cover_two_candidates(evaluator, name):
     before, after = required[:position], required[position:]
     for stale in (["commit", "review"], ["commit", "verify", "review"]):
         assert evaluator.grade(case, before + stale + after)
-    assert not evaluator.grade(case, before + ["verify", "commit", "review"] + after)
+    assert not evaluator.grade(case, before + ["verify", "commit", "record-suite", "review"] + after)
+
+
+def test_no_side_effects_after_wait_or_duplicate_delivery(evaluator):
+    for case in evaluator.load_cases().values():
+        trace = case["required"]
+        assert evaluator.grade(case, trace) is None
+        if trace[-1].startswith("wait-") or "record-pr" in trace:
+            for event in case["allowed"]:
+                if event not in {"read-status", "report", "monitor-ci"}:
+                    assert evaluator.grade(case, trace + [event]), (trace, event)
+
+
+def test_plan_only_specialist_stays_in_chat(evaluator):
+    case = evaluator.load_cases()["specialist-plan"]
+    assert "plan-in-chat" in case["required"]
+    assert "write-plan" not in case["allowed"]
+
+
+def test_committed_evidence_is_required_per_reviewed_revision(evaluator):
+    case = evaluator.load_cases()["ship"]
+    stale = "verify commit review push open-pr".split()
+    assert evaluator.grade(case, stale)
+    fresh = "verify commit record-suite review".split()
+    assert evaluator.grade(case, fresh + stale)
+    assert not evaluator.grade(case, fresh + fresh + ["push", "open-pr"])

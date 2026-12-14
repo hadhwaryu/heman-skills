@@ -230,3 +230,17 @@ The operator and queue consume GitHub comparison and recursive tree responses th
   snapshot. Stage clean content from Git before reusing an installation with
   cache artifacts. Reject altered sources and unexpected links. Exercise
   repeated installs in tests/test_v401_activation.py using disposable homes.
+
+## 4.0.3 decision and retirement evidence
+
+- Review ordering uses provider submission times across pages, including
+  changes requested and dismissals. Deny ambiguous chronology. Exercise
+  both consumers in tests/test_github_review.py.
+- Treat local artifact paths and contents as untrusted. Require bounded
+  nonempty Markdown within the checkout and match its SHA-256 at approval.
+  A recorded suite identifies the revision, base, candidate and environment.
+  It cannot authenticate a human decision or prove tests ran. See
+  tests/test_v403_evidence.py and tests/test_v403_matrix.py.
+- Check branch and worktree HEAD history before removing a workspace.
+  Preserve unverifiable history and unexpected work on retry. Exercise
+  detached commits in disposable Git worktrees in tests/test_v3_cleanup.py.

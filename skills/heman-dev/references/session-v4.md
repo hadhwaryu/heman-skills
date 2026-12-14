@@ -57,15 +57,20 @@ record. Stop the affected operation if a restriction cannot be saved.
 
 ## Version boundaries
 
-Inspect v3, 4.0.0 (schema 4) and 4.0.1 (schema 401) sessions with status.
-New and explicitly migrated sessions use schema 402 to fence out older
+Inspect v3, 4.0.0 (schema 4), 4.0.1 (schema 401) and 4.0.2 (schema 402) sessions with status.
+New and explicitly migrated sessions use schema 403 to fence out older
 writers. Before changing a legacy job verify its ownership, approvals and
 holds, stop old clients and migrate once from a surviving checkout. Migration
 preserves the existing grant, timestamps, phase, decisions and evidence.
 No implicit migration on a read or unrelated start. Unknown versions are
 inspection-only. Never downgrade by editing JSON.
 
-Before migration reconcile prior attempts against the plan, journal, PR and
+Migrating 402 preserves its retry ledger and reservations. Do not supply
+new totals for 402. Old verification flags cannot stand in for lead evidence.
+In verify, run the full checks and record fresh evidence after migration.
+In spec or plan, record the current document before approval.
+
+For older schemas reconcile prior attempts against the plan, journal, PR and
 operator ledger. Supply verified totals for both shared budgets in the same
 command, for example `session.py migrate ID --pr-used 2 --review-used 1`.
 Each total must be 0–3 and at least all recorded usage. Count the same

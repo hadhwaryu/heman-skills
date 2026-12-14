@@ -137,10 +137,10 @@ def test_dashboard_observed_repairs(repo, tmp_path, monkeypatch):
         git(work, *identity, "commit", "-m", fix.__name__)
         head = git(work, "rev-parse", "HEAD")
         call(repo, "transition", sid, "verify")
-        call(repo, "coordinate", sid, "1", "verified", "dashboard", base, head, "fixture")
+        call(repo, "coordinate", sid, "1", "verified", "suite", base, head, "fixture")
         assert call(repo, "next", sid)["next"] == "review-for-publication"
         candidates.append((display, panel, head))
-        observed.append("commit")
+        observed.extend(["commit", "record-suite"])
 
     def clear_previous():
         nonlocal display
@@ -204,6 +204,7 @@ def test_dashboard_observed_repairs(repo, tmp_path, monkeypatch):
         assert (current.base, current.head) == (base, head)
         assert adapter.review(current) is None  # A prior approval cannot follow the replacement.
         approvals.append(dict(id=attempt + 1, state="APPROVED", commit_id=head,
+                              submitted_at=f"2026-01-01T00:00:0{attempt}Z",
                               user={"id": 2}, body=f"Heman-Base: {base}"))
         deployed = json.loads(git(remote, "show", f"{head}:dashboard.json"))
         assert deployed["width"] == layout(320)

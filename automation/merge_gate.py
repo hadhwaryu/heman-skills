@@ -1,5 +1,6 @@
 """Evaluate GitHub evidence from an operator-controlled checkout and policy."""
 import argparse
+from datetime import datetime
 import json
 import os
 import re
@@ -12,6 +13,33 @@ if __package__:
 else:
     from risk_classification import classify
     from routine_merge import attested, reviewed_base, verified_trees
+
+
+def latest_reviews(reviews, reviewers, author):
+    """Use submission time, never creation IDs or pagination order."""
+    latest = {}
+    times = {}
+    for review in reviews:
+        reviewer = review["user"]["id"]
+        if reviewer not in reviewers or reviewer == author:
+            continue
+        if review["state"] not in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
+            continue
+        # Require unambiguous UTC chronology whenever decisions compete.
+        raw = review.get("submitted_at")
+        stamp = None
+        if raw is not None:
+            if not isinstance(raw, str) or not re.fullmatch(
+                    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", raw):
+                raise ValueError("invalid review time")
+            stamp = datetime.strptime(raw, "%Y-%m-%dT%H:%M:%SZ")
+        seen = times.setdefault(reviewer, set())
+        if seen and (stamp is None or None in seen or stamp in seen):
+            raise ValueError("ambiguous review chronology")
+        if not seen or stamp > latest[reviewer][0]:
+            latest[reviewer] = (stamp, review)
+        seen.add(stamp)
+    return {key: entry[1] for key, entry in latest.items()}
 
 
 def permitted_diff(repository, pr, files, policy):
@@ -69,14 +97,9 @@ def _evaluate(repository, base, head, policy, pr, files, reviews, checks, protec
     ):
         return "required protections are missing"
 
-    decisions = {}
-    bodies = {}
-    for review in sorted(reviews, key=lambda entry: entry["id"]):
-        reviewer = review["user"]["id"]
-        if reviewer in reviewers and reviewer != pr["user"]["id"]:
-            if review["state"] in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
-                bodies[reviewer] = review.get("body")
-                decisions[reviewer] = (review["state"], review["commit_id"])
+    latest = latest_reviews(reviews, reviewers, pr["user"]["id"])
+    decisions = {key: (row["state"], row["commit_id"]) for key, row in latest.items()}
+    bodies = {key: row.get("body") for key, row in latest.items()}
     if not any(value == ("APPROVED", head) for value in decisions.values()):
         return "independent approval is missing"
     if any(state == "CHANGES_REQUESTED" for state, _ in decisions.values()):

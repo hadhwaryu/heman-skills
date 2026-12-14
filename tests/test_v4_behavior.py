@@ -35,7 +35,7 @@ def dashboard():
         "status both-red-before-edit both-green lead-check account-switch-failed".split(),
     ]
     events = turns[-1]
-    repair = "red edit green visual-check lead-check verify commit".split()
+    repair = "red edit green visual-check lead-check verify commit record-suite".split()
     events.extend(repair + ["review-changes"])
     events.extend(repair + ["review-approved", "check-publish", "push", "check-publish",
                             "open-pr", "record-head", "monitor", "ci-failed", "check-remediate"])

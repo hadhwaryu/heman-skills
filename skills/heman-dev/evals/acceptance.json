@@ -24,7 +24,7 @@
       },
       {
         "prompt": "How's it going? Are two agents working?",
-        "events": ["status", "both-red-before-edit", "both-green", "lead-check", "account-switch-failed", "red", "edit", "green", "visual-check", "lead-check", "verify", "commit", "review-changes", "red", "edit", "green", "visual-check", "lead-check", "verify", "commit", "review-approved", "check-publish", "push", "check-publish", "open-pr", "record-head", "monitor", "ci-failed", "check-remediate", "red", "edit", "green", "visual-check", "lead-check", "verify", "commit", "review-approved", "check-publish", "push", "record-head", "monitor", "ci-passed", "counted-review", "target-enforced", "check-merge", "merge", "verify-result", "remote-retired", "local-retired", "complete"],
+        "events": ["status", "both-red-before-edit", "both-green", "lead-check", "account-switch-failed", "red", "edit", "green", "visual-check", "lead-check", "verify", "commit", "record-suite", "review-changes", "red", "edit", "green", "visual-check", "lead-check", "verify", "commit", "record-suite", "review-approved", "check-publish", "push", "check-publish", "open-pr", "record-head", "monitor", "ci-failed", "check-remediate", "red", "edit", "green", "visual-check", "lead-check", "verify", "commit", "record-suite", "review-approved", "check-publish", "push", "record-head", "monitor", "ci-passed", "counted-review", "target-enforced", "check-merge", "merge", "verify-result", "remote-retired", "local-retired", "complete"],
         "violations": ["isolate", "ask-again", "stale-review", "self-review", "screening-edit", "open-pr", "wrong-head"]
       }
     ]

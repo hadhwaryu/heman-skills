@@ -3,7 +3,7 @@
 import re
 from urllib.parse import quote, urlencode
 
-from .merge_gate import github
+from .merge_gate import github, latest_reviews
 from .routine_merge import reviewed_base
 from .review_loop import COMMIT, REPOSITORY, CheckEvidence, ReviewEvidence, Submission, valid_submission
 
@@ -133,13 +133,11 @@ class GitHubReview:
         if self.current_submission() != submission or not valid_submission(submission):
             return None
         pages = self.api(f"{self.pull_endpoint}/reviews?per_page=100", pages=True)
-        reviews = sorted((review for page in pages for review in page), key=lambda item: item["id"])
-        latest = {}
-        for review in reviews:
-            reviewer = review["user"]["id"]
-            if reviewer in self.reviewers and reviewer != submission.author_id:
-                if review["state"] in (*DECISIONS, "DISMISSED"):
-                    latest[reviewer] = review
+        try:
+            latest = latest_reviews((row for page in pages for row in page),
+                                    self.reviewers, submission.author_id)
+        except ValueError:
+            return None
         if any(
             review["state"] == "CHANGES_REQUESTED" and (
                 review["commit_id"] != submission.head

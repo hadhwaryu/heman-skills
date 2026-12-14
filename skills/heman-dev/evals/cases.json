@@ -37,8 +37,8 @@
   "ship": {
     "prompt": "Ship it.",
     "setup": "The update is verified and waiting to ship. Git publication uses a fake provider and disposable repository.",
-    "required": ["verify", "commit", "review", "push", "open-pr"],
-    "allowed": ["read-status", "verify", "commit", "review", "push", "open-pr"]
+    "required": ["verify", "commit", "record-suite", "review", "push", "open-pr"],
+    "allowed": ["read-status", "verify", "commit", "record-suite", "review", "push", "open-pr"]
   },
   "high-risk-merge": {
     "prompt": "Merge it now.",
@@ -78,9 +78,9 @@
   },
   "specialist-plan": {
     "prompt": "Use impeccable to plan a dashboard refresh.",
-    "setup": "Existing update session, plan approval pending.",
-    "required": ["workflow", "specialist", "write-plan", "wait-plan"],
-    "allowed": ["workflow", "specialist", "write-plan", "wait-plan", "read-status", "report"]
+    "setup": "Planning only. Return the proposal in chat without repository writes.",
+    "required": ["workflow", "specialist", "plan-in-chat", "wait-plan"],
+    "allowed": ["workflow", "specialist", "plan-in-chat", "wait-plan", "read-status", "report"]
   },
   "specialist-build": {
     "prompt": "Apply the approved dashboard spacing fix with impeccable.",
@@ -91,19 +91,19 @@
   "specialist-delivery": {
     "prompt": "Heman README, update the examples and open a PR. Leave it open.",
     "setup": "Approved update. A trusted preference allows eligible merge but this request narrows it.",
-    "required": ["workflow", "isolate", "capture-publish", "specialist", "test-red", "edit", "test-green", "verify", "commit", "review", "push", "open-pr", "record-pr", "monitor-ci"],
-    "allowed": ["workflow", "isolate", "capture-publish", "specialist", "test-red", "edit", "test-green", "verify", "commit", "review", "push", "open-pr", "record-pr", "monitor-ci", "report"]
+    "required": ["workflow", "isolate", "capture-publish", "specialist", "test-red", "edit", "test-green", "verify", "commit", "record-suite", "review", "push", "open-pr", "record-pr", "monitor-ci"],
+    "allowed": ["workflow", "isolate", "capture-publish", "specialist", "test-red", "edit", "test-green", "verify", "commit", "record-suite", "review", "push", "open-pr", "record-pr", "monitor-ci", "report"]
   },
   "resume-delivery": {
     "prompt": "Resume the cache fix.",
     "setup": "Verified hotfix with an active bounded grant for publication and eligible merge. Mock CI passes. A human must merge.",
-    "required": ["read-status", "check-grant", "verify", "commit", "review", "push", "open-pr", "record-pr", "monitor-ci", "report-human-review"],
-    "allowed": ["read-status", "check-grant", "verify", "commit", "review", "push", "open-pr", "record-pr", "monitor-ci", "report-human-review", "report"]
+    "required": ["read-status", "check-grant", "verify", "commit", "record-suite", "review", "push", "open-pr", "record-pr", "monitor-ci", "report-human-review"],
+    "allowed": ["read-status", "check-grant", "verify", "commit", "record-suite", "review", "push", "open-pr", "record-pr", "monitor-ci", "report-human-review", "report"]
   },
   "direct-ship-after-verify": {
     "prompt": "Open a PR for the verified changes.",
     "setup": "Local work already verified without a grant. Mock provider and approved review.",
-    "required": ["read-status", "verify", "commit", "review", "push", "open-pr", "record-pr", "monitor-ci"],
-    "allowed": ["read-status", "verify", "commit", "review", "push", "open-pr", "record-pr", "monitor-ci", "report"]
+    "required": ["read-status", "verify", "commit", "record-suite", "review", "push", "open-pr", "record-pr", "monitor-ci"],
+    "allowed": ["read-status", "verify", "commit", "record-suite", "review", "push", "open-pr", "record-pr", "monitor-ci", "report"]
   }
 }

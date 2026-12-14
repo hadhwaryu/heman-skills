@@ -39,7 +39,17 @@ An attached worktree may be manually managed. Preserve ambiguous ownership
 and unique history. Report outstanding cleanup separately from a successful
 merge. Retry blocked retirement only after changed evidence or direct request.
 
-## Verified recovery in 4.0.2
+## Publication evidence
+
+For initial and replacement publication, enter verify and check the final
+committed candidate. After the lead runs the suite, use
+`session.py coordinate ID REV verified suite BASE_SHA HEAD_SHA ENV`.
+Verify the selected base against the live target before recording evidence.
+Resolve active workers and recheck the exact proposed commit before push
+and PR recording. A local journal records the lead's attestation. Retain
+the command results and independent review separately.
+
+## Verified recovery in 4.0.3
 
 For a lead repair, check remediation authority while shipped. Reserve a PR
 attempt with `coordinate ID REV retry DEFECT APPROACH` in the same session.
@@ -61,3 +71,9 @@ the cleanup helper. It records the verified result and tree before returning
 a host ownership gate. Require both before requesting host retirement.
 Missing Git merge-tree support, unresolved conflicts, ambiguous rewritten
 history or mismatched evidence preserve the work. Recheck after recovery.
+
+On abort and after merge, inspect the branch reflog and the worktree's own
+HEAD reflog before retirement. Preserve any unique detached history. A
+durable local branch, tag or archive ref may retain a detached commit.
+Never discard a branch rewind, assume a remote tracking ref is permanent
+or expire reflogs to pass cleanup. Apply the same checks for host handoff.

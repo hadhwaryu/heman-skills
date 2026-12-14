@@ -55,3 +55,8 @@ Exercise the transitions affected by the change. Check the next operation
 after success, interruption and recovery. For replacement commits repeat
 verification and independent review on the new candidate. State which
 provider outcomes were simulated and which were directly observed.
+
+When a trusted reviewer submits multiple decisions, compare submission
+timestamps. Review IDs and API page order do not establish chronology.
+Missing, malformed or tied times for competing decisions block automated
+delivery until the evidence is reconciled.

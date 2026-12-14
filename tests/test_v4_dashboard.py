@@ -54,7 +54,7 @@ def test_dashboard_session(repo, tmp_path, monkeypatch):
     for worker in ("storage", "ui"):
         call(repo, "coordinate", sid, "1", "finish", worker)
 
-    pr = dict(number=142, baseRefName="trunk", headRefName=branch,
+    pr = dict(number=142, baseRefName="trunk", baseRefOid=state["base_commit"], headRefName=branch,
               state="OPEN", isCrossRepository=False)
     identity = ("-c", "user.name=Test", "-c", "user.email=test@example.org")
     for width in (375, 320):
@@ -63,6 +63,7 @@ def test_dashboard_session(repo, tmp_path, monkeypatch):
         git(work, *identity, "commit", "-m", f"Support {width}px")
         head = git(work, "rev-parse", "HEAD")
         call(repo, "transition", sid, "verify")
+        call(repo, "coordinate", sid, "1", "verified", "suite", state["base_commit"], head, "fixture")
         assert call(repo, "next", sid)["next"] == "review-for-publication"
         call(repo, "check-delivery", sid, "publish")
         git(work, "push", "origin", branch)

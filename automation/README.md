@@ -12,7 +12,7 @@ Audit inventories the default branch, protection and active rules. Plan produces
 
 ## Migrate a session
 
-Use the installed `session.py` from a trusted source. For 3.x through 4.0.1 records follow
+Use the installed `session.py` from a trusted source. For 3.x through 4.0.2 records follow
 [explicit migration](../skills/heman-dev/references/session-v4.md) before mutation. Review the task scope before recording a grant in spec, plan or build. Existing grants remain readable. Sessions with a legacy grant require a fresh authorized session for automated operations. Work continues within the approved scope. For new tasks, [capture delivery at start](../skills/heman-dev/references/autonomous-delivery.md#select-the-endpoint-before-starting). The helper grants no remote operations by default.
 
 ```sh

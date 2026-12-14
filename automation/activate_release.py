@@ -60,7 +60,7 @@ def verify(snapshot, files, *, allow_rebuild=False):
         if hashlib.sha1(f"blob {len(data)}\0".encode() + data, usedforsecurity=False).hexdigest() != oid:
             raise ValueError("release content mismatch")
     skill = (snapshot / "skills/heman-dev/SKILL.md").read_text()
-    if '  version: "4.0.2"' not in skill.split("---\n")[1].splitlines():
+    if '  version: "4.0.3"' not in skill.split("---\n")[1].splitlines():
         raise ValueError("unexpected release version")
     return rebuild
 

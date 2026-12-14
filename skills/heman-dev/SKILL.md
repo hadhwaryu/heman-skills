@@ -7,10 +7,10 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "4.0.2"
+  version: "4.0.3"
 ---
 
-# Heman Dev 4.0.2
+# Heman Dev 4.0.3
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -168,7 +168,11 @@ delete another session's branch. Never read or stage secret files such as
 
 For features, use the [spec guide](references/spec.md) before a plan. For plans,
 state each slice's expected behavior, affected files, test and acceptance
-criteria. Start each behavioral slice with a failing test and preserve existing
+criteria. Record nonempty spec and plan files in the current session before their
+respective approvals. Entering verify starts checks. After committing the
+tested changes, confirm a clean checkout and record the lead's actual
+results with `coordinate ID REV verified suite BASE_SHA HEAD_SHA ENV`.
+Recheck the candidate before publication. Start each behavioral slice with a failing test and preserve existing
 tests and controls. Use characterization tests before refactoring. Stop a slice
 on regression, reproduce and isolate it, then rerun its checks. Apply the repo's
 quality and security checks. Record the reason for non-trivial decisions.
