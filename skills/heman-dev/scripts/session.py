@@ -739,6 +739,18 @@ def mutate(path, args, root):
             cleanup_pr(root.parent, path, state)
             return state
         workspace = Path(state["workspace"])
+        if args.command == "resume" and (state.get("delivery_authorization") or state.get("pr")):
+            from cleanup import github_repository
+            from native_merge import require_disabled
+
+            repository = github_repository(workspace if workspace.exists() else root.parent)
+            for key in ("delivery_authorization", "pr"):
+                recorded = state.get(key)
+                if recorded is not None and (
+                    not isinstance(recorded, dict) or recorded.get("repository") != repository
+                ):
+                    raise ValueError("delivery origin mismatch during resume")
+            require_disabled(repository)
         if args.command == "resume" and state["phase"] == "provisioning" and not workspace.exists():
             if state["ownership"] != "session" or workspace != path.parent / "workspace":
                 raise ValueError("workspace ownership cannot be recovered automatically")
@@ -798,11 +810,6 @@ def mutate(path, args, root):
         elif args.command == "abort":
             state = abort(path, state, root.parent, workspace)
         elif args.command == "resume":
-            if state.get("delivery_authorization") or state.get("pr"):
-                from cleanup import github_repository
-                from native_merge import require_disabled
-
-                require_disabled(github_repository(workspace))
             if state["phase"] == "provisioning":
                 state["phase"] = initial_phase(state["lane"])
         elif args.command == "approve-spec":

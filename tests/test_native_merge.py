@@ -116,3 +116,25 @@ def test_audit_continues_after_failure(guard, monkeypatch, capsys):
     assert guard.audit() == 1
     output = capsys.readouterr().out
     assert "audit only" in output and "queued" in output and output.count("main clear") == 4
+
+
+def test_resume_rejects_changed_origin_before_recovery(repo, tmp_path, monkeypatch):
+    from test_delivery_authorization import journal
+
+    git(repo, "remote", "add", "origin", f"https://github.com/{NAME}.git")
+    gh = tmp_path / "gh"
+    gh.write_text("""#!/bin/sh
+case "$*" in
+  *rules/branches*) echo '[]';;
+  *pulls*) echo '[[]]';;
+  *) echo '{"full_name":"hadhwaryu/heman-whisper","allow_auto_merge":false}';;
+esac
+""")
+    gh.chmod(0o700)
+    monkeypatch.setenv("PATH", str(tmp_path) + ":/usr/bin:/bin")
+    state = call(repo, "start", "hotfix", "guard", "--base", "trunk", "--scope", "test",
+                 "--operation", "publish")
+    before = journal(state).read_bytes()
+    git(repo, "remote", "set-url", "origin", "https://github.com/other/repo.git")
+    assert "origin mismatch" in call(repo, "resume", state["id"], success=False)
+    assert journal(state).read_bytes() == before
