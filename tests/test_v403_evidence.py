@@ -101,3 +101,38 @@ def test_exhausted_operator_only_rechecks_the_exact_pending_fix(repo, repair, mo
     call(repo, "cancel-repair", sid, fix)
     assert call(repo, "next", sid)["next"] == "retry-limit"
     call(repo, "check-delivery", sid, "remediate", success=False)
+
+
+@pytest.mark.parametrize("schema", [None, 4, 401, 402])
+def test_legacy_interrupted_rename_preserved_before_migration(repo, schema):
+    state = call(repo, "start", "feature")
+    work = Path(state["workspace"])
+    (work / "spec.md").write_text("historical proposal")
+    state.update(spec="spec.md", promotion="feat/historical")
+    git(work, "branch", "-m", state["promotion"])
+    path = journal(state)
+    if schema is None:
+        for key in ("schema", "revision", "held", "decisions"):
+            state.pop(key)
+        path.with_name("lock").unlink()
+    else:
+        state["schema"] = schema
+    path.write_text(json.dumps(state))
+    assert "promotion" in call(repo, "migrate", state["id"], success=False)
+    assert call(repo, "status", state["id"]) == state
+    assert path.with_name("lock").exists() == (schema is not None)
+
+
+@pytest.mark.parametrize("flag", ["--assume-unchanged", "--skip-worktree"])
+def test_operator_rejects_hidden_edits_before_and_after_reservation(repo, repair, flag):
+    sid, base, head, fix = repair
+    work = Path(call(repo, "status", sid)["workspace"])
+    reserve = ("reserve-repair", sid, base, head, fix, "2")
+    git(work, "update-index", flag, "README.md")
+    call(repo, *reserve, success=False)
+    git(work, "update-index", flag.replace("--", "--no-"), "README.md")
+    state = call(repo, *reserve)
+    git(work, "update-index", flag, "README.md")
+    (work / "README.md").write_text("keep")
+    call(repo, "check-delivery", sid, "remediate", success=False)
+    assert call(repo, "status", sid) == state

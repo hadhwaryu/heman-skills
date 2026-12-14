@@ -508,6 +508,7 @@ def check_delivery(state, workspace, identifier, operation):
     if operation == "remediate":
         pending = state.get("pending_repair")
         if pending:
+            require_visible_index(workspace)
             if (pending["previous"] != state["pr"]
                     or pending["fix"] != git(workspace, "rev-parse", "HEAD")
                     or git(workspace, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none")):
@@ -647,6 +648,8 @@ def mutate(path, args, root):
             raise ValueError("unknown workspace ownership")
         if args.command == "reconcile" and state["phase"] not in ("shipped", "cleaning"):
             return None
+        if args.command == "migrate" and state.get("schema") != 403 and state.get("promotion"):
+            raise ValueError("reconcile pending promotion with the trusted prior helper before migration")
         legacy = "schema" not in state
         if legacy:
             if args.command != "migrate" or any(k in state for k in ("revision", "held", "decisions")):

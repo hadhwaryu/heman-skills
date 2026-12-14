@@ -98,3 +98,11 @@ helper preserves such workspaces until safely retired outside the helper.
 A merged PR with a blocked cleanup remains recorded. Automatic reconciliation
 skips repeated retirement attempts. Recheck ownership and evidence before
 explicitly retrying `cleanup ID` from a surviving checkout.
+
+Before migrating an older feature with a pending promotion, verify the
+original proposal and reconcile the interrupted rename using the trusted
+prior helper. If still on the original branch with no rename, confirm the
+approval and retry that promotion with the prior helper. After a rename,
+resume the original job. Stop the prior writer again and inspect the
+journal before migration. Never synthesize an approval digest. An
+unresolved promotion blocks migration without changing the journal.
