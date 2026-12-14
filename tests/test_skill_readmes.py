@@ -114,3 +114,44 @@ def test_humanizer_examples_cover_pasted_and_named_text():
     assert "> I'll send the draft on Friday." in card
     assert "/humanizer draft.md" in card
     assert "in place" in card
+
+
+def test_cards_and_indexes_lead_back_to_catalog():
+    catalog_link = "](../../README.md#catalog)"
+    for index in SECTION_INDEXES:
+        assert catalog_link in index.read_text(encoding="utf-8"), index
+    for skill in _product_skill_dirs():
+        target = catalog_link if skill.parent == SKILLS else "](../README.md)"
+        assert target in (skill / "README.md").read_text(encoding="utf-8"), skill
+
+
+def test_readme_walkthrough_and_navigation():
+    import xml.etree.ElementTree as ET
+
+    text = README.read_text()
+    intro, catalog = text.split("## Catalog", 1)
+    for name in ("wordmark-light", "wordmark-dark", "offline-search", "offline-search-mobile"):
+        asset = f"docs/images/{name}.svg"
+        assert asset in intro
+        svg = ET.parse(ROOT / asset).getroot()
+        assert svg.find("{http://www.w3.org/2000/svg}title").text
+        assert not svg.findall(".//{http://www.w3.org/2000/svg}script")
+        if name.startswith("offline-search"):
+            assert "prefers-reduced-motion" in (ROOT / asset).read_text()
+    assert catalog.count("<details>") >= 3
+    assert catalog.count("</details>") == catalog.count("<details>")
+    for skill in _product_skill_dirs():
+        card = skill / "README.md"
+        relative = "../../" if skill.parent == SKILLS else "../../../"
+        assert f"]({relative}README.md#catalog)" in card.read_text(), card
+
+
+def test_downloadable_workflow_is_a_standalone_page():
+    from zipfile import ZipFile
+
+    assert "](docs/workflow.zip)" in README.read_text()
+    with ZipFile(ROOT / "docs/workflow.zip") as bundle:
+        assert bundle.namelist() == ["workflow.html"]
+        page = bundle.read("workflow.html")
+        assert b"archify-software-notices" in page
+        assert b"Heman Skills" in page

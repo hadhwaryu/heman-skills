@@ -1,8 +1,10 @@
 # Human
 
-Human scale. Separate from the coding loop.
+[All skills](../../README.md#catalog)
+
+Edit prose in your own voice or explore how a codebase works.
 
 | Skill | What it does |
 |---|---|
-| [humanizer](humanizer/README.md) | Rewrite AI-sounding prose so it reads like the writer (`/humanizer` only) |
-| [Archify](archify/README.md) | Map a runtime slice or entire project with `/archify` and optionally run local Architecture Diagnosis |
+| [humanizer](humanizer/README.md) | Edit prose to preserve the writer’s voice (`/humanizer` only) |
+| [Archify](archify/README.md) | Explore one runtime flow with `/archify slice <flow>` or map the whole repository with `/archify project` |

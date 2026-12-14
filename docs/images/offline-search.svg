@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 314" role="img" aria-labelledby="title desc">
+  <title id="title">Add offline search</title>
+  <desc id="desc">Example feature. Approve the spec and plan, test and build, then request shipping for independent review before opening a pull request.</desc>
+  <style>
+    text { font-family: "Helvetica Neue", Arial, sans-serif; fill:#f2fcfa }
+    .note { font-size:20px; fill:#acccc9 }
+    .step { font-size:24px; font-weight:600 }
+    .line { fill:none; stroke-linecap:round; stroke-linejoin:round }
+    @media (prefers-reduced-motion: no-preference) {
+      .draw { animation: trace 4.5s ease-in-out both }
+      .mark { animation: arrive .34s ease-out backwards }
+      @keyframes trace { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
+      @keyframes arrive { from {opacity:.55} to {opacity:1} }
+    }
+  </style>
+  <rect width="900" height="314" rx="22" fill="#0c292d"/>
+  <g class="line" stroke="#255154" stroke-width="2">
+    <path d="M599 0v13q0 28 28 28h85q34 0 34 34t34 34h120"/>
+    <path d="M631 0v4q0 16 16 16h67q53 0 53 53 0 15 15 15h118"/>
+    <path d="M566 0v15q0 47 47 47h97q15 0 15 15 0 53 53 53h122"/>
+    <path d="M798 0v23q0 21 21 21h81"/>
+  </g>
+  <path d="M692 0h25q70 0 70 52 0 14 16 14h97" class="line" stroke="#54e0b6" stroke-width="3"/>
+  <circle cx="828" cy="66" r="7" fill="#54e0b6"/>
+  <text x="45" y="54" class="note">Example feature</text>
+  <text x="43" y="107" font-size="48" font-weight="700" letter-spacing="-1.8">“Add offline search.”</text>
+  <defs>
+    <path id="rail" d="M55 177H309C352 177 346 211 391 211H505C549 211 547 177 591 177H847"/>
+    <g id="node"><circle r="12" fill="#0c292d" stroke="#6ee7c4" stroke-width="4"/><circle r="4.5" fill="#6ee7c4"/></g>
+  </defs>
+  <g class="line" stroke-width="4">
+    <path stroke="#4b8684" d="M55 177H847"/>
+    <use href="#rail" stroke="#4b8684"/>
+    <path class="draw" stroke="#6ee7c4" pathLength="1" stroke-dasharray="1 1" d="M55 177H309C352 177 346 211 391 211H505C549 211 547 177 591 177H847"/>
+  </g>
+  <use href="#node" x="55" y="177"/>
+  <use href="#node" x="281" y="177" class="mark" style="animation-delay:1.6s"/>
+  <use href="#node" x="454" y="211" class="mark" style="animation-delay:2.25s"/>
+  <use href="#node" x="624" y="177" class="mark" style="animation-delay:2.9s"/>
+  <use href="#node" x="847" y="177" class="mark" style="animation-delay:4.15s"/>
+  <g class="step">
+    <text x="44" y="257">Spec</text>
+    <text x="281" y="257" text-anchor="middle">Plan</text>
+    <text x="454" y="257" text-anchor="middle">Build</text>
+    <text x="624" y="257" text-anchor="middle">Review</text>
+    <text x="858" y="257" text-anchor="end">Pull request</text>
+  </g>
+  <g class="note">
+    <text x="44" y="286">You approve</text>
+    <text x="281" y="286" text-anchor="middle">You approve</text>
+    <text x="454" y="286" text-anchor="middle">Tests first</text>
+    <text x="624" y="286" text-anchor="middle">Independent</text>
+    <text x="858" y="286" text-anchor="end">Open on ship</text>
+  </g>
+</svg>

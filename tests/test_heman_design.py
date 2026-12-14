@@ -21,3 +21,10 @@ def test_surface_choices():
         row = next(line for line in TEXT.splitlines() if line.startswith("| " + surface))
         assert "Impeccable" in row and expected in row
         assert ("Hallmark" in row) == (surface in {"Landing", "Portfolio"})
+
+
+def test_readme_design_has_its_own_route():
+    row = next(line for line in TEXT.splitlines() if line.startswith("| Repository README"))
+    assert "readme-engineering" in row and "Impeccable Read" in row
+    assert "explicit" in TEXT.split("## Repository README")[1].split("## ")[0]
+    assert "full README" in TEXT

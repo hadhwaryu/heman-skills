@@ -4,7 +4,7 @@ description: >-
   Use only on explicit invocation of He-Man Design, Heman Design, heman-design,
   /heman-design or @heman-design (case insensitive). Inspect, choose Impeccable
   or Hallmark plus Impeccable by surface, apply fixes and verify websites,
-  dashboards, native apps and product UI. Respect review-only requests.
+  dashboards, native apps, repository READMEs and product UI. Respect review-only requests.
 ---
 
 # Heman Design
@@ -26,6 +26,7 @@ choose without a menu. Ask only when the missing answer changes the work.
 | Native app, menu bar, settings | Impeccable Operate | Platform controls, keyboard access, clear state and recovery. |
 | Landing or pricing page, new marketing site | Hallmark + Impeccable Persuade | One distinctive idea, credible evidence and an obvious action. |
 | Portfolio, gallery, creative showcase | Hallmark + Impeccable Experience | Let the work lead. Keep navigation predictable. |
+| Repository README or project profile | readme-engineering + Impeccable Read | Show the first useful result before the catalog or internals. |
 | Documentation, article, long report | Impeccable Read | Legible measure, wayfinding and sustained reading. |
 | Trade Researcher desk | Impeccable Operate | Also apply the desk profile below. |
 
@@ -39,6 +40,31 @@ choose without a menu. Ask only when the missing answer changes the work.
 - Split mixed products by surface. For example, a dictation website may need
   persuasive imagery while its recording overlay needs unmistakable listening,
   processing and failure states. Share identity without sharing every layout.
+
+## Repository README
+
+Distinguish a repository landing page from reference documentation. For a
+review, report findings without edits. For a focused fix, keep the existing
+identity. For a full redesign, inspect the project, the reference the user
+named and the current opening. Identify a reader, a task and an outcome
+the repository can demonstrate. Preserve accurate setup steps and notices.
+
+Use the installed readme-engineering playbook for evidence and structure.
+Respect explicit invocation requirements. Use heman-readme when named,
+Hallmark for an explicitly requested Hallmark redesign, Archify only on
+explicit request and project-showcase for a requested interactive demo.
+Never turn a README request into a website or publication.
+
+Lead with a specific promise, a working example and a short path to setup.
+For a flagship page, consider a distinctive wordmark, an example with a
+visible result and an architecture diagram that explains a real decision.
+Label simulations. Provide a text equivalent and respect reduced motion.
+Keep long indexes searchable and easy to open. Use GitHub-compatible markup.
+
+Render the full README including the opening, assets and expanded sections.
+Inspect desktop and phone layouts in light and dark themes. Check keyboard
+navigation, local links, anchors and setup commands. Record which renderer
+you used and any gaps. Passing tests alone cannot establish visual quality.
 
 ## Use the installed specialists
 

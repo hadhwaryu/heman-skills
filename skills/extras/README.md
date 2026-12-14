@@ -1,24 +1,26 @@
 # Extras
 
-Phase deepeners for coding work. They never replace `heman-dev`.
+[All skills](../../README.md#catalog)
+
+Use these skills for one part of a coding task. `heman-dev` coordinates the work.
 
 | Skill | What it does |
 |---|---|
-| [idea-refine](idea-refine/README.md) | Sharpen a vague idea before the spec interview (grill mode) |
-| [context-engineering](context-engineering/README.md) | Fix cold sessions and invented patterns |
-| [doubt-driven-development](doubt-driven-development/README.md) | Adversarial review of a non-trivial claim |
-| [incremental-implementation](incremental-implementation/README.md) | Keep a change in thin, verifiable slices |
-| [test-driven-development](test-driven-development/README.md) | Red-green slices at agreed test seams |
-| [debugging-and-error-recovery](debugging-and-error-recovery/README.md) | Tight-loop diagnosis before the fix |
-| [code-simplification](code-simplification/README.md) | Shrink a correct but noisy diff |
-| [api-and-interface-design](api-and-interface-design/README.md) | Deep modules / stable public seams |
-| [domain-modeling](domain-modeling/README.md) | Shared glossary / ubiquitous language |
-| [security-and-hardening](security-and-hardening/README.md) | OWASP-depth hardening pass |
-| [frontend-ui-engineering](frontend-ui-engineering/README.md) | Production UI quality (+ React craft) |
-| [browser-testing-with-devtools](browser-testing-with-devtools/README.md) | Live browser confirmation of UI paths |
-| [accessibility-engineering](accessibility-engineering/README.md) | WCAG 2.2 AA audit and fix |
-| [performance-optimization](performance-optimization/README.md) | Speed, CWV, query bottlenecks |
-| [heman-design](heman-design/README.md) | Surface-specific design and verification |
-| [heman-readme](heman-readme/README.md) | Personal README Engineering v2 command |
-| [readme-engineering](readme-engineering/README.md) | Evidence-based README generation, visuals and validation |
-| [project-showcase](project-showcase/README.md) | Interactive local project sites from verified repository examples |
+| [idea-refine](idea-refine/README.md) | Turn a rough idea into a clear brief |
+| [context-engineering](context-engineering/README.md) | Give a new session the project context it needs |
+| [doubt-driven-development](doubt-driven-development/README.md) | Challenge a claim and check the evidence |
+| [incremental-implementation](incremental-implementation/README.md) | Break a change into small steps you can verify |
+| [test-driven-development](test-driven-development/README.md) | Write a failing test before each behavior change |
+| [debugging-and-error-recovery](debugging-and-error-recovery/README.md) | Reproduce a failure and trace its cause |
+| [code-simplification](code-simplification/README.md) | Simplify working code without changing its behavior |
+| [api-and-interface-design](api-and-interface-design/README.md) | Design stable APIs that hide implementation details |
+| [domain-modeling](domain-modeling/README.md) | Agree on names for domain concepts |
+| [security-and-hardening](security-and-hardening/README.md) | Find and fix common security weaknesses |
+| [frontend-ui-engineering](frontend-ui-engineering/README.md) | Build and refine production interfaces, including React components |
+| [browser-testing-with-devtools](browser-testing-with-devtools/README.md) | Verify a user journey in a live browser |
+| [accessibility-engineering](accessibility-engineering/README.md) | Check WCAG 2.2 AA accessibility and fix barriers |
+| [performance-optimization](performance-optimization/README.md) | Find slow pages and expensive queries |
+| [heman-design](heman-design/README.md) | Refine a screen or redesign a repository README |
+| [heman-readme](heman-readme/README.md) | Audit, refresh or create a README with README Engineering v2 |
+| [readme-engineering](readme-engineering/README.md) | Build and validate a README from repository evidence |
+| [project-showcase](project-showcase/README.md) | Create a local project site with verified examples |
