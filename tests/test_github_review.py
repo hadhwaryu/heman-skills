@@ -133,3 +133,14 @@ def test_changes_requested_takes_precedence_over_approval():
     reviews.append(reviews[0] | {"id": 32, "state": "DISMISSED"})
     reviews.append(reviews[1] | {"id": 33, "state": "DISMISSED"})
     assert adapter.review(SNAPSHOT) is None
+
+
+@pytest.mark.parametrize("other_id", [29, 31])
+def test_select_attesting_reviewer_without_losing_veto(other_id):
+    adapter, _, _, reviews = provider_data()
+    reviews.append(reviews[0] | {"id": other_id, "user": {"id": 10}})
+    assert adapter.review(SNAPSHOT, attester=10) == ReviewEvidence(SNAPSHOT, 10, "approved")
+    reviews[0]["state"] = "CHANGES_REQUESTED"
+    assert adapter.review(SNAPSHOT, attester=10) == ReviewEvidence(SNAPSHOT, 9, "changes_requested")
+    reviews[0]["body"] = ""
+    assert adapter.review(SNAPSHOT, attester=10) != ReviewEvidence(SNAPSHOT, 10, "approved")

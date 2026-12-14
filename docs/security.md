@@ -161,3 +161,9 @@ identifying screenshots. Use sanitized examples for external review. The
 fixture tests check static HTML, matched content and a separate scoring key.
 The skill never authorizes publication, installing tools or writing design
 memory on its own.
+
+### Reviewed routine changes
+
+The protected policy and queue grant can carry a routine review from an independent operator. Keep that trust boundary separate from PR-controlled files and jobs. The review covers the full patch, repository, PR number, target, base and head, reviewer ID and exact path/status map. A path match alone never authorizes code. Check actual behavior including indirect changes to controls. Never attest sensitive or ambiguous behavior. The external publisher must enforce expiry and verify independent provider evidence.
+
+The operator and queue consume GitHub comparison and recursive tree responses through the bounded GitHub adapter. Incomplete, truncated or stale evidence blocks the decision. Limit assessments to 100 added or modified paths of at most 512 characters each. No new credentials, write endpoints or bypasses. See tests/test_routine_merge.py and tests/test_merge_queue.py for negative and positive cases.

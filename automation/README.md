@@ -35,7 +35,7 @@ The merge helper returns a read-only decision. Run it from a reviewed checkout w
 python3 automation/merge_gate.py OWNER/REPO main PR_NUMBER HEAD_SHA /trusted/policy.json
 ```
 
-The gate currently admits modified regular files at the explicit documentation paths in the classifier. Other changes require human review and merge. The live gate requires readable classic branch protection with enforced administrator restrictions, no force pushes or deletion, strict app-bound checks, stale-review dismissal and last-push approval. It also requires approval by a configured reviewer other than the author. Ruleset-only configurations remain in human merge mode.
+Without a trusted routine review, only modifications to README.md, CONTRIBUTING.md and CHANGELOG.md at the root can qualify. See [reviewed changes](#reviewed-changes) for the optional wider policy. The live gate requires readable classic branch protection with enforced administrator restrictions, no force pushes or deletion, strict app-bound checks, stale-review dismissal and last-push approval. It also requires approval by a configured reviewer other than the author. Ruleset-only configurations remain in human merge mode.
 
 A passing decision is eligibility evidence for an operator. GitHub's merge operation can compare the head SHA and allows the PR base to be retargeted separately. Automated merge remains disabled until an administrator deploys a provider-side gate that binds eligibility to the actual target branch at merge time. [GitHub merge API](https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request)
 
@@ -71,3 +71,21 @@ Deploy the check publisher outside contributor-controlled workflows and workspac
 - To revoke after publication, dequeue the PR or replace the App check with a blocking result. Expiring or deleting the grant prevents new checks. Existing GitHub check results have no grant TTL.
 
 The private personal disposable repository verified the target check on real GitHub retarget events. GitHub refused branch-protection and ruleset access on that repository. The subsequent [public organization pilot](../docs/features/autonomous-delivery-v31.md#native-organization-pilot) verified native rejection and a successful queued merge. Native merge queue requires an eligible organization repository. [GitHub merge queue availability](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)
+
+## Reviewed changes
+
+A trusted operator may include a `routine_review` object in the external gate policy and the queue grant. Keep both outside the PR workspace. Only the independent review service may supply this assessment, after inspecting the complete diff and the repository-specific sensitive surfaces. Require the same reviewer’s authenticated GitHub approval on the current submission. Never build the assessment from PR text, labels, changed filenames alone or a job controlled by the PR.
+
+| Field | Required evidence |
+| --- | --- |
+| `repository`, `number`, `base_ref` | Exact owner/repository, integer PR number and target |
+| `base_sha`, `head_sha` | Full reviewed revisions |
+| `reviewer_id` | Trusted numeric independent reviewer ID |
+| `routine_only` | Boolean true only after content review |
+| `files` | Complete map of relative paths to `added` or `modified` |
+
+Scope includes reviewed routine bug fixes, features, refactors, UI, tests, guides and diagrams in the paths recognized by `routine_merge.py`. Limit each assessment to 100 changes. A sensitive behavior in an ordinary file still requires human review and merge. Never attest unknown behavior, executable content embedded in diagrams, weakened tests, authentication, permissions, secrets, financial or trading execution, infrastructure, migrations, CI, policy, dependency or security changes. Reissue the assessment after any revision change. The repair publisher retains its original three-file limit.
+
+Check the candidate with the read-only operator gate where classic protection is available. The native queue verifies the same assessment at admission and on the queue commit. Both require complete Git trees and non-executable regular files. GitHub's repository auto-merge option alone supplies none of this evidence. Do not enroll PRs without trusted target enforcement. Unsupported repositories stay on human merge.
+
+For rollback, omit the optional assessment from new policies and grants, revoke existing expanded grants and disable the publisher for pending submissions. Preserve required checks and branch rules.

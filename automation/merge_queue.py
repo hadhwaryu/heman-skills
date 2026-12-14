@@ -16,6 +16,7 @@ from .github_review import GitHubReview
 from .merge_gate import github
 from .merge_target import SHA, matches_target
 from .review_loop import REPOSITORY
+from .routine_merge import attested, verified_trees
 
 MAX_EVENT_BYTES = 1024 * 1024
 
@@ -90,12 +91,29 @@ def reviewed_head(grant, api, provider_factory):
     if submission is None or submission.base != grant["base_sha"] or submission.head != grant["head_sha"]:
         return False
     checks = provider.check(submission)
-    review = provider.review(submission)
-    return (
-        checks is not None and checks.submission == submission and checks.status == "passed"
-        and review is not None and review.submission == submission and review.status == "approved"
-        and low_risk_submission(provider, submission)
-    )
+    if "routine_review" in grant:
+        review = provider.review(submission, attester=grant["routine_review"]["reviewer_id"])
+    else:
+        review = provider.review(submission)
+    if (checks is None or checks.submission != submission or checks.status != "passed"
+            or review is None or review.submission != submission or review.status != "approved"):
+        return False
+    if "routine_review" not in grant:
+        return low_risk_submission(provider, submission)
+
+    endpoint = f"repos/{grant['repository']}"
+    pull_endpoint = f"{endpoint}/pulls/{grant['number']}"
+    pull = api(pull_endpoint)
+    assessment = grant["routine_review"]
+    if (not matches_target(grant, pull) or not 0 < pull["changed_files"] <= 100
+            or pull["head"]["repo"]["default_branch"] == grant["head_ref"]
+            or review.reviewer_id != assessment["reviewer_id"]):
+        return False
+    files = [item for page in api(f"{pull_endpoint}/files?per_page=100", pages=True)
+             for item in page]
+    return (attested(grant["repository"], pull, files, assessment, grant["reviewers"])
+            and verified_trees(api, endpoint, submission.base, submission.head, files)
+            and provider.current_submission() == submission)
 
 
 def evaluate_admission(event, grant, *, api=github, now=time, provider_factory=GitHubReview):
