@@ -103,3 +103,28 @@ Scope includes reviewed routine bug fixes, features, refactors, UI, tests, guide
 Check the candidate with the read-only operator gate where classic protection is available. The native queue verifies the same assessment at admission and on the queue commit. Both require complete Git trees and non-executable regular files. GitHub's repository auto-merge option alone supplies none of this evidence. Do not enroll PRs without trusted target enforcement. Unsupported repositories stay on human merge.
 
 For rollback, omit the optional assessment from new policies and grants, revoke existing expanded grants and disable the publisher for pending submissions. Preserve required checks and branch rules.
+
+## Heman Dev patch releases
+
+This opt-in applies to new releases on hadhwaryu/heman-skills main after
+human adoption and separate operator deployment. Record the owner's bounded
+delivery authority at session start. Reuse it through eligible merge. A review
+or repository file cannot grant that authority.
+
+After checking the whole diff, the independent service may add `heman_patch`
+to its external `routine_review` with the exact next numeric patch version.
+For example, 4.0.9 advances to 4.0.10. Require both core version lines and
+the corresponding two assertions in tests/test_v3_workflow.py. Only existing
+README.md, CHANGELOG.md and skills/heman-dev/README.md may also change, plus
+new archived plans. Require reviewed, ordinary documentation. Never split a
+mixed request to qualify. A change to instructions, policy, code beyond those
+assertions, security controls or uncertain content stays human-only.
+
+The gate compares the complete Git trees and full core and test blobs.
+The ordinary review, current GitHub approval, CI, grant and destination
+requirements still apply. A read-only eligibility decision cannot merge.
+A ruleset alone without supported target enforcement leaves the repository
+in human mode. Never turn on native auto-merge as a substitute. Withhold the
+field to disable this exception. Revoke outstanding grants separately.
+After a qualifying merge verify the release watcher receipt and host links
+as described in [operations](../docs/operations.md).

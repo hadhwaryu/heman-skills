@@ -61,13 +61,16 @@ Use `heman-dev` for repository work. Infer the lane and carry valid approvals fo
 
 ## High-risk paths
 Ask before changing; full human review on PRs:
-- `skills/heman-dev/SKILL.md`
+- `skills/heman-dev/SKILL.md` except the exact patch-only case below
 - `skills/heman-dev/references/ship.md`
 - `skills/heman-dev/references/independent-review.md`
 - `skills/heman-dev/references/spec.md`
 - `.cursor/hooks/*`
 - `.github/workflows/*`
 - `.pre-commit-config.yaml`
+
+### Future routine patch releases
+Only for new hadhwaryu/heman-skills jobs targeting main, the [patch policy](automation/README.md#heman-dev-patch-releases) can classify a metadata-only patch increment with matching test pins as routine. Require user delivery authority at start, trusted independent content review, exact verified blobs, passing CI and server-enforced target binding. A verified routine release needs no repeated approval. Any instruction, policy, security or uncertain change requires human review and merge. Never apply this exception to its own adoption or an existing PR.
 
 ## Docs map
 - docs/architecture.md: what this is, how it works, modules, tech debt, refactor roadmap, decisions
