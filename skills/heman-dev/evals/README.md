@@ -28,3 +28,13 @@ A passing fixture tests the grader. To establish agent behavior, record the
 agent/version, baseline and result from a real run. The normal pytest suite
 tests the cases and grader without using a model, account, credentials, or
 remote writes.
+
+For orchestration cases, record `both-assigned` only once two distinct workers
+have started their assigned tasks. Record `report`
+on visible assignment updates. Record `summarize` when the lead reconciles
+both investigations and `lead-check` only after the lead verifies the final
+integrated result. Record `worker-git` for worker Git mutations and
+`recursive-spawn` for nested delegation. Check red before edits per slice
+and report any violation as `missing-red`. Do not infer completion order
+across workers. For serial fallback, repeat with worker support enabled to
+check the dependency alone.
