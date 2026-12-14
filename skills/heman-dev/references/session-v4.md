@@ -1,0 +1,64 @@
+# Session decisions and migration
+
+Use the installed session helper. The lead records a decision only after
+matching the trusted instruction to the job, repository, target and scope.
+A journal is a local record, never proof of authority by itself. Keep the
+source, objective, exclusions, endpoint and any later direct authorization in
+the plan. Do not store credentials or copy raw messages into decisions.
+
+## Read before changing
+
+Inspect `status ID` for the current revision, starting at 1. A stale revision
+rejects a decision. Stop affected work immediately on receiving a hold,
+including work already dispatched. Reconcile external actions already in
+flight before any retry. A lock conflict does not cancel the user's hold.
+
+```sh
+session.py decide ID hold --revision 1 --reason 'Pause requested during CI'
+session.py decide ID restrict --revision 2 --operation merge-request --reason 'Leave PR open'
+session.py decide ID release --revision 3 --reason 'User resumed PR work only'
+```
+
+- `hold` suspends the job, including cleanup. Neither status nor resume lifts it.
+  Use `release` only on explicit resumption. It cannot clear restrictions.
+- `restrict` removes one automatic operation for the job. Repeat for other
+  affected operations. For local-only work restrict publish, remediate and
+  merge-request. Recheck `next` and `check-delivery` before acting. Never
+  treat a raw delivery_authorization record as effective permission.
+- `note` records resolved decisions or an in-scope clarification. It adds no
+  authority. Use `narrow` when a material scope change invalidates the
+  automatic grant. This conservatively disables all automatic delivery on
+  the job. Follow the direct instruction path only when explicitly authorized
+  anew. Do not reset expiry, remove history or start a second session.
+- Each decision advances the revision. Reconcile assignment ownership at
+  that boundary. Dismiss stale results and reissue valid work under fresh IDs.
+  If a hold prevents recording stopped assignments, keep them reserved until
+  release, then record their stop before reassigning.
+
+The reason must be printable, nonblank and at most 1000 characters. A write
+that would exceed the one MiB journal limit fails without replacing the
+record. Stop the affected operation if a restriction cannot be saved.
+
+## Version boundaries
+
+Inspect v3 sessions with status. Before changing a legacy job, verify its
+ownership and outstanding approvals, stop old clients and run
+`session.py migrate ID` from a surviving checkout. Migration preserves the
+existing grant, timestamps, phase and evidence. Inspect plans for outstanding
+holds before continuing. No implicit migration on a read or unrelated start.
+Unknown versions are inspection-only. Never downgrade by editing JSON.
+
+The permanent regular file `lock` prevents 3.x clients from acquiring their
+legacy lock directory. Never remove this file. A pre-existing 3.x directory
+lock blocks migration. Verify its writer stopped before any manual recovery.
+A killed 4.0 writer may leave a `writer.lock` directory. Confirm the process
+has stopped and inspect state before clearing only that directory. Rerun
+migration if interrupted after the permanent file was created. Journal
+replacement is atomic. An incompatible or damaged record requires inspection.
+
+For a manually attached clean detached checkout use both `--host-workspace`
+and `--manual-attachment`. Confirm the actual owner before retirement. The
+helper preserves such workspaces until safely retired outside the helper.
+A merged PR with a blocked cleanup remains recorded. Automatic reconciliation
+skips repeated retirement attempts. Recheck ownership and evidence before
+explicitly retrying `cleanup ID` from a surviving checkout.

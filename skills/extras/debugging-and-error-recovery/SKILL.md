@@ -15,6 +15,8 @@ description: Disciplined diagnosis for hard bugs and regressions — tight faili
 
 **Not for:** typo-class one-liners with an obvious failing test; replacing heman-dev hotfix flow.
 
+For a read-only investigation, use only permitted non-writing probes. Return findings, evidence gaps and the proposed regression test to the lead. Instrumentation edits and Phase 5 require approved implementation scope.
+
 ## Phase 1 — Build a feedback loop
 
 This is the skill. Everything else consumes a **tight** pass/fail signal that goes red on **this** bug.
@@ -47,12 +49,12 @@ Show the ranked list to the user when they may have domain knowledge. Do not blo
 
 ## Phase 5 — Fix + regression test
 
-1. Write a **regression test** at a seam that exercises the real bug pattern (before or with the fix).
+1. Write a **regression test** at a seam that exercises the real bug pattern and verify it fails for the expected reason before the fix.
 2. Apply the smallest fix that turns the loop green.
 3. Re-run the tight loop and the broader suite for the touched area.
 4. If no correct seam exists, that is a finding: note it; architecture may be blocking a durable lock.
 
 ## Stop rules
 
-- Three failed fix attempts without a sharper loop → stop, write what you know, ask.
+- Use the shared attempt history across handoffs and resumes. Stop at three failed fixes without a sharper hypothesis or sooner at an applicable limit. Return evidence to the lead. Changing phases never resets review or PR limits.
 - Never delete or weaken tests to get green.

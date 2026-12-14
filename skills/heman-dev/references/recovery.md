@@ -1,0 +1,48 @@
+# Recover without restarting the job
+
+Use session.py status first. Match repository, task, ownership and revisions.
+On coding resume reconcile recorded PRs from a surviving checkout. Check the
+provider for an existing branch or PR before retrying an interrupted write.
+Record a matching PR once. If its head differs, preserve the workspace,
+investigate the new commits and repeat affected verification and review.
+Never blindly repeat a push or accept an unverified replacement head.
+
+## Lead coordination journal
+
+Run these with the installed session.py. Use the current revision from status.
+Keys are short lowercase identifiers. Map files, outputs, fixtures, ports and
+other shared resources to stable unique keys in the plan. Never log secrets.
+The journal records observations. The host controls actual workers.
+
+```sh
+session.py coordinate ID 1 assign client form port-80
+session.py coordinate ID 1 finish client
+session.py coordinate ID 1 retry switch reset-state review
+session.py coordinate ID 1 verified suite BASE_SHA HEAD_SHA linux
+session.py coordinate ID 1 reuse suite BASE_SHA HEAD_SHA linux
+```
+
+Reserve resources before dispatch. Use finish after confirming completion
+and revision, or stop instead after confirming termination and inspecting
+partial edits. A stale result cannot finish. Reissue under a fresh key.
+On a global hold suspend externally and reconcile ownership before work
+resumes. Record only lead checks against a clean immutable candidate and
+specific environment. Reuse only optional matching checks where allowed.
+Never use this record to waive a required rerun, provider check or review.
+
+## Retry policy
+
+Identify the defect across phases, preserve evidence and reserve one retry
+per distinct correction before editing. Use the same defect key after resume
+or worker replacement. Include review for review fixes and pr for published
+fixes (automatic for recorded PRs). One reservation consumes one slot in
+each applicable ceiling. Keep the operator's durable PR budget in force too.
+Three attempts per defect, three review corrections and three PR corrections
+are ceilings. Use a lower applicable limit. No new defect resets a shared cap.
+A pending check consumes no correction. Wait with bounded polling.
+
+For transient service failures bound timeouts and try at most two further
+reads with backoff. Reconcile before any repeated write. For stalled workers
+confirm ownership release before replacement. If no new hypothesis or an
+exhausted limit remains, stop that path, report evidence and continue
+unaffected work. Never treat lack of infrastructure as missing user consent.

@@ -15,7 +15,7 @@ another directory or retiring the active worktree.
 - For features, updates and cleanup, run `transition <id> build` after plan approval. Hotfix starts in build. Run `transition <id> verify` after implementation, or return to build if verification finds a defect.
 - After publishing a matching GitHub PR, run `record-pr <id> <number>`. After verified merge use `cleanup <id>` from a surviving checkout. The helper currently supports same-repository GitHub PRs and an `origin` with matching fetch and push targets.
 - After review fixes, return the shipped session to build, verify the new head, then record the same PR again. If cleanup reports unique reflog history, preserve it and review it before manual retirement.
-- Use `resume <id>` to reconcile a recorded, interrupted operation. A lock left by a killed process requires checking that its writer has stopped before clearing the lock directory. Never use a forced Git removal to recover.
+- Use `resume <id>` to reconcile a recorded, interrupted operation. Confirm a killed writer has stopped before clearing its writer.lock directory. Never remove the regular lock file. Never use a forced Git removal to recover.
 - Use `abort <id>` to retire disposable resources only after the user has authorized abandoning the session. A blocked abort preserves work.
 - Use the host control to retire host-managed workspaces. Before doing so verify clean state and the merged PR's submitted head, and preserve any unrelated changes. Then rerun cleanup from a surviving checkout.
 - Before merge, archive the completed plan in its tracked plan history; include that archival change in the submitted PR head. Plans and specs use the target repository's conventions.
@@ -44,3 +44,7 @@ Skip active workspaces. For blocked sessions inspect status and retry
 host owns the worktree, verify the merged head and clean state, request
 retirement through the host control, then retry. Never force removal.
 Report unresolved exceptions without stopping unrelated work.
+
+For 4.0 use the [versioned journal](session-v4.md) and [lead coordination
+commands](recovery.md). The permanent lock file protects against older
+writers. Never remove it. Inspect the host attachment before retirement.

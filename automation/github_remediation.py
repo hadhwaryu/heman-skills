@@ -61,7 +61,13 @@ def low_risk_submission(provider, submission):
     ) and provider.current_submission() == submission
 
 
-def authorized(workspace, session, base, branch, submission):
+def reviewed_repair(binding, base, submission, fix, operations):
+    """Trusted operator attestation for a verified, independently reviewed replacement."""
+    expected = f"{submission.repository}:{submission.number}:{base}:{submission.base}:{submission.head}:{fix}"
+    return binding == expected and {"publish", "remediate"}.issubset(operations)
+
+
+def authorized(workspace, session, base, branch, submission, fix, binding):
     if git(workspace, "symbolic-ref", "--quiet", "HEAD").strip() != f"refs/heads/{branch}":
         return False
     helper = Path(__file__).resolve().parents[1] / "skills/heman-dev/scripts/session.py"
@@ -70,6 +76,8 @@ def authorized(workspace, session, base, branch, submission):
          session, "remediate"], capture_output=True, check=True, timeout=45,
     )
     grant = json.loads(result.stdout)
+    if not reviewed_repair(binding, base, submission, fix, grant["operations"]):
+        return False
     return grant["base_branch"] == base and grant["pull_request"] == {
         "repository": submission.repository.lower(), "number": submission.number, "head": submission.head,
     }
@@ -77,7 +85,7 @@ def authorized(workspace, session, base, branch, submission):
 
 def publish_fix(workspace, branch, submission, fix, current, authorize, *, run_git=git, pause=sleep):
     preflight_fix(workspace, submission, fix)
-    if not authorize(submission) or current() != submission:
+    if current() != submission or not authorize(submission):
         raise ValueError("submission or grant changed before publication")
     remote = f"https://github.com/{submission.repository}.git"
     ref = f"refs/heads/{branch}"
@@ -106,14 +114,15 @@ def main():
     parser.add_argument("reviewer", type=int, nargs="+")
     parser.add_argument("--pilot-actions-reviewer", action="store_true")
     parser.add_argument("--fix")
+    parser.add_argument("--reviewed-repair")
     parser.add_argument("--workspace", type=Path)
     parser.add_argument("--session")
     parser.add_argument("--budget", type=Path)
     args = parser.parse_args()
     if not REPOSITORY.fullmatch(args.repository) or args.number < 1 or args.base == args.branch:
         parser.error("expected a repository, positive PR number and distinct base and feature branches")
-    if args.fix and not all((args.workspace, args.session, args.budget)):
-        parser.error("--fix requires --workspace, --session and --budget")
+    if args.fix and not all((args.workspace, args.session, args.budget, args.reviewed_repair)):
+        parser.error("--fix requires --workspace, --session --budget and --reviewed-repair")
 
     try:
         provider = GitHubReview(args.repository, args.number, args.base, args.branch,
@@ -134,8 +143,9 @@ def main():
 
             def authorize(candidate):
                 return (
-                    authorized(workspace, args.session, args.base, args.branch, candidate)
-                    and low_risk_submission(provider, candidate)
+                    low_risk_submission(provider, candidate)
+                    and authorized(workspace, args.session, args.base, args.branch,
+                                   candidate, args.fix, args.reviewed_repair)
                 )
 
             reserve = RemediationBudget(database, authorize=authorize).reserve

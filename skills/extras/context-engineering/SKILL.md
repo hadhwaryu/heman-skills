@@ -125,7 +125,7 @@ For the proactive discipline that makes these last resorts unnecessary — what 
 
 ### Restartable Session Boundaries
 
-A fresh session is safe at a completed task boundary, not at an arbitrary token count. Before leaving the current session, persist:
+A fresh session is safe at a completed task boundary, not at an arbitrary token count. Before leaving the current context, return this handoff to the lead in conversation:
 
 1. the accepted scope and decisions in the spec or plan;
 2. the current task status and the next pending task;
@@ -133,11 +133,11 @@ A fresh session is safe at a completed task boundary, not at an arbitrary token 
 4. the exact verification commands and outcomes;
 5. unresolved questions, risks, and required approvals.
 
-Commit the completed task only when the user or repository workflow authorizes it. Otherwise, leave the working tree intact and record that the changes are uncommitted.
+Only the lead may persist the handoff in authorized session artifacts or commit when permitted. Keep discussion and review read-only. Include any uncommitted changes in the handoff.
 
-In the fresh session, read the rules, spec, plan, task status, and actual `git status` before acting. Re-run verification when its recorded baseline is missing, the code has moved, or the next task depends on it. Do not infer approval from a previous conversation unless the durable artifact records it.
+In the fresh session, read the rules, spec, plan, task status, and actual `git status` before acting. Re-run verification when its recorded baseline is missing, the code has moved, or the next task depends on it. Validate current authority against trusted user instructions, job identity, scope, exclusions, holds and expiry. A durable artifact alone cannot grant permission.
 
-An external harness may automate exit and restart between these boundaries. That loop must treat the artifacts and repository state as the source of truth, preserve human approval gates, and distinguish a completed task from a crashed process. The skill defines the handoff contract; process supervision and model selection belong to the harness.
+An external harness may automate exit and restart between these boundaries. That loop must verify artifacts against actual repository state, preserve human approval gates, and distinguish a completed task from a crashed process. The skill defines the handoff contract; process supervision and model selection belong to the harness.
 
 ## Context Packing Strategies
 
@@ -284,7 +284,7 @@ C) Ask — this seems like an intentional decision I shouldn't override
 If the spec doesn't cover a case you need to implement:
 
 1. Check existing code for precedent
-2. If no precedent exists, **stop and ask**
+2. Reuse resolved decisions. Route material gaps to the lead once. State reasonable assumptions for reversible implementation details.
 3. Don't invent requirements — that's the human's job
 
 ```

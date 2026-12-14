@@ -12,7 +12,8 @@ Audit inventories the default branch, protection and active rules. Plan produces
 
 ## Migrate a session
 
-Use the installed `session.py` from a trusted source. Review the task scope before recording a grant in spec, plan or build. Existing grants remain readable. Sessions with a legacy grant require a fresh authorized session for automated operations. Work continues within the approved scope. For new tasks, [capture delivery at start](../skills/heman-dev/references/autonomous-delivery.md#select-the-endpoint-before-starting). The helper grants no remote operations by default.
+Use the installed `session.py` from a trusted source. For 3.x records follow
+[explicit migration](../skills/heman-dev/references/session-v4.md) before mutation. Review the task scope before recording a grant in spec, plan or build. Existing grants remain readable. Sessions with a legacy grant require a fresh authorized session for automated operations. Work continues within the approved scope. For new tasks, [capture delivery at start](../skills/heman-dev/references/autonomous-delivery.md#select-the-endpoint-before-starting). The helper grants no remote operations by default.
 
 ```sh
 python3 path/to/session.py --repo /path/to/repo authorize-delivery SESSION \
@@ -55,7 +56,13 @@ Run the adapter from the reviewed toolkit checkout with authenticated GitHub CLI
 python3 -m automation.github_remediation OWNER/REPO PR_NUMBER main fix/topic ci.yml REVIEWER_ID
 ```
 
-To publish a repair, add `--fix COMMIT_SHA --workspace /path/to/session/workspace --session SESSION --budget /trusted/budget.sqlite`. Supply a vetted, locally prepared direct-child commit that modifies only allowlisted regular documentation. The live PR must also be a documentation-only change. The adapter verifies the session grant, reserves an attempt, and updates only the recorded non-default feature branch with an expected-head lease. It never generates patches from review text or runs PR scripts. A newly published head returns pending until fresh evidence is available. Rerun in read-only mode and re-record the verified head using the session helper before authorizing any further write against it.
+To publish a repair, add `--fix COMMIT_SHA --workspace /path/to/session/workspace --session SESSION --budget /trusted/budget.sqlite --reviewed-repair OWNER/REPO:NUMBER:BASE_REF:BASE_SHA:OLD_HEAD:FIX_SHA`.
+Only the trusted operator may supply this exact binding after verifying checks
+and independent approval for the full replacement candidate. It guards against
+accidental reuse, cannot authenticate the review itself and must never come
+from PR code. Both publish and remediate must remain effective. This narrow
+adapter publishes from shipped using the old PR binding. The ordinary agent
+path returns to build and verify before publication. Never run both for one fix. Supply a vetted, locally prepared direct-child commit that modifies only allowlisted regular documentation. The live PR must also be a documentation-only change. The adapter verifies the session grant, reserves an attempt, and updates only the recorded non-default feature branch with an expected-head lease. It never generates patches from review text or runs PR scripts. A newly published head returns pending until fresh evidence is available. Rerun in read-only mode and re-record the verified head using the session helper before authorizing any further write against it.
 
 ## Deploy the server-side merge-queue gate
 

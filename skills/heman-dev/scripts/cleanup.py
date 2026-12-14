@@ -27,6 +27,9 @@ def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remo
         or evidence["branch"] != branch
     ):
         raise ValueError("merged PR identity and recorded head must match")
+    outcomes = state.setdefault("retirement", {})
+    outcomes["merged_head"] = pr["head"]
+    checkpoint()
     workspace = Path(state["workspace"])
     ref = f"refs/heads/{branch}"
     exists = workspace.exists()
@@ -55,8 +58,12 @@ def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remo
         verify_reflog(repo, ref, tip)
     if retire_remote is not None:
         retire_remote()
+        outcomes["remote"] = True
+        checkpoint()
     if exists:
         git(repo, "worktree", "remove", str(workspace))
+    outcomes["workspace"] = True
+    checkpoint()
     tip = git(repo, "show-ref", "--verify", "--hash", ref, optional=True)
     if tip is not None:
         if tip != pr["head"]:
@@ -66,6 +73,7 @@ def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remo
         if checkout:
             raise ValueError("local branch is checked out; preserve branch")
         git(repo, "update-ref", "-d", ref, tip)
+    outcomes["branch"] = True
     if finish:
         state.update(phase="complete", cleanup="complete")
     else:

@@ -1,4 +1,4 @@
-# Autonomous delivery (V3.2)
+# Autonomous delivery (4.0)
 
 Continue by default within the user's request. Use existing approvals for the
 same scope and honor repository gates. Pause between stages when requested.
@@ -100,9 +100,17 @@ ship check or substitute GitHub auto-merge for trusted enforcement.
 
 Audit first; preserve existing protections. Use a disposable pilot repository before bulk rollout. Require trusted CI and risk checks from protected configuration, block force pushes and unauthorized bypass, and require human review for high-risk changes. Separate policy administration from coding-agent credentials. Never automatically change repository visibility, permissions or secrets. Do not run untrusted PR code with privileged tokens. Pin reusable workflows to reviewed revisions.
 
+Before enabling unattended merge, require a separately authorized isolated
+pilot. Demonstrate a counted independent approval, credentials isolated from
+PR code, server-bound destination and head, a real automatic merge, verified
+resulting tree, remote deletion, local retirement and completed journal.
+Reject same-head retargets, stale review, uncounted approvals and expired
+authority. Verify ordinary feature branches remain writable. Never copy a
+blanket alternate-branch lock. Validate each production repository separately.
+
 ## Acceptance cases
 
-- Authorized documentation-only diff with all gates satisfied: eligible evidence for the operator. Other diffs require human review and merge in this rollout.
+- Authorized documentation-only diff with all gates satisfied: eligible evidence for the operator. The default path admits only eligible modifications to the three allowlisted root documents. An optional trusted routine assessment must match the PR, base ref and SHA, head, exact files and statuses and designated reviewer. Preserve vetoes and human-only categories. Eligibility evidence alone never enables merging.
 - Unavailable independent review blocks shipping and merge. Failed CI blocks merge.
 - Sensitive diff or unknown classification: human review and merge required.
 - New commit after review: invalidate prior eligibility.

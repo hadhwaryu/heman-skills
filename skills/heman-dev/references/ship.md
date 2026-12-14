@@ -22,3 +22,19 @@ For explicitly authorized autonomous tasks, apply [autonomous delivery](autonomo
 Apply the same cleanup to direct GitHub, squash, rebase and merge-commit
 merges. Record the PR immediately on publication. If the client is offline,
 the next coding start reconciles recorded sessions using the workspace guide.
+
+## Capability and interruption checks
+
+Check the live repository profile before promising an endpoint. Local-only
+environments can verify locally. Authorized PR repositories can publish
+and monitor with the required ship gates. Without counted review and verified
+server-side destination enforcement, retain human merge. Green CI, a head pin
+or enabling a repository option cannot substitute for that enforcement.
+Reconcile interrupted writes before retrying. If the user withdraws permission,
+restrict the operation immediately and reconcile pending provider actions.
+
+Verify the merged commit and expected content for the actual merge method.
+Track submitted head, remote retirement, workspace and branch separately.
+An attached worktree may be manually managed. Preserve ambiguous ownership
+and unique history. Report outstanding cleanup separately from a successful
+merge. Retry blocked retirement only after changed evidence or direct request.
