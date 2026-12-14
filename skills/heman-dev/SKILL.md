@@ -276,6 +276,38 @@ For merges made directly on GitHub, follow the workspace guide's GitHub
 merge reconciliation on coding start and resume. Never clean during a
 read-only request. After merge and cleanup, give the PR and completion result.
 
+## PR status
+
+Before any PR status report or approval prompt, even in a new chat, check
+each PR separately. GitHub `REVIEW_REQUIRED` alone never identifies who
+must act. Keep status requests read-only. Never start, retry or adopt a
+job, publish a review, merge or clean up to answer one.
+
+1. Match the live repository, PR, target, base and submitted head to the
+   original session. Use `session.py list` in the owning checkout, then
+   `session.py status ID` where available. Avoid commands that take the
+   writer lock. Check scope, expiry, holds, review and phase. Today's preferences
+   cannot authorize an older PR.
+2. Inspect live required CI, protections, unresolved reviews and counted
+   approvals for that revision. Name failed checks or conflicts. Report
+   pending CI as pending, even if GitHub also requests review.
+3. Check whether a trusted operator applies. Compare its job, start,
+   attempt and verified receipt with the exact candidate and live gate.
+   Report running only with current activity evidence. Distinguish a
+   pending handoff from a failed or interrupted job. A start marker or
+   missing gate alone proves neither progress nor a need for human action.
+4. Refresh the live PR before answering. If it changed, recheck affected
+   evidence once. Report missing, stale or conflicting evidence as
+   unverified and name the gap. For a confirmed merge report the submitted
+   head and result, with receipt verification and cleanup shown separately.
+   Never request approval for a closed PR.
+
+Name the next actor and action. Ask the user for approval only when a
+verified outstanding rule or decision specifically requires that user
+and they can act. Cite the rule. Distinguish another eligible reviewer
+from the author. During authorized delivery continue through the existing
+workflow while checks or operator steps remain.
+
 ## Final status
 
 Show compact status when it helps. Use the same fully italicized line with a bold prefix as progress updates.
