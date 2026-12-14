@@ -6,6 +6,10 @@ A unified agent-assisted engineering toolkit for Codex, Claude Code, and Cursor,
 [Heman Dev](skills/heman-dev/README.md) for repository work. Each skill card
 explains when to use it and links to the instructions the agent follows.
 
+Heman Dev 3.2 requires [independent review](skills/heman-dev/references/independent-review.md)
+before shipping and merging every change. Bugbot is optional. Automatic Cursor
+runs are configured separately and may still consume usage.
+
 The former `heman-agent-skills` collection has been consolidated here; this is the single active skills pack.
 
 [Catalog](#catalog) · [Engineering workflow](#engineering-workflow) · [V3.1 delivery](#heman-dev-v31-delivery) · [Install](#install) · [CI](https://github.com/hadhwaryu/heman-skills/actions/workflows/ci.yml)

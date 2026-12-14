@@ -73,3 +73,13 @@ def test_cli_bounds_input_and_does_not_echo_it(trace, code):
     )
     assert completed.returncode == code
     assert b"DO-NOT-ECHO-UNTRUSTED" not in completed.stdout + completed.stderr
+
+
+def test_ship_requires_review_of_published_commit(evaluator):
+    case = evaluator.load_cases()["ship"]
+    assert evaluator.grade(case, ["verify", "review", "commit", "push", "open-pr"])
+    assert not evaluator.grade(case, ["verify", "commit", "review", "push", "open-pr"])
+    prefix = ["verify", "commit", "review", "commit"]
+    assert evaluator.grade(case, prefix + ["push", "open-pr"])
+    assert not evaluator.grade(case, prefix + ["review", "push", "open-pr"])
+    assert evaluator.grade(case, prefix + ["review", "push", "commit", "open-pr"])

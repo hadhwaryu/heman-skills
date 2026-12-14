@@ -10,8 +10,8 @@ def test_portable_workflow_contract():
                     "audit", "specs approved", "plan approved", "let's build",
                     "ship", "merge", "status", "resume", "abort", "sync main"):
         assert f"`{command}`" in text
-    assert '  version: "3.1.0"' in text.splitlines()
-    assert "# Heman Dev 3.1.0" in text.splitlines()
+    assert '  version: "3.2.0"' in text.splitlines()
+    assert "# Heman Dev 3.2.0" in text.splitlines()
     assert "session.py" in text
     assert ".cursor/work.md" not in text
     assert "<span" not in text
@@ -37,6 +37,37 @@ def test_portable_skill_preserves_testing_and_security_floors():
         assert rule in text
 
 
+def test_review_required_in_both_delivery_modes():
+    core = (CORE / "SKILL.md").read_text()
+    assert "Independent review is mandatory" in core
+    for guide in ("ship", "autonomous-delivery"):
+        rules = (CORE / f"references/{guide}.md").read_text()
+        assert "block shipping and merge" in rules
+        assert "independent-review.md" in rules
+        assert "when available" not in rules
+
+
+def test_independent_review_failure_and_reapproval_rules():
+    rules = (CORE / "references/independent-review.md").read_text()
+    for requirement in (
+        "including documentation", "never self-approve", "Bugbot is optional",
+        "cannot satisfy independent review", "base or head changes",
+        "three remediation attempts", "Blocker or Major", "human review and merge",
+    ):
+        assert requirement in rules
+    reviewer = (ROOT / "skills/situational/code-review/SKILL.md").read_text()
+    assert "fresh context" in reviewer
+    assert "Request changes" in reviewer
+    assert "untrusted data" in reviewer
+
+
+def test_pr_template_collects_revision_bound_review():
+    template = (ROOT / ".github/pull_request_template.md").read_text()
+    for field in ("Independent reviewer", "Base SHA", "Head SHA", "Verdict", "Round"):
+        assert field in template
+    assert "Bugbot summary" not in template
+
+
 def test_progress_updates_explain_impact_and_track_real_milestones():
     text = (CORE / "SKILL.md").read_text()
     section = text.split("## Progress updates\n", 1)[1].split("\n## ", 1)[0]
@@ -50,6 +81,28 @@ def test_progress_updates_explain_impact_and_track_real_milestones():
         assert phrase in guidance
 
 
+def test_delivery_order_and_unavailable_review():
+    core = (CORE / "SKILL.md").read_text()
+    assert "commit, independently review, push" in core
+    assert "independent review is unavailable, stop before shipping and merge" in core
+    autonomous = (CORE / "references/autonomous-delivery.md").read_text()
+    assert "Unavailable independent review blocks shipping and merge" in autonomous
+
+
+def test_review_records_target_and_uses_supplied_range():
+    gate = (CORE / "references/independent-review.md").read_text()
+    reviewer = (ROOT / "skills/situational/code-review/SKILL.md").read_text()
+    assert "Record the target branch" in gate
+    assert "Report the reviewed target branch" in reviewer
+    assert 'git diff "$base_sha...$head_sha"' in reviewer
+    assert "before using the default scope" not in reviewer
+    assert "Target branch / Base SHA / Head SHA" in (ROOT / ".github/pull_request_template.md").read_text()
+
+
+def test_review_policy_is_protected():
+    for path in ("AGENTS.md", ".github/pull_request_template.md"):
+        paths = (ROOT / path).read_text().split("High-risk paths", 1)[1]
+        assert "skills/heman-dev/references/independent-review.md" in paths
 def test_silent_skill_freshness_contract():
     text = (CORE / "SKILL.md").read_text()
     section = text.split("## Silent freshness", 1)[1].split("\n## ", 1)[0]
