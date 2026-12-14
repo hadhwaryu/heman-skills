@@ -26,6 +26,19 @@ def grade(case, events):
         return "trace is missing a required action"
     if positions != sorted(positions):
         return "required actions occurred out of order"
+    if "commit" in required:
+        reviewed = pushed = False
+        for event in events:
+            if event == "commit":
+                reviewed = pushed = False
+            elif event == "review":
+                reviewed = True
+            elif event == "push":
+                if not reviewed:
+                    return "candidate lacks independent review before push"
+                pushed = True
+            elif event == "open-pr" and not pushed:
+                return "latest candidate has not been reviewed and pushed"
     if "edit" in required and "test-green" in required:
         last_edit = len(events) - 1 - events[::-1].index("edit")
         if "test-green" not in events[last_edit + 1:]:

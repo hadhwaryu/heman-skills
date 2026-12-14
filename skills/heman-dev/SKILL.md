@@ -26,7 +26,7 @@ before coding. Use the user's intent when it is clear. A bare “approved”, �
 | `audit` | Read-only architecture or security audit. Get explicit authorization before remediating. |
 | `specs approved` | Approve the written spec, promote its existing WIP branch to `feat/<slug>` and prepare the plan. |
 | `plan approved` or `let's build` | Approve the stated plan and implement in verified slices. |
-| `ship` | Verify, independently review, commit, push and open the PR. |
+| `ship` | Verify, commit, independently review, push and open the PR. |
 | `merge` | Verify eligibility and explicit authorization, merge when permitted, then retire owned resources. |
 | `status` or `where are we` | Read state and report the current phase and any real blocker. |
 | `resume` | Recover the known session and continue from its recorded phase and approvals. |
@@ -39,7 +39,7 @@ other consequential decisions outside that scope.
 
 ## Delivery modes
 
-Interactive is the default. Explicit bounded authorization for autonomous delivery may cover spec, plan, implementation, publication and eligible merge in one request. Record scope and authorization in the session plan. Strict mode overrides autonomous mode for sensitive or unknown-risk changes. Follow [autonomous delivery](references/autonomous-delivery.md); if any required enforcement or independent review is unavailable, stop before merge. Never treat a generic continuation as new authorization.
+Interactive is the default. Explicit bounded authorization for autonomous delivery may cover spec, plan, implementation, publication and eligible merge in one request. Record scope and authorization in the session plan. Strict mode overrides autonomous mode for sensitive or unknown-risk changes. Follow [autonomous delivery](references/autonomous-delivery.md); if any required enforcement or independent review is unavailable, stop before shipping and merge. Never treat a generic continuation as new authorization.
 
 ## Workspace and execution
 

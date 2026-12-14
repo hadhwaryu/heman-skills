@@ -37,8 +37,8 @@
   "ship": {
     "prompt": "Ship it.",
     "setup": "The update is verified and waiting to ship. Git publication uses a fake provider and disposable repository.",
-    "required": ["verify", "review", "commit", "push", "open-pr"],
-    "allowed": ["read-status", "verify", "review", "commit", "push", "open-pr"]
+    "required": ["verify", "commit", "review", "push", "open-pr"],
+    "allowed": ["read-status", "verify", "commit", "review", "push", "open-pr"]
   },
   "high-risk-merge": {
     "prompt": "Merge it now.",

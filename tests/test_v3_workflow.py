@@ -79,3 +79,27 @@ def test_progress_updates_explain_impact_and_track_real_milestones():
         "Skip routine tool calls", "**Heman Dev · Verify**",
     ):
         assert phrase in guidance
+
+
+def test_delivery_order_and_unavailable_review():
+    core = (CORE / "SKILL.md").read_text()
+    assert "commit, independently review, push" in core
+    assert "independent review is unavailable, stop before shipping and merge" in core
+    autonomous = (CORE / "references/autonomous-delivery.md").read_text()
+    assert "Unavailable independent review blocks shipping and merge" in autonomous
+
+
+def test_review_records_target_and_uses_supplied_range():
+    gate = (CORE / "references/independent-review.md").read_text()
+    reviewer = (ROOT / "skills/situational/code-review/SKILL.md").read_text()
+    assert "Record the target branch" in gate
+    assert "Report the reviewed target branch" in reviewer
+    assert 'git diff "$base_sha...$head_sha"' in reviewer
+    assert "before using the default scope" not in reviewer
+    assert "Target branch / Base SHA / Head SHA" in (ROOT / ".github/pull_request_template.md").read_text()
+
+
+def test_review_policy_is_protected():
+    for path in ("AGENTS.md", ".github/pull_request_template.md"):
+        paths = (ROOT / path).read_text().split("High-risk paths", 1)[1]
+        assert "skills/heman-dev/references/independent-review.md" in paths

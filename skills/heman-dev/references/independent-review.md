@@ -23,13 +23,13 @@ depth to risk. A low-risk change still needs an independent verdict.
    Request changes, or any open Blocker or Major finding stops delivery.
    Fix Minor findings or record the reason for deferral. Nits are optional.
 5. The author fixes confirmed defects on the same branch, adds regression
-   tests where applicable, reruns checks and requests a fresh independent
+   tests where applicable, reruns checks, commits the fixes and requests a fresh independent
    review of the entire candidate. After three remediation attempts without
    approval, stop and escalate. Keep the count across retries and resumes.
-6. Record reviewer identity, base and head SHAs, round, verdict, checks,
+6. Record the target branch, base and head SHAs, reviewer identity, round, verdict, checks,
    findings and resolutions in the PR description or linked review. Redact
    secrets. Recheck the target and revisions before push, PR publication and
-   merge. If the target, base or head changes, invalidate approval, rerun
+   merge. A retarget invalidates approval even at the same SHA. If the target, base or head changes, invalidate approval, rerun
    checks and repeat review. Keep evidence outside the reviewed commit.
 
 Bugbot is optional. Its output cannot satisfy independent review. Request a

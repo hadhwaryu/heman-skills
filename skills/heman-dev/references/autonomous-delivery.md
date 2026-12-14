@@ -19,7 +19,7 @@ Audit first; preserve existing protections. Use a disposable pilot repository be
 ## Acceptance cases
 
 - Authorized documentation-only diff with all gates satisfied: eligible evidence for the operator. Other diffs require human review and merge in this rollout.
-- Failed CI or unavailable independent review: no merge.
+- Unavailable independent review blocks shipping and merge. Failed CI blocks merge.
 - Sensitive diff or unknown classification: human review and merge required.
 - New commit after review: invalidate prior eligibility.
 - Three failed remediation attempts: escalate with logs.

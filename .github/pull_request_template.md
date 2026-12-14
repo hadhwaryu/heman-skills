@@ -16,13 +16,14 @@ Requirement → test:
 High-risk paths for this repo:
 - skills/heman-dev/SKILL.md
 - skills/heman-dev/references/ship.md
+- skills/heman-dev/references/independent-review.md
 - skills/heman-dev/references/spec.md
 - .cursor/hooks/*
 - .github/workflows/*
 
 ## Independent review
 - Independent reviewer and evidence link:
-- Base SHA / Head SHA:
+- Target branch / Base SHA / Head SHA:
 - Round / Verdict:
 - Findings, resolutions and deferrals:
 - [ ] Approval covers the current target and both revisions. Required provider checks still apply.

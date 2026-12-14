@@ -63,6 +63,7 @@ Use `heman-dev` for repository work. Read-only discussion and review leave Git a
 Ask before changing; full human review on PRs:
 - `skills/heman-dev/SKILL.md`
 - `skills/heman-dev/references/ship.md`
+- `skills/heman-dev/references/independent-review.md`
 - `skills/heman-dev/references/spec.md`
 - `.cursor/hooks/*`
 - `.github/workflows/*`
