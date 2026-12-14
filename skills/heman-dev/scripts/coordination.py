@@ -5,8 +5,26 @@ LABEL = re.compile(r"[a-z0-9][a-z0-9_.-]{0,63}")
 SHA = re.compile(r"[a-f0-9]{40}(?:[a-f0-9]{24})?")
 
 
+def valid_result(state, revision, key):
+    """Assignment revisions survive only documented, unrelated decisions."""
+    job = state.get("coordination", {}).get("active", {}).get(key)
+    if not job or revision not in (job["revision"], state["revision"]):
+        return False
+    if job["revision"] == state["revision"]:
+        return True
+    history = state.get("decisions", [])
+    if len(history) != state["revision"] - 1:
+        return False
+    for event in history[job["revision"] - 1:]:
+        if event["action"] == "hold":
+            return False
+        if event["action"] == "narrow" and key in event.get("affected", [key]):
+            return False
+    return True
+
+
 def record(state, revision, action, key, values):
-    if state.get("held") or state["revision"] != revision:
+    if state.get("held") or (state["revision"] != revision and action != "finish"):
         raise ValueError("paused or stale assignment")
     if state["phase"] not in {"spec", "plan", "build", "verify", "shipped"}:
         raise ValueError("inactive session")
@@ -22,7 +40,7 @@ def record(state, revision, action, key, values):
             raise ValueError("resource already assigned")
         active[key] = {"revision": revision, "resources": values}
     elif action in ("finish", "stop"):
-        if values or key not in active or (action == "finish" and active[key]["revision"] != revision):
+        if values or key not in active or (action == "finish" and not valid_result(state, revision, key)):
             raise ValueError("unknown assignment or stale result")
         log["closed"][key] = {**active.pop(key), "outcome": action}
     elif action == "retry":

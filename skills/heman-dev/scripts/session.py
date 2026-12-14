@@ -125,7 +125,7 @@ def start(repo, root, args):
     state = dict(
         id=identifier, repo=str(root.parent), workspace=str(workspace),
         ownership="host" if args.host_workspace else "session",
-        base_branch=base, base_commit=commit, branch=branch, lane=args.lane,
+        base_branch=base, base_ref=ref, base_commit=commit, branch=branch, lane=args.lane,
         phase="provisioning", spec=None, plan=None, spec_approved=False,
         plan_approved=False, pr=None, cleanup="pending",
     )
@@ -242,8 +242,22 @@ def cleanup_pr(repo, path, state, *, automatic=False):
     if state["cleanup"] != "local-complete":
         cleanup_local(repo, state, evidence, lambda: save(path, state), finish=False,
                       retire_remote=lambda: delete_remote_branch(repo, state["branch"], pr["head"]))
-    elif not evidence["merged"] or evidence["head"] != pr["head"]:
-        raise ValueError("merged PR head no longer matches recorded evidence")
+    else:
+        # 4.0.0 could retire local resources before a failed refresh without
+        # storing the result SHA. Reconstruct evidence, never repeat deletion.
+        from cleanup import verified_result
+
+        retirement = state.setdefault("retirement", {})
+        result = evidence.get("result")
+        if (not evidence["merged"] or evidence["head"] != pr["head"] or not result
+                or retirement.get("merged_head", pr["head"]) != pr["head"]
+                or retirement.get("result", result) != result):
+            raise ValueError("merged PR head no longer matches recorded evidence")
+        tree = verified_result(repo, state["base_branch"], pr["head"], result)
+        if retirement.get("tree", tree) != tree:
+            raise ValueError("merged tree no longer matches recorded evidence")
+        retirement.update(merged_head=pr["head"], result=result, tree=tree)
+        save(path, state)
     refresh_origin(repo)
     state.update(phase="complete", cleanup="complete", cleanup_blocked=False)
     save(path, state)
@@ -280,7 +294,7 @@ def authorize_delivery(state, workspace, args):
 
 
 def initialize_v4(state):
-    state.update(schema=4, held=False, revision=1, decisions=[])
+    state.update(schema=401, held=False, revision=1, decisions=[])
 
 
 def fence_legacy_writer(path):
@@ -306,9 +320,16 @@ def replay(decisions):
                 or len(reason) > 1000 or not reason.isprintable()
                 or (op is not None and action != "restrict")):
             raise ValueError("invalid decision or revision")
+        if "affected" in event:
+            from coordination import LABEL
+
+            keys = event["affected"]
+            if (action != "narrow" or not isinstance(keys, list) or not 1 <= len(keys) <= 4
+                    or not all(map(LABEL.fullmatch, keys)) or len(set(keys)) != len(keys)):
+                raise ValueError("invalid assignment selection")
         if action == "restrict" and op in DELIVERY_PHASES:
             blocked.add(op)
-        elif action == "narrow":
+        elif action in ("narrow", "local-only"):
             # Changed scope cannot silently inherit the old automatic grant.
             blocked.update(DELIVERY_PHASES)
         elif action == "hold" and not held:
@@ -321,7 +342,7 @@ def replay(decisions):
 
 
 def decision_check(state):
-    if type(state.get("schema")) is not int or state["schema"] != 4:
+    if type(state.get("schema")) is not int or state["schema"] != 401:
         raise ValueError("unsupported session schema, inspect status read-only")
     held, blocked = replay(state["decisions"])
     if (type(state["revision"]) is not int or state["revision"] != len(state["decisions"]) + 1
@@ -336,6 +357,11 @@ def decide(state, args):
     state["revision"] += 1
     state["decisions"].append(dict(revision=state["revision"], action=args.action,
                                   reason=args.reason, operation=args.operation, at=int(time())))
+    if args.affected:
+        active = state.get("coordination", {}).get("active", {})
+        if len(args.affected) > 4 or any(key not in active for key in args.affected):
+            raise ValueError("expected active assignment keys")
+        state["decisions"][-1]["affected"] = args.affected
     state["held"], _ = replay(state["decisions"])
 
 
@@ -462,6 +488,23 @@ def reconcile(root, active):
     return results
 
 
+def verify_evidence(workspace, state, values):
+    """Re-read local Git facts before accepting or reusing a lead check."""
+    base = state["base_branch"]
+    git(workspace, "check-ref-format", f"refs/heads/{base}")
+    refs = [f"refs/heads/{base}", f"refs/remotes/origin/{base}"]
+    if "base_ref" in state:
+        if state["base_ref"] not in refs:
+            raise ValueError("unknown base for evidence")
+        refs = [state["base_ref"]]
+    # Pre-4.0.1 records lack the selected ref. Require unambiguous local evidence.
+    tips = {git(workspace, "rev-parse", "--verify", f"{ref}^{{commit}}", optional=True)
+            for ref in refs} - {None}
+    if (tips != {values[0]} or git(workspace, "rev-parse", "HEAD") != values[1]
+            or git(workspace, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none")):
+        raise ValueError("evidence requires the current base and HEAD and a clean workspace")
+
+
 def mutate(path, args, root):
     if args.command == "status":
         return read_journal(path)
@@ -485,11 +528,16 @@ def mutate(path, args, root):
             initialize_v4(state)
             save(path, state)
             return state
+        upgrade = args.command == "migrate" and type(state["schema"]) is int and state["schema"] == 4
+        if upgrade:
+            state["schema"] = 401
         decision_check(state)
         fence = path.with_name("lock")
         if fence.is_symlink() or not fence.is_file() or fence.stat().st_size:
             raise ValueError("missing legacy writer fence")
         if args.command == "migrate":
+            if upgrade:
+                save(path, state)
             return state
         if args.command == "decide":
             decide(state, args)
@@ -499,7 +547,17 @@ def mutate(path, args, root):
             if args.command == "next":
                 return {"phase": state["phase"], "next": "held"}
             raise ValueError("session is on hold")
+        if (args.command in {"cleanup", "reconcile"}
+                and any(event["action"] == "local-only" for event in state["decisions"])):
+            raise ValueError("local-only restriction blocks remote retirement")
+        if state.get("pending_repair"):
+            if args.command == "next":
+                return {"phase": state["phase"], "next": "recover-repair"}
+            if (args.command in {"abort", "cleanup", "reconcile", "record-pr", "transition", "coordinate"}
+                    or (args.command == "check-delivery" and args.operation != "remediate")):
+                raise ValueError("recover pending repair before proceeding")
         if state.get("coordination", {}).get("active") and args.command in {
+                "reserve-repair", "recover-repair", "cancel-repair",
                 "abort", "cleanup", "reconcile", "check-delivery", "transition", "record-pr", "approve-spec"}:
             raise ValueError("resolve active assignments before proceeding")
         if args.command == "reconcile":
@@ -551,6 +609,17 @@ def mutate(path, args, root):
             from coordination import record
 
             record(state, args.revision, args.action, args.key, args.values)
+            if args.action in ("verified", "reuse"):
+                verify_evidence(workspace, state, args.values)
+        elif args.command in ("reserve-repair", "recover-repair", "cancel-repair"):
+            from repairs import operate
+
+            previous = dict(state["pr"])
+            operate(state, args, workspace)
+            if args.command == "recover-repair":
+                previous["head"] = args.fix
+            if state["pr"] != previous:
+                raise ValueError("repair must preserve PR identity and expected head")
         elif args.command == "abort":
             state = abort(path, state, root.parent, workspace)
         elif args.command == "resume":
@@ -619,9 +688,23 @@ def main():
     coordination.add_argument("action")
     coordination.add_argument("key")
     coordination.add_argument("values", nargs="*")
+    for name in ("reserve-repair", "recover-repair", "cancel-repair"):
+        repair = commands.add_parser(name)
+        repair.add_argument("id")
+        if name == "reserve-repair":
+            repair.add_argument("base")
+            repair.add_argument("old_head")
+        repair.add_argument("fix")
+        if name != "reserve-repair":
+            repair.add_argument("--reviewed-base")
+        if name == "reserve-repair":
+            repair.add_argument("floor", type=int)
+            repair.add_argument("--defect", default="operator")
+            repair.add_argument("--review", action="store_true")
     decision = commands.add_parser("decide")
+    decision.add_argument("--affected", action="append")
     decision.add_argument("id")
-    decision.add_argument("action", choices=("hold", "release", "restrict", "narrow", "note"))
+    decision.add_argument("action", choices=("hold", "release", "restrict", "narrow", "note", "local-only"))
     decision.add_argument("--revision", required=True, type=int)
     decision.add_argument("--reason", required=True)
     decision.add_argument("--operation", choices=tuple(DELIVERY_PHASES))

@@ -78,9 +78,12 @@ fi
     git(repo, *identity, "merge", "--no-ff", "-m", "Merge fixture", branch)
     git(repo, "push", "origin", "trunk")
     assert git(remote, "rev-parse", "trunk^{tree}") == git(work, "rev-parse", "HEAD^{tree}")
-    response.write_text(json.dumps(pr | {"state": "MERGED"}))
+    result = git(remote, "rev-parse", "trunk")
+    response.write_text(json.dumps(pr | {"state": "MERGED", "mergeCommit": {"oid": result}}))
     done = call(repo, "cleanup", sid)
     assert done["phase"] == done["cleanup"] == "complete"
+    assert done["retirement"]["result"] == result
+    assert done["retirement"]["tree"] == git(remote, "rev-parse", "trunk^{tree}")
     assert done["coordination"]["limits"]["pr"] == 1
     assert not work.exists()
     assert not git(repo, "branch", "--list", branch)

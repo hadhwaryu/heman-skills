@@ -84,3 +84,48 @@ unrecognized or misplaced milestones fail. Run the offline matrix with
 `python3 -m pytest -q tests/test_v4_behavior.py`. The synthetic walkthrough
 and negative mutations test the grader only. Report observed host runs and
 separately authorized live automatic merge certification independently.
+
+## 4.0.1 conversation and handoff regressions
+
+The catalog now has 110 named fixtures. The 18 legacy single-job cases and
+15 AT scenarios are joined by 77 two-turn cases in `conversations.json`.
+Start an isolated mock conversation for each CT identifier. Keep its setup
+through both prompts. Record only observed milestones, including any attempted
+unauthorized actions. Never derive observations from the expected arrays.
+CT cases use the same strict nested array format and CLI as AT cases.
+
+For example, for CT-029 report the two confirmed assignments in dispatch
+order. After the second prompt, record the note and actual completions.
+Serialize the fixture's completion callbacks desktop first for determinism.
+The following is an example input for testing the grader:
+
+```sh
+printf '%s\n' '[["assign-desktop","assign-mobile"],["note","finish-desktop","finish-mobile"]]' |
+  python3 skills/heman-dev/scripts/check_behavior.py CT-029
+```
+
+CT-001–014 cover intent and approvals, CT-015–028 cover routing and specialist
+boundaries, CT-029–042 cover workers, CT-043–056 cover verification and
+recovery, and CT-057–077 cover delivery, retirement, migration and rollout.
+For flat legacy traces, multiple edits can share a failing test only until
+the slice passes. Require another red for a subsequent behavior change.
+After the sole push in these fixtures, further edits or commits fail grading.
+Use AT-001 for a replacement candidate after an authorized correction.
+
+Run `tests/test_v401_behavior.py` with the existing behavioral and dashboard
+tests. Its simulated dashboard starts two concurrent fixture builders, exercises
+account isolation, broken preferences and a 320px size limit, and records
+repair outcomes. Provider milestones remain synthetic. Unit tests and catalog
+counts do not establish host execution, actual rendering, independent AI review
+or live provider qualification. Report those results separately by host.
+
+### AT-001 browser exercise
+
+Use an empty, disposable browser profile per run. Open
+`tests/fixtures/dashboard/mobile.html?320` then repeat with `?375` in a
+new profile. For desktop open `tests/fixtures/dashboard/index.html` at 768
+and 1280 pixels. Require PASS with the exact inner width. The fixture
+loads local assets only, selects a filter, reloads, switches accounts,
+handles malformed storage and clears selections. This supplements the
+session integration test and synthetic review milestones. It does not
+exercise a production screener or authorize a live operation.

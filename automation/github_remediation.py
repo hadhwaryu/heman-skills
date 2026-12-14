@@ -67,15 +67,32 @@ def reviewed_repair(binding, base, submission, fix, operations):
     return binding == expected and {"publish", "remediate"}.issubset(operations)
 
 
+def session_command(workspace, *args):
+    helper = Path(__file__).resolve().parents[1] / "skills/heman-dev/scripts/session.py"
+    result = subprocess.run(
+        [sys.executable, str(helper), "--repo", str(workspace), *args],
+        capture_output=True, check=True, timeout=60,
+    )
+    return json.loads(result.stdout)
+
+
+def reserve_repair(workspace, args, candidate, ordinal, review):
+    # Keep the existing operator-side ceiling as a second, conservative limit.
+    # No publication unless the shared session has reserved this exact repair.
+    if ordinal is None:
+        return None
+    flags = ["--defect", args.defect]
+    if review:
+        flags.append("--review")
+    state = session_command(workspace, "reserve-repair", args.session, candidate.base,
+                            candidate.head, args.fix, str(ordinal - 1), *flags)
+    return state["coordination"]["limits"]["pr"]
+
+
 def authorized(workspace, session, base, branch, submission, fix, binding):
     if git(workspace, "symbolic-ref", "--quiet", "HEAD").strip() != f"refs/heads/{branch}":
         return False
-    helper = Path(__file__).resolve().parents[1] / "skills/heman-dev/scripts/session.py"
-    result = subprocess.run(
-        [sys.executable, str(helper), "--repo", str(workspace), "check-delivery",
-         session, "remediate"], capture_output=True, check=True, timeout=45,
-    )
-    grant = json.loads(result.stdout)
+    grant = session_command(workspace, "check-delivery", session, "remediate")
     if not reviewed_repair(binding, base, submission, fix, grant["operations"]):
         return False
     return grant["base_branch"] == base and grant["pull_request"] == {
@@ -114,6 +131,7 @@ def main():
     parser.add_argument("reviewer", type=int, nargs="+")
     parser.add_argument("--pilot-actions-reviewer", action="store_true")
     parser.add_argument("--fix")
+    parser.add_argument("--defect")
     parser.add_argument("--reviewed-repair")
     parser.add_argument("--workspace", type=Path)
     parser.add_argument("--session")
@@ -121,8 +139,8 @@ def main():
     args = parser.parse_args()
     if not REPOSITORY.fullmatch(args.repository) or args.number < 1 or args.base == args.branch:
         parser.error("expected a repository, positive PR number and distinct base and feature branches")
-    if args.fix and not all((args.workspace, args.session, args.budget, args.reviewed_repair)):
-        parser.error("--fix requires --workspace, --session --budget and --reviewed-repair")
+    if args.fix and not all((args.workspace, args.session, args.budget, args.defect, args.reviewed_repair)):
+        parser.error("--fix requires --workspace, --session, --budget, --defect and --reviewed-repair")
 
     try:
         provider = GitHubReview(args.repository, args.number, args.base, args.branch,
@@ -148,16 +166,22 @@ def main():
                                    candidate, args.fix, args.reviewed_repair)
                 )
 
-            reserve = RemediationBudget(database, authorize=authorize).reserve
+            budget = RemediationBudget(database, authorize=authorize)
+
+            def reserve(candidate, verdict):
+                return reserve_repair(workspace, args, candidate, budget.reserve(candidate),
+                                      verdict.status == "changes_requested")
 
             def remediate(candidate, checks, review):
-                return publish_fix(workspace, args.branch, candidate, args.fix,
-                                   provider.current_submission, authorize)
+                fix = publish_fix(workspace, args.branch, candidate, args.fix,
+                                  provider.current_submission, authorize)
+                session_command(workspace, "recover-repair", args.session, fix)
+                return fix
 
         result = run_review_loop(
             submission, current_submission=provider.current_submission, check=provider.check,
             review=provider.review, trusted_reviewers=set(args.reviewer),
-            reserve_attempt=reserve, remediate=remediate,
+            reserve_with_verdict=reserve, remediate=remediate,
         )
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
         print("submission or remediation prerequisites unavailable")

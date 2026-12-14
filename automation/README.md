@@ -56,13 +56,20 @@ Run the adapter from the reviewed toolkit checkout with authenticated GitHub CLI
 python3 -m automation.github_remediation OWNER/REPO PR_NUMBER main fix/topic ci.yml REVIEWER_ID
 ```
 
-To publish a repair, add `--fix COMMIT_SHA --workspace /path/to/session/workspace --session SESSION --budget /trusted/budget.sqlite --reviewed-repair OWNER/REPO:NUMBER:BASE_REF:BASE_SHA:OLD_HEAD:FIX_SHA`.
+To publish a repair, add `--fix COMMIT_SHA --defect ORIGINAL_DEFECT_KEY --workspace /path/to/session/workspace --session SESSION --budget /trusted/budget.sqlite --reviewed-repair OWNER/REPO:NUMBER:BASE_REF:BASE_SHA:OLD_HEAD:FIX_SHA`.
 Only the trusted operator may supply this exact binding after verifying checks
 and independent approval for the full replacement candidate. It guards against
 accidental reuse, cannot authenticate the review itself and must never come
 from PR code. Both publish and remediate must remain effective. This narrow
 adapter publishes from shipped using the old PR binding. The ordinary agent
-path returns to build and verify before publication. Never run both for one fix. Supply a vetted, locally prepared direct-child commit that modifies only allowlisted regular documentation. The live PR must also be a documentation-only change. The adapter verifies the session grant, reserves an attempt, and updates only the recorded non-default feature branch with an expected-head lease. It never generates patches from review text or runs PR scripts. A newly published head returns pending until fresh evidence is available. Rerun in read-only mode and re-record the verified head using the session helper before authorizing any further write against it.
+path returns to build and verify before publication. Never run both for one fix. Supply a vetted, locally prepared direct-child commit that modifies only allowlisted regular documentation. The live PR must also be a documentation-only change. The adapter verifies the session grant, reserves an attempt, and updates only the recorded non-default feature branch with an expected-head lease. It never generates patches from review text or runs PR scripts. A newly published head returns pending until fresh evidence is available. Use the original session for every attempt. The operator must have the exact
+fix checked out cleanly. Reuse the lead’s defect identifier. Change requests also consume the review ceiling. The shared session reserves a slot before publication
+and adopts the operator budget floor. SQLite remains an additional ceiling.
+A denied or interrupted attempt can consume an operator slot. Never reset it.
+The adapter rechecks the live PR after push and records the new head. If
+interrupted, follow [repair recovery](../skills/heman-dev/references/recovery.md#interrupted-operator-publication)
+without another push. Reconcile any pre-upgrade attempts in the session
+before switching paths.
 
 ## Deploy the server-side merge-queue gate
 

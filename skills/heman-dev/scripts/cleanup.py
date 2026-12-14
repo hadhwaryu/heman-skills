@@ -1,5 +1,65 @@
 """Local Git cleanup given trusted, independently verified PR evidence."""
+import re
 from pathlib import Path
+
+
+def oid(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", value):
+        raise ValueError("missing or invalid merge evidence")
+    return value
+
+
+def target_tip(repo, base):
+    from session import git
+
+    ref = f"refs/heads/{base}"
+    git(repo, "check-ref-format", ref)
+    tip, _, returned_ref = git(repo, "ls-remote", "--refs", "origin", ref).partition("\t")
+    if returned_ref != ref:
+        raise ValueError("missing or ambiguous destination")
+    oid(tip)
+    if git(repo, "--no-replace-objects", "cat-file", "-e", f"{tip}^{{commit}}", optional=True) is None:
+        git(repo, "fetch", "--no-tags", "--no-write-fetch-head", "--refmap=", "origin", tip)
+    return tip
+
+
+def verified_result(repo, base, head, result):
+    """Reconstruct integration at the reported result, even after the target advanced."""
+    from session import git
+
+    def read(*args):
+        return git(repo, "--no-replace-objects", *args)
+
+    oid(head)
+    oid(result)
+    tip = target_tip(repo, base)
+    read("merge-base", "--is-ancestor", result, tip)
+    parents = read("show", "-s", "--format=%P", result).split()
+    if len(parents) not in (1, 2) or (len(parents) == 2 and parents[1] != head):
+        raise ValueError("unexpected merge parents")
+    actual = oid(read("rev-parse", f"{result}^{{tree}}"))
+
+    def matches(prior, submitted, tree):
+        return git(repo, "--no-replace-objects", "merge-tree", "--write-tree",
+                   prior, submitted, optional=True) == tree
+
+    if matches(parents[0], head, actual):
+        return actual
+    # Multi-commit rebase may rewrite the same line repeatedly. Before using
+    # an earlier base, prove every intervening tree matches the submitted
+    # series. Comparing only the final tree could hide dropped target work.
+    if len(parents) == 1:
+        series = read("rev-list", "--reverse", "--max-count=101", f"{parents[0]}..{head}").split()
+        if 1 < len(series) <= 100:
+            base = oid(read("rev-parse", "--verify", f"{result}~{len(series)}"))
+            history = read("log", "--first-parent", "--reverse", "--format=%T %P",
+                           f"--max-count={len(series)}", f"{base}..{result}").splitlines()
+            if len(history) == len(series) and all(
+                len(row.split()) == 2 and matches(base, submitted, row.split()[0])
+                for row, submitted in zip(history, series)
+            ):
+                return actual
+    raise ValueError("merged tree does not match submitted work, preserve resources")
 
 
 def verify_reflog(repo, ref, head):
@@ -27,7 +87,12 @@ def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remo
         or evidence["branch"] != branch
     ):
         raise ValueError("merged PR identity and recorded head must match")
+    result = evidence.get("result")
+    tree = verified_result(repo, state["base_branch"], pr["head"], result)
     outcomes = state.setdefault("retirement", {})
+    if outcomes.get("result", result) != result:
+        raise ValueError("provider result changed during cleanup")
+    outcomes.update(result=result, tree=tree)
     outcomes["merged_head"] = pr["head"]
     checkpoint()
     workspace = Path(state["workspace"])
@@ -95,8 +160,6 @@ def delete_remote_branch(repo, branch, head):
 
 
 def github_repository(repo):
-    import re
-
     from session import git
 
     pattern = r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)"
@@ -116,7 +179,7 @@ def github_pr(repository, number, base, branch):
 
     result = subprocess.run(
         ["gh", "pr", "view", str(number), "--repo", f"github.com/{repository}",
-         "--json", "number,state,baseRefName,headRefName,headRefOid,isCrossRepository"],
+         "--json", "number,state,baseRefName,baseRefOid,headRefName,headRefOid,isCrossRepository,mergeCommit"],
         capture_output=True, text=True, timeout=30, check=False,
     )
     if result.returncode:
@@ -130,4 +193,5 @@ def github_pr(repository, number, base, branch):
     ):
         raise ValueError("GitHub PR repository or branch identity mismatch")
     return {"merged": pr["state"] == "MERGED", "head": pr["headRefOid"],
-            "branch": pr["headRefName"], "state": pr["state"]}
+            "branch": pr["headRefName"], "state": pr["state"],
+            "base_sha": pr.get("baseRefOid"), "result": (pr.get("mergeCommit") or {}).get("oid")}

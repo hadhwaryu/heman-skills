@@ -56,7 +56,7 @@ def valid_submission(submission):
 
 def run_review_loop(
     submission, *, current_submission, check, review, trusted_reviewers,
-    reserve_attempt=None, remediate=None,
+    reserve_attempt=None, remediate=None, reserve_with_verdict=None,
 ):
     """Check and review one PR submission, optionally fixing failures on its own branch.
 
@@ -114,12 +114,13 @@ def run_review_loop(
                 return ReviewResult("pending", submission, attempts)
             if checks.status == "passed" and verdict.status == "approved":
                 return ReviewResult("verified", submission, attempts)
-            if reserve_attempt is None or remediate is None:
+            if (reserve_attempt is None and reserve_with_verdict is None) or remediate is None:
                 return ReviewResult("needs_remediation", submission, attempts)
             if attempts == MAX_ATTEMPTS:
                 return ReviewResult("retry_limit", submission, attempts)
 
-            ordinal = reserve_attempt(submission)
+            ordinal = (reserve_with_verdict(submission, verdict) if reserve_with_verdict is not None
+                       else reserve_attempt(submission))
             if ordinal is None:
                 return ReviewResult("remediation_not_authorized", submission, attempts)
             if type(ordinal) is not int or not attempts < ordinal <= MAX_ATTEMPTS:

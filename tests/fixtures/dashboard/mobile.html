@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Mobile viewport check</title>
+<iframe title="Screener" height="720"></iframe>
+<output>Waiting</output>
+<script>
+  const frame = document.querySelector("iframe")
+  const width = location.search === "?375" ? 375 : 320
+  frame.width = width
+  window.addEventListener("message", event => {
+    if (event.source === frame.contentWindow) {
+      document.querySelector("output").textContent =
+        event.data === "PASS " + width ? event.data : "FAILED " + width
+    }
+  })
+  frame.src = "index.html"
+</script>
