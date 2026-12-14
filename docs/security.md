@@ -112,3 +112,16 @@ configuration are disabled in the helper. Repository and PR text is untrusted.
 The skill requires explicit invocation and uses the verified upstream revision.
 External hosting and PR attachments require separate authorization. Regression
 coverage is in `tests/security/test_archify_snapshot.py`.
+
+## V3.1 delivery boundaries
+
+- Repository inventory and dashboards accept explicit repository names and read GitHub metadata with bounded requests. Missing protection evidence is reported as unavailable. Configuration previews issue GET requests only.
+- Session authorization uses an expiring journal grant bound to repository, base, session and permitted operations. The journal and installed helper are operator-controlled. It is not a security boundary against a user with write access to that Git common directory.
+- Merge evaluation reads provider checks, reviews, file lists and protection. The assessor checks the requested head and base against the provider. Automated merge requires a server-side gate that enforces the base at merge time. Install the code, policy, dedicated check publisher and credentials outside PR-controlled workspaces. An independent app and reviewer provide evidence. The coding agent must have no administrative bypass.
+- Automatic remediation accepts trusted adapters for provider evidence, a durable retry budget and expected-head writes. Treat diagnostics and review text as untrusted data. Do not execute code from a PR in the same environment as privileged integration credentials.
+
+The live remediation CLI takes a trusted prebuilt commit and explicit reviewer IDs and workflow identity. It validates the existing PR diff and the repair as allowlisted regular documentation, rejects the default branch, and uses an expected-head Git lease for a verified direct-child commit. The lease enforces concurrency without replacing history. GitHub review text contributes only the exact base marker. CI evidence is advisory and assumes the configured workflow and its dependencies are trusted. The shared Actions bot used in the disposable pilot remains excluded from production merge evidence.
+
+The merge queue gate reads signed GitHub webhook payloads and an operator-owned exact-target grant. It uses live GitHub state and publishes a dedicated App check on the specific test merge or queue commit. The context includes the target ref, so a check from one target cannot satisfy the configured gate of another. The gate dispatches no branch update or merge API calls. Restrict the App to checks write plus the read permissions it needs, and keep both webhook and App credentials out of PR-controlled execution. Revocation after publication is a provider action.
+
+The optional `HEMAN_GITHUB_RULESET_TOKEN` is used solely on the exact repository ruleset GET when the App credential cannot see bypass actors. The App installation identity remains the only check publisher. Store both credentials in the trusted operator runtime.

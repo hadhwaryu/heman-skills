@@ -10,7 +10,8 @@ def test_portable_workflow_contract():
                     "audit", "specs approved", "plan approved", "let's build",
                     "ship", "merge", "status", "resume", "abort", "sync main"):
         assert f"`{command}`" in text
-    assert "3.0.0" in text
+    assert '  version: "3.1.0"' in text.splitlines()
+    assert "# Heman Dev 3.1.0" in text.splitlines()
     assert "session.py" in text
     assert ".cursor/work.md" not in text
     assert "<span" not in text
