@@ -7,6 +7,7 @@ another directory or retiring the active worktree.
 
 - Start coding with `start feature`, `start hotfix fix-name`, `start update change-name`, or `start cleanup refactor-name`.
 - For a clean detached linked workspace created by the host, pass `--host-workspace`. The tool needs an explicit base if the default is ambiguous. Set a verified remote default reference, or pass `--base <local-branch>`. A single-branch remote-less repository can use that branch automatically.
+- For an authorized PR, use the [delivery options](autonomous-delivery.md#select-the-endpoint-before-starting) on start. Inspect `next <id>` after coding resume and at delivery checkpoints. A checkpoint is guidance, never permission.
 - Use `list` to find a session and `status <id>` for its record. Keep the ID with the conversation so sessions do not interfere.
 - Record spec and plan paths with `record <id> spec <path>` and `record <id> plan <path>` after writing them.
 - Use `sync` to refresh `origin` without switching branches or changing the checkout.

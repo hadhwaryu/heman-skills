@@ -81,6 +81,9 @@ def base_ref(repo, explicit):
 
 
 def start(repo, root, args):
+    requested = args.scope is not None or args.hours is not None or args.operation or args.eligible_merge
+    if requested and (args.lane in READ_ONLY or not args.scope or "publish" not in args.operation):
+        raise ValueError("start delivery requires a coding lane, bounded scope and publish operation")
     if args.lane in READ_ONLY:
         return {"lane": args.lane, "phase": "read-only"}
     identifier = uuid.uuid4().hex
@@ -101,8 +104,6 @@ def start(repo, root, args):
             raise ValueError("new host session requires a detached linked worktree")
         if git(repo, "status", "--porcelain", "--untracked-files=all") or git(repo, "rev-parse", "HEAD") != commit:
             raise ValueError("new host workspace must be clean and at the selected base")
-    root.mkdir(mode=0o700, exist_ok=True)
-    directory.mkdir(mode=0o700)
     state = dict(
         id=identifier, repo=str(root.parent), workspace=str(workspace),
         ownership="host" if args.host_workspace else "session",
@@ -110,6 +111,14 @@ def start(repo, root, args):
         phase="provisioning", spec=None, plan=None, spec_approved=False,
         plan_approved=False, pr=None, cleanup="pending",
     )
+    if requested:
+        if args.hours is None:
+            args.hours = 24
+        state["delivery_authorization"] = authorize_delivery(
+            {**state, "phase": initial_phase(args.lane)}, repo, args
+        )
+    root.mkdir(mode=0o700, exist_ok=True)
+    directory.mkdir(mode=0o700)
     path = directory / "state.json"
     save(path, state)
     try:
@@ -244,7 +253,7 @@ def authorize_delivery(state, workspace, args):
     }
 
 
-def check_delivery(state, workspace, identifier, operation):
+def validated_grant(state, workspace, identifier):
     from cleanup import github_repository
 
     approval = state.get("delivery_authorization")
@@ -271,8 +280,14 @@ def check_delivery(state, workspace, identifier, operation):
         not isinstance(operations, list)
         or any(not isinstance(item, str) or item not in DELIVERY_PHASES for item in operations)
         or approval.get("eligible_merge") is not ("merge-request" in operations)
-        or operation not in operations
     ):
+        raise ValueError("delivery operation is not authorized")
+    return approval
+
+
+def check_delivery(state, workspace, identifier, operation):
+    approval = validated_grant(state, workspace, identifier)
+    if operation not in approval["operations"]:
         raise ValueError("delivery operation is not authorized")
     if state["phase"] not in DELIVERY_PHASES[operation]:
         raise ValueError("delivery operation is unavailable in the current phase")
@@ -287,6 +302,33 @@ def check_delivery(state, workspace, identifier, operation):
             raise ValueError("recorded pull request must match delivery authorization")
         return {**approval, "pull_request": pr}
     return approval
+
+
+def next_checkpoint(state, workspace, identifier):
+    """Describe remaining agent work. Never execute or grant an operation."""
+    phase = state["phase"]
+    if phase not in {"spec", "plan", "build", "verify", "shipped"}:
+        raise ValueError("resume or reconcile the session before checking delivery")
+    result = {"phase": phase, "next": phase}
+    operations = []
+    if "delivery_authorization" in state:
+        approval = validated_grant(state, workspace, identifier)
+        operations = approval["operations"]
+        result.update(scope=approval["scope"], operations=operations)
+    if phase == "verify":
+        result["next"] = ("review-for-publication" if "publish" in operations
+                          else "check-direct-instructions")
+    elif phase == "shipped":
+        from cleanup import github_repository
+
+        pr = state["pr"]
+        if (not isinstance(pr, dict) or pr.get("repository") != github_repository(workspace)
+                or type(pr.get("number")) is not int or pr["number"] < 1
+                or pr.get("head") != git(workspace, "rev-parse", "HEAD")):
+            raise ValueError("recorded pull request and local head must match")
+        result["next"] = ("monitor-and-check-merge" if "merge-request" in operations
+                          else "monitor-pr")
+    return result
 
 
 def read_journal(path):
@@ -370,12 +412,16 @@ def mutate(path, args, root):
             raise ValueError("workspace repository identity mismatch")
         current = workspace_branch(workspace)
         pending = state.get("promotion")
+        if pending and args.command == "next":
+            raise ValueError("resume the pending branch promotion first")
         if pending and current == f"refs/heads/{pending}":
             state.update(branch=pending, phase="plan", spec_approved=True)
             del state["promotion"]
             save(path, state)
         if current != f'refs/heads/{state["branch"]}':
             raise ValueError("workspace branch identity mismatch")
+        if args.command == "next":
+            return next_checkpoint(state, workspace, args.id)
         if args.command == "abort":
             state = abort(path, state, root.parent, workspace)
         elif args.command == "resume":
@@ -434,7 +480,12 @@ def main():
     begin.add_argument("slug", nargs="?")
     begin.add_argument("--base")
     begin.add_argument("--host-workspace", action="store_true")
-    for name in ("status", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup", "authorize-delivery", "check-delivery"):
+    begin.add_argument("--scope")
+    begin.add_argument("--operation", action="append", choices=("publish", "remediate"), default=[])
+    begin.add_argument("--eligible-merge", action="store_true")
+    begin.add_argument("--hours", type=int)
+    begin.set_defaults(mode="autonomous")
+    for name in ("status", "next", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup", "authorize-delivery", "check-delivery"):
         command = commands.add_parser(name)
         command.add_argument("id")
         if name == "authorize-delivery":
