@@ -16,7 +16,7 @@ from .github_review import GitHubReview
 from .merge_gate import github
 from .merge_target import SHA, matches_target
 from .review_loop import REPOSITORY
-from .routine_merge import attested, verified_trees
+from .routine_merge import attested
 
 MAX_EVENT_BYTES = 1024 * 1024
 
@@ -111,8 +111,7 @@ def reviewed_head(grant, api, provider_factory):
         return False
     files = [item for page in api(f"{pull_endpoint}/files?per_page=100", pages=True)
              for item in page]
-    return (attested(grant["repository"], pull, files, assessment, grant["reviewers"])
-            and verified_trees(api, endpoint, submission.base, submission.head, files)
+    return (attested(grant["repository"], pull, files, assessment, grant["reviewers"], api=api)
             and provider.current_submission() == submission)
 
 

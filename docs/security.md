@@ -303,3 +303,14 @@ against the clean checkout before reporting verified work. The conversation
 grader consumes bounded labels only. Optional advice and independent finishes
 must preserve turn boundaries, approval order and forbidden-action checks.
 See the session, worker and behavior tests in tests/test_v404_*.py.
+
+## Routine patch eligibility
+
+Only the trusted external reviewer can supply the optional heman_patch version.
+Treat the provider's file list, commit and tree IDs, modes and blob bodies as
+untrusted. Check the complete changed set and compare the full release files
+against exact line substitutions from the base. Limit each encoded blob to
+128 KiB before strict Base64 and UTF-8 decoding. Use the existing bounded
+GitHub reader. Missing content or ambiguous evidence never permits merge.
+No new writer, deployment permission or bypass is introduced. Exercise
+mixed changes, stale evidence and malformed responses in tests/test_patch_release.py.

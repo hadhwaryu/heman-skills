@@ -9,10 +9,10 @@ from pathlib import Path
 
 if __package__:
     from .risk_classification import classify
-    from .routine_merge import attested, reviewed_base, verified_trees
+    from .routine_merge import attested, reviewed_base
 else:
     from risk_classification import classify
-    from routine_merge import attested, reviewed_base, verified_trees
+    from routine_merge import attested, reviewed_base
 
 
 def latest_reviews(reviews, reviewers, author):
@@ -42,20 +42,20 @@ def latest_reviews(reviews, reviewers, author):
     return {key: entry[1] for key, entry in latest.items()}
 
 
-def permitted_diff(repository, pr, files, policy):
+def permitted_diff(repository, pr, files, policy, api=None):
     if "routine_review" in policy:
-        return attested(repository, pr, files, policy["routine_review"], policy["reviewers"])
+        return attested(repository, pr, files, policy["routine_review"], policy["reviewers"], api=api)
     return len(files) == pr["changed_files"] and classify(files) == "low"
 
 
-def evaluate(*, repository, base, head, policy, pr, files, reviews, checks, protection):
+def evaluate(*, repository, base, head, policy, pr, files, reviews, checks, protection, api=None):
     try:
-        return _evaluate(repository, base, head, policy, pr, files, reviews, checks, protection)
+        return _evaluate(repository, base, head, policy, pr, files, reviews, checks, protection, api)
     except (AttributeError, KeyError, TypeError, ValueError):
         return "invalid evidence"
 
 
-def _evaluate(repository, base, head, policy, pr, files, reviews, checks, protection):
+def _evaluate(repository, base, head, policy, pr, files, reviews, checks, protection, api):
     if (
         not re.fullmatch(r"[0-9a-f]{40}", head)
         or pr["head"]["sha"] != head
@@ -66,7 +66,7 @@ def _evaluate(repository, base, head, policy, pr, files, reviews, checks, protec
         or pr["draft"] is not False
     ):
         return "pull request scope changed"
-    if not permitted_diff(repository, pr, files, policy):
+    if not permitted_diff(repository, pr, files, policy, api):
         return "human review and merge required by risk policy"
 
     required = policy["checks"]
@@ -155,20 +155,18 @@ def fetch_decision(repository, base, number, head, policy, api=github):
     if not 0 < pr["changed_files"] <= 100:
         return "human review and merge required by risk policy"
     files = [item for page in api(f"{endpoint}/files?per_page=100", pages=True) for item in page]
-    if not permitted_diff(repository, pr, files, policy):
-        return "human review and merge required by risk policy"
-    paths = {entry["filename"] for entry in files}
-    base_sha = pr["base"]["sha"]
-    if "routine_review" in policy:
-        if not verified_trees(api, repo_endpoint, base_sha, head, files):
+    if "routine_review" not in policy:
+        if not permitted_diff(repository, pr, files, policy):
             return "human review and merge required by risk policy"
-    elif not re.fullmatch(r"[0-9a-f]{40}", base_sha) or not all(
-        regular_files(api, repo_endpoint, sha, paths) for sha in (base_sha, head)
-    ):
-        return "human review and merge required by risk policy"
+        paths = {entry["filename"] for entry in files}
+        base_sha = pr["base"]["sha"]
+        if not re.fullmatch(r"[0-9a-f]{40}", base_sha) or not all(
+            regular_files(api, repo_endpoint, sha, paths) for sha in (base_sha, head)
+        ):
+            return "human review and merge required by risk policy"
     decision = evaluate(
         repository=repository, base=base, head=head, policy=policy, pr=pr,
-        files=files,
+        files=files, api=api,
         reviews=[item for page in api(f"{endpoint}/reviews?per_page=100", pages=True) for item in page],
         checks=[
             item for page in api(
