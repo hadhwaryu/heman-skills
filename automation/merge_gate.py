@@ -8,10 +8,10 @@ from pathlib import Path
 
 if __package__:
     from .risk_classification import classify
-    from .routine_merge import attested, verified_trees
+    from .routine_merge import attested, reviewed_base, verified_trees
 else:
     from risk_classification import classify
-    from routine_merge import attested, verified_trees
+    from routine_merge import attested, reviewed_base, verified_trees
 
 
 def permitted_diff(repository, pr, files, policy):
@@ -70,10 +70,12 @@ def _evaluate(repository, base, head, policy, pr, files, reviews, checks, protec
         return "required protections are missing"
 
     decisions = {}
+    bodies = {}
     for review in sorted(reviews, key=lambda entry: entry["id"]):
         reviewer = review["user"]["id"]
         if reviewer in reviewers and reviewer != pr["user"]["id"]:
             if review["state"] in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
+                bodies[reviewer] = review.get("body")
                 decisions[reviewer] = (review["state"], review["commit_id"])
     if not any(value == ("APPROVED", head) for value in decisions.values()):
         return "independent approval is missing"
@@ -82,7 +84,8 @@ def _evaluate(repository, base, head, policy, pr, files, reviews, checks, protec
 
     if "routine_review" in policy:
         reviewer = policy["routine_review"]["reviewer_id"]
-        if decisions.get(reviewer) != ("APPROVED", head):
+        if (decisions.get(reviewer) != ("APPROVED", head)
+                or not reviewed_base(bodies.get(reviewer), pr["base"]["sha"])):
             return "routine reviewer approval missing"
 
     for name, app_id in required.items():

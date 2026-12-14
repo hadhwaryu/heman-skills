@@ -78,3 +78,9 @@ def verified_trees(api, endpoint, base, head, files):
                   or entries[name]["mode"] != "100644"):
                 return False
     return True
+
+
+def reviewed_base(body, sha):
+    return isinstance(body, str) and [
+        line for line in body.splitlines() if line.startswith("Heman-Base:")
+    ] == [f"Heman-Base: {sha}"]

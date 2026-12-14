@@ -167,6 +167,7 @@ def test_ruleset_credential_is_used_only_for_the_exact_pilot_ruleset():
 
 def test_routine_policy_requires_the_attesting_review_and_exact_tree(evidence):
     responses, provider, evaluate = evidence
+    provider.review = lambda s, *, attester: ReviewEvidence(s, attester, "approved")
     pull = responses[f"{ROOT}/pulls/1"]
     pull.update(user={"id": 22}, changed_files=1)
     pull["head"]["repo"]["default_branch"] = "main"
@@ -181,9 +182,9 @@ def test_routine_policy_requires_the_attesting_review_and_exact_tree(evidence):
         "truncated": False, "tree": [{"path": path, "type": "blob", "mode": "100644"}]}
     api = lambda path, **kw: responses[path]
     assert evaluate(grant=grant, api=api) == QUEUE
-    provider.review = lambda s: ReviewEvidence(s, 44, "approved")
+    provider.review = lambda s, *, attester: ReviewEvidence(s, 44, "approved")
     assert evaluate(grant=grant, api=api) is None
-    provider.review = lambda s: ReviewEvidence(s, 33, "approved")
+    provider.review = lambda s, *, attester: ReviewEvidence(s, 33, "approved")
     review["base_sha"] = HEAD
     assert evaluate(grant=grant, api=api) is None
     review["base_sha"] = BASE

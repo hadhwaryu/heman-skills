@@ -4,6 +4,7 @@ import re
 from urllib.parse import quote, urlencode
 
 from .merge_gate import github
+from .routine_merge import reviewed_base
 from .review_loop import COMMIT, REPOSITORY, CheckEvidence, ReviewEvidence, Submission, valid_submission
 
 
@@ -128,7 +129,7 @@ class GitHubReview:
         verdict = {"success": "passed", "failure": "failed"}.get(run["conclusion"])
         return CheckEvidence(submission, verdict) if verdict else None
 
-    def review(self, submission):
+    def review(self, submission, *, attester=None):
         if self.current_submission() != submission or not valid_submission(submission):
             return None
         pages = self.api(f"{self.pull_endpoint}/reviews?per_page=100", pages=True)
@@ -139,14 +140,20 @@ class GitHubReview:
             if reviewer in self.reviewers and reviewer != submission.author_id:
                 if review["state"] in (*DECISIONS, "DISMISSED"):
                     latest[reviewer] = review
-        marker = f"Heman-Base: {submission.base}"
+        if attester is not None and any(
+            review["state"] == "CHANGES_REQUESTED" and (
+                review["commit_id"] != submission.head
+                or not reviewed_base(review.get("body"), submission.base)
+            ) for review in latest.values()
+        ):
+            return None
         verdicts = {
             reviewer: DECISIONS[review["state"]]
             for reviewer, review in latest.items()
             if review["commit_id"] == submission.head
             and review["state"] in DECISIONS
-            and [line for line in (review["body"] or "").splitlines()
-                 if line.startswith("Heman-Base:")] == [marker]
+            and reviewed_base(review.get("body"), submission.base)
+            and (attester is None or reviewer == attester or review["state"] == "CHANGES_REQUESTED")
         }
         if self.current_submission() != submission:
             return None

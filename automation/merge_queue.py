@@ -91,7 +91,10 @@ def reviewed_head(grant, api, provider_factory):
     if submission is None or submission.base != grant["base_sha"] or submission.head != grant["head_sha"]:
         return False
     checks = provider.check(submission)
-    review = provider.review(submission)
+    if "routine_review" in grant:
+        review = provider.review(submission, attester=grant["routine_review"]["reviewer_id"])
+    else:
+        review = provider.review(submission)
     if (checks is None or checks.submission != submission or checks.status != "passed"
             or review is None or review.submission != submission or review.status != "approved"):
         return False

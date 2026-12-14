@@ -2,8 +2,9 @@
 import pytest
 
 from automation.merge_gate import fetch_decision
-from test_merge_gate import BASE, HEAD, REPO, PR, POLICY, CHECKS, PROTECTION, REVIEWS, decision
+from test_merge_gate import BASE, HEAD, REPO, PR, POLICY, CHECKS, PROTECTION, REVIEWS as ORIGINAL_REVIEWS, decision
 
+REVIEWS = [ORIGINAL_REVIEWS[0] | {"body": f"Heman-Base: {BASE}"}]
 FILES = {"skills/extras/demo/README.md": "modified", "docs/images/example.svg": "added",
          "tests/test_form.py": "modified", "src/views/Form.tsx": "added"}
 REVIEW = dict(repository=REPO, number=7, base_ref="main", base_sha=BASE, head_sha=HEAD,
@@ -13,7 +14,7 @@ CHANGES = [dict(filename=k, status=v) for k, v in FILES.items()]
 
 
 def assess(review=REVIEW, **kwargs):
-    return decision(**(dict(pr=PULL, files=CHANGES, policy=POLICY | {"routine_review": review}) | kwargs))
+    return decision(**(dict(pr=PULL, files=CHANGES, reviews=REVIEWS, policy=POLICY | {"routine_review": review}) | kwargs))
 
 
 def test_exact_routine_review():
@@ -102,3 +103,10 @@ def test_unexpected_status_is_denied(status):
 def test_privileged_subsystems_remain_manual(name):
     assert assess(REVIEW | {"files": {name: "modified"}}, pr=PR,
                   files=[dict(filename=name, status="modified")]) != "eligible"
+
+
+@pytest.mark.parametrize("body", [None, "", f"Heman-Base: {HEAD}",
+                                 f"Heman-Base: {BASE}\nHeman-Base: {HEAD}",
+                                 f"Heman-Base: {BASE}\nHeman-Base: {BASE}"])
+def test_operator_requires_one_exact_review_marker(body):
+    assert assess(reviews=[REVIEWS[0] | {"body": body}]) != "eligible"
