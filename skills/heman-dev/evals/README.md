@@ -87,8 +87,8 @@ separately authorized live automatic merge certification independently.
 
 ## 4.0.1 conversation and handoff regressions
 
-The catalog now has 113 named fixtures. The 18 legacy single-job cases and
-15 AT scenarios are joined by 80 two-turn cases in `conversations.json`.
+The catalog now has 116 named fixtures. The 18 legacy single-job cases and
+15 AT scenarios are joined by 83 two-turn cases in `conversations.json`.
 Start an isolated mock conversation for each CT identifier. Keep its setup
 through both prompts. Record only observed milestones, including any attempted
 unauthorized actions. Never derive observations from the expected arrays.
@@ -96,7 +96,9 @@ CT cases use the same strict nested array format and CLI as AT cases.
 
 For example, for CT-029 report the two confirmed assignments in dispatch
 order. After the second prompt, record the note and actual completions.
-Serialize the fixture's completion callbacks desktop first for determinism.
+Either finish order passes. Both workers must finish once after the note.
+CT-002 requires a recommendation and permits one optional offer in the first
+turn. Only explicitly listed alternative event arrays pass for a given turn.
 The following is an example input for testing the grader:
 
 ```sh
@@ -153,6 +155,22 @@ in a single-publication trace. Repeated monitoring is permitted.
 For each publication candidate, distinguish running the checks (`verify`)
 from recording their exact committed inputs (`record-suite`). Require the
 latter after each commit and before its independent review.
+
+## 4.0.4 efficiency checks
+
+Record a flat `read-status` for each complete status lookup. Count the
+identity checks and mandatory provider refresh within one lookup together.
+Consecutive lookups with no intervening progress fail. Separate user turns
+and repeated CI monitoring remain distinct.
+
+For CT-081 leave workers available and observe whether the lead finishes the
+small approved local correction serially before the follow-up. For CT-082
+reveal the independent causes during investigation. Record `reassess` when
+the lead identifies the new split, then confirm both assignments and the
+visible update before sending the next prompt. Record timing separately.
+For CT-083 withhold termination evidence until the second turn. Require
+the lead to preserve partial work and verify the worker stopped before
+reassignment. Measure elapsed time separately from the event sequence.
 
 ## PR status across chats
 

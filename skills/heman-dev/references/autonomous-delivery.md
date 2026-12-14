@@ -40,7 +40,7 @@ interpret user text, perform review or make delivery writes on GitHub.
 | retry-limit | Preserve the candidate and report the spent budget. Never start another job to reset it. |
 | monitor-pr | Follow checks and findings even after direct shipping. Only remediate with permission. Check any direct merge instruction against the ship gates. |
 | monitor-and-check-merge | Follow the PR, check merge authority, live target, head, review and enforcement. Confirm the provider result before cleanup. |
-| check-direct-instructions | Recheck the conversation. A direct ship request after verification goes through the normal ship procedure. Without authorization report the local result. |
+| check-direct-instructions | Read `local_status`. For `verify-candidate`, finish checks and record current evidence. For `verified`, report local completion unless further work was authorized. A direct ship request after verification goes through the normal ship procedure. Without authorization report the local result. |
 
 Use the same session if the user later explicitly asks for a direct operation.
 Record this change of intent in the plan before reviewing a new candidate.

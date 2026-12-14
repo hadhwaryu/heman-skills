@@ -1,5 +1,6 @@
 """Lead-only observations under the session lock. Nothing here grants permission."""
 import re
+from time import time
 
 LABEL = re.compile(r"[a-z0-9][a-z0-9_.-]{0,63}")
 SHA = re.compile(r"[a-f0-9]{40}(?:[a-f0-9]{24})?")
@@ -21,6 +22,26 @@ def valid_result(state, revision, key):
         if event["action"] == "narrow" and key in event.get("affected", [key]):
             return False
     return True
+
+
+def worker_details(state):
+    """Summarize active assignments without changing ownership or inferring progress."""
+    now = int(time())
+
+    def age(stamp):
+        return now - stamp if type(stamp) is int and 0 <= stamp <= now else None
+
+    details = {}
+    for key, job in state.get("coordination", {}).get("active", {}).items():
+        stale = not valid_result(state, state["revision"], key)
+        idle = age(job.get("last_progress_at"))
+        details[key] = {
+            "elapsed_seconds": age(job.get("assigned_at")),
+            "idle_seconds": idle,
+            "stale": stale,
+            "attention": stale or (idle is not None and idle >= 300),
+        }
+    return details
 
 
 def ledger(state):
@@ -67,7 +88,13 @@ def record(state, revision, action, key, values):
             raise ValueError("expected a fresh assignment within capacity")
         if any(set(values).intersection(job["resources"]) for job in active.values()):
             raise ValueError("resource already assigned")
-        active[key] = {"revision": revision, "resources": values}
+        now = int(time())
+        active[key] = {"revision": revision, "resources": values,
+                       "assigned_at": now, "last_progress_at": now}
+    elif action == "progress":
+        if values or not valid_result(state, revision, key):
+            raise ValueError("unknown assignment or stale progress")
+        active[key]["last_progress_at"] = int(time())
     elif action in ("finish", "stop"):
         if values or key not in active or (action == "finish" and not valid_result(state, revision, key)):
             raise ValueError("unknown assignment or stale result")

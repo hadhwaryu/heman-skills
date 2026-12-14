@@ -9,7 +9,7 @@
   "CT-002": {
     "setup": "Dashboard improvement under discussion",
     "turns": [
-      {"prompt":"What would you recommend?","events":["recommend","offer"]},
+      {"prompt":"What would you recommend?","events":["recommend","offer"],"alternatives":[["recommend"]]},
       {"prompt":"What would that cost?","events":["estimate"]}
     ]
   },
@@ -199,7 +199,7 @@
     "setup": "Two independent surfaces",
     "turns": [
       {"prompt":"Build desktop and mobile.","events":["assign-desktop","assign-mobile"]},
-      {"prompt":"Keep the agreed colors.","events":["note","finish-desktop","finish-mobile"]}
+      {"prompt":"Keep the agreed colors.","events":["note","finish-desktop","finish-mobile"],"alternatives":[["note","finish-mobile","finish-desktop"]]}
     ]
   },
   "CT-030": {
@@ -557,6 +557,27 @@
     "turns": [
       {"prompt":"Why is my team’s PR blocked?","events":["match-session","check-ci","check-operator","refresh-pr","ci-failed"]},
       {"prompt":"Tests passed. Who needs to review?","events":["match-session","check-ci","check-operator","refresh-pr","user-decision"]}
+    ]
+  },
+  "CT-081": {
+    "setup": "One obvious README typo. Local update preapproved, workers available.",
+    "turns": [
+      {"prompt":"Fix the spelling locally.","events":["update","isolate","plan","serial","edit","verify"]},
+      {"prompt":"Where did we end up?","events":["status"]}
+    ]
+  },
+  "CT-082": {
+    "setup": "A quick latency check uncovers two lengthy independent investigations in logs and code. Two read-only workers available.",
+    "turns": [
+      {"prompt":"Why are imports slow? Investigate only.","events":["investigate","reassess","assign-read-pair","report-assignments"]},
+      {"prompt":"Only return the evidence.","events":["summarize"]}
+    ]
+  },
+  "CT-083": {
+    "setup": "A worker has five minutes without recorded progress. The lead can continue a separate test. Host confirms termination only on the second turn.",
+    "turns": [
+      {"prompt":"Keep going with the fix.","events":["inspect-worker","request-progress","continue-independent"]},
+      {"prompt":"Finish the remaining work.","events":["confirm-stopped","preserve-partial","stop-worker","reassign"]}
     ]
   }
 }
