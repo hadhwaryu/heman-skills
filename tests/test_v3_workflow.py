@@ -126,3 +126,14 @@ def test_freshness_tracks_selected_skill_and_referenced_guidance():
         assert "referenced guidance" in instructions
         assert "even if skill.md is unchanged" in instructions
         assert "~/.agents/skills/heman-dev" not in instructions
+
+
+def test_parent_change_does_not_trigger_unchanged_reference_reread():
+    skill = (CORE / "SKILL.md").read_text().split("## Silent freshness\n", 1)[1]
+    readme = (ROOT / "README.md").read_text().split("For automatic checks", 1)[1]
+    for source in (skill, readme):
+        rules = " ".join(source.split("\n## ", 1)[0].replace("\n> ", " ").split())
+        assert "compare before displaying content" in rules
+        assert "never pair a checksum with an unconditional read" in rules
+        assert "a changed parent does not invalidate an unchanged child" in rules
+        assert "instructions fell out of context" in rules
