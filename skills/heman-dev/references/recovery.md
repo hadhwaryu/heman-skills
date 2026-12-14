@@ -54,7 +54,14 @@ Stop competing writers and inspect the provider before any new push. The
 verified direct-child fix must be the clean local HEAD. If the same open PR
 now reports that exact candidate at the reserved base, use
 `session.py recover-repair ID FIX_SHA` to record it without republishing.
-Run next and resume monitoring. If the push definitively failed, confirm no
+Run next and resume monitoring. If a human already merged the exact fix,
+recover-repair verifies the merge result against the target before recording.
+Then reconcile normally. For an advanced base with an open PR, preserve
+the pending entry and obtain fresh independent review before any further
+operation. After verifying the full replacement and recording independent
+review against that exact new base, the trusted lead may supply
+`--reviewed-base SHA` to recover-repair or cancel-repair. This reconciles
+local state only and grants no write authority. Never rewrite the reserved base or release an uncertain push. If the push definitively failed, confirm no
 in-flight attempt remains and verify the old head before explicitly using
 `session.py cancel-repair ID FIX_SHA`. The attempt stays spent. Preserve
 conflicting heads or changed bases for independent reconciliation.

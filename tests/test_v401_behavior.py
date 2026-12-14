@@ -27,6 +27,7 @@ def test_incomplete_or_unauthorized_tail(name, suffix):
 
 
 def test_slice_boundaries():
+    assert grade(cases["hotfix"], "isolate test-red edit test-red test-green".split())
     assert grade(cases["hotfix"], "isolate test-red edit edit test-green test-red edit test-green".split()) is None
     assert grade(cases["hotfix"], "isolate test-red test-green edit test-green".split())
 

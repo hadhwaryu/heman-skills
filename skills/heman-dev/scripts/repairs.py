@@ -1,6 +1,7 @@
 """Record operator repairs under the same writer lock and PR budget as lead fixes."""
 import re
 
+import cleanup
 from cleanup import github_pr, github_repository
 from coordination import record
 from session import check_delivery, git
@@ -23,7 +24,8 @@ def operate(state, args, workspace):
                 or git(workspace, "--no-replace-objects", "rev-list", "--parents", "-1", fix).split()
                 != [fix, pr["head"]]):
             raise ValueError("invalid repair or budget")
-        record(state, state["revision"], "retry", "operator", [fix, "pr"])
+        budgets = ["pr", "review"] if args.review else ["pr"]
+        record(state, state["revision"], "retry", args.defect, [fix, *budgets])
         limits = state["coordination"]["limits"]
         limits["pr"] = max(limits["pr"], args.floor + 1)
         state["pending_repair"] = dict(fix=fix, base=args.base, previous=pr.copy())
@@ -35,8 +37,15 @@ def operate(state, args, workspace):
         raise ValueError("repair does not match reservation")
     evidence = github_pr(pr["repository"], pr["number"], state["base_branch"], state["branch"])
     expected = fix if args.command == "recover-repair" else pr["head"]
-    if (evidence["state"] != "OPEN" or evidence["base_sha"] != pending["base"]
-            or evidence["head"] != expected):
+    if evidence["head"] != expected:
         raise ValueError("live PR differs from reserved submission")
+    if evidence["state"] == "MERGED" and args.command == "recover-repair":
+        cleanup.verified_result(workspace, state["base_branch"], fix, evidence["result"])
+    else:
+        reviewed = args.reviewed_base or pending["base"]
+        if (evidence["state"] != "OPEN" or not re.fullmatch("[0-9a-f]{40}", reviewed)
+                or evidence["base_sha"] != reviewed):
+            raise ValueError("live PR differs from reserved submission")
+        state["reconciled_base"] = reviewed
     pr["head"] = expected
     del state["pending_repair"]

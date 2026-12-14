@@ -76,13 +76,16 @@ def session_command(workspace, *args):
     return json.loads(result.stdout)
 
 
-def reserve_repair(workspace, args, candidate, ordinal):
+def reserve_repair(workspace, args, candidate, ordinal, review):
     # Keep the existing operator-side ceiling as a second, conservative limit.
     # No publication unless the shared session has reserved this exact repair.
     if ordinal is None:
         return None
+    flags = ["--defect", args.defect]
+    if review:
+        flags.append("--review")
     state = session_command(workspace, "reserve-repair", args.session, candidate.base,
-                            candidate.head, args.fix, str(ordinal - 1))
+                            candidate.head, args.fix, str(ordinal - 1), *flags)
     return state["coordination"]["limits"]["pr"]
 
 
@@ -128,6 +131,7 @@ def main():
     parser.add_argument("reviewer", type=int, nargs="+")
     parser.add_argument("--pilot-actions-reviewer", action="store_true")
     parser.add_argument("--fix")
+    parser.add_argument("--defect")
     parser.add_argument("--reviewed-repair")
     parser.add_argument("--workspace", type=Path)
     parser.add_argument("--session")
@@ -135,8 +139,8 @@ def main():
     args = parser.parse_args()
     if not REPOSITORY.fullmatch(args.repository) or args.number < 1 or args.base == args.branch:
         parser.error("expected a repository, positive PR number and distinct base and feature branches")
-    if args.fix and not all((args.workspace, args.session, args.budget, args.reviewed_repair)):
-        parser.error("--fix requires --workspace, --session --budget and --reviewed-repair")
+    if args.fix and not all((args.workspace, args.session, args.budget, args.defect, args.reviewed_repair)):
+        parser.error("--fix requires --workspace, --session, --budget, --defect and --reviewed-repair")
 
     try:
         provider = GitHubReview(args.repository, args.number, args.base, args.branch,
@@ -164,8 +168,9 @@ def main():
 
             budget = RemediationBudget(database, authorize=authorize)
 
-            def reserve(candidate):
-                return reserve_repair(workspace, args, candidate, budget.reserve(candidate))
+            def reserve(candidate, verdict):
+                return reserve_repair(workspace, args, candidate, budget.reserve(candidate),
+                                      verdict.status == "changes_requested")
 
             def remediate(candidate, checks, review):
                 fix = publish_fix(workspace, args.branch, candidate, args.fix,
@@ -176,7 +181,7 @@ def main():
         result = run_review_loop(
             submission, current_submission=provider.current_submission, check=provider.check,
             review=provider.review, trusted_reviewers=set(args.reviewer),
-            reserve_attempt=reserve, remediate=remediate,
+            reserve_with_verdict=reserve, remediate=remediate,
         )
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
         print("submission or remediation prerequisites unavailable")

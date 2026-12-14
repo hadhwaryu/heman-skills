@@ -281,7 +281,7 @@ def authorize_delivery(state, workspace, args):
 
 
 def initialize_v4(state):
-    state.update(schema=4, held=False, revision=1, decisions=[])
+    state.update(schema=401, held=False, revision=1, decisions=[])
 
 
 def fence_legacy_writer(path):
@@ -329,7 +329,7 @@ def replay(decisions):
 
 
 def decision_check(state):
-    if type(state.get("schema")) is not int or state["schema"] != 4:
+    if type(state.get("schema")) is not int or state["schema"] != 401:
         raise ValueError("unsupported session schema, inspect status read-only")
     held, blocked = replay(state["decisions"])
     if (type(state["revision"]) is not int or state["revision"] != len(state["decisions"]) + 1
@@ -515,11 +515,16 @@ def mutate(path, args, root):
             initialize_v4(state)
             save(path, state)
             return state
+        upgrade = args.command == "migrate" and type(state["schema"]) is int and state["schema"] == 4
+        if upgrade:
+            state["schema"] = 401
         decision_check(state)
         fence = path.with_name("lock")
         if fence.is_symlink() or not fence.is_file() or fence.stat().st_size:
             raise ValueError("missing legacy writer fence")
         if args.command == "migrate":
+            if upgrade:
+                save(path, state)
             return state
         if args.command == "decide":
             decide(state, args)
@@ -677,8 +682,12 @@ def main():
             repair.add_argument("base")
             repair.add_argument("old_head")
         repair.add_argument("fix")
+        if name != "reserve-repair":
+            repair.add_argument("--reviewed-base")
         if name == "reserve-repair":
             repair.add_argument("floor", type=int)
+            repair.add_argument("--defect", default="operator")
+            repair.add_argument("--review", action="store_true")
     decision = commands.add_parser("decide")
     decision.add_argument("--affected", action="append")
     decision.add_argument("id")

@@ -83,7 +83,7 @@ def test_adapter_requires_both_reservations(tmp_path, monkeypatch):
     import argparse
 
     candidate = Submission("example/project", 8, "a"*40, "b"*40, 7)
-    args = argparse.Namespace(session="s", fix="c"*40)
+    args = argparse.Namespace(session="s", fix="c"*40, defect="readme")
     actions = []
 
     def invoke(workspace, command, sid, *params):
@@ -91,9 +91,9 @@ def test_adapter_requires_both_reservations(tmp_path, monkeypatch):
         return {"coordination": {"limits": {"pr": 2}}}
 
     monkeypatch.setattr(adapter, "session_command", invoke)
-    assert adapter.reserve_repair(tmp_path, args, candidate, 1) == 2
-    assert actions == [("reserve-repair", "s", candidate.base, candidate.head, args.fix, "0")]
-    assert adapter.reserve_repair(tmp_path, args, candidate, None) is None
+    assert adapter.reserve_repair(tmp_path, args, candidate, 1, True) == 2
+    assert actions == [("reserve-repair", "s", candidate.base, candidate.head, args.fix, "0", "--defect", "readme", "--review")]
+    assert adapter.reserve_repair(tmp_path, args, candidate, None, False) is None
     assert len(actions) == 1
 
 
@@ -152,10 +152,63 @@ def test_live_adapter_entry_point_against_local_session(repo, job, tmp_path, mon
     monkeypatch.setattr(adapter, "publish_fix", lambda *a: publish(*a, run_git=fake_push))
     monkeypatch.setattr(sys, "argv", ["operator", "example/project", "8", "trunk", "fix/repair",
                         "ci.yml", "7", "--fix", fix, "--session", sid, "--workspace", workspace,
-                        "--budget", str(tmp_path / "budget.db"), "--reviewed-repair",
+                        "--defect", "lead", "--budget", str(tmp_path / "budget.db"), "--reviewed-repair",
                         f"example/project:8:trunk:{base}:{head}:{fix}"])
     assert adapter.main() == (0 if spent == 2 else 1)
     result = call(repo, "status", sid)
     assert result["pr"]["head"] == provider.current.head == (fix if spent == 2 else head)
     assert result["coordination"]["limits"]["pr"] == 3
     assert "pending_repair" not in result
+
+
+def test_review_and_defect_budget_follow_operator(repo, job):
+    sid, base, head, fix = job
+    for i in range(3):
+        call(repo, "coordinate", sid, "1", "retry", "layout", f"style{i}", "review")
+    # Model prior corrections before PR creation.
+    state = call(repo, "status", sid)
+    state["coordination"]["limits"]["pr"] = 0
+    for attempt in state["coordination"]["attempts"]["layout"]:
+        attempt["budgets"] = ["review"]
+    journal(state).write_text(json.dumps(state))
+    for params in [("--defect", "layout"), ("--defect", "other", "--review")]:
+        assert "budget" in call(repo, "reserve-repair", sid, base, head, fix, "0", *params, success=False)
+
+
+def test_fence_old_writer_and_preserve_prior_holds(repo, job):
+    sid, *_ = job
+    state = call(repo, "status", sid)
+    assert state["schema"] == 401
+    state["schema"] = 4
+    journal(state).write_text(json.dumps(state))
+    call(repo, "resume", sid, success=False)
+    migrated = call(repo, "migrate", sid)
+    assert migrated == {**state, "schema": 401}
+
+
+def test_merge_before_recovery(repo, job, monkeypatch):
+    from argparse import Namespace
+    import sys
+    monkeypatch.syspath_prepend(str(CLI.parent))
+    import cleanup
+    from repairs import operate
+    sid, base, head, fix = job
+    state = call(repo, "reserve-repair", sid, base, head, fix, "0")
+    monkeypatch.setenv("PR", json.dumps(dict(number=8, state="MERGED", baseRefName="trunk",
+         baseRefOid=fix, headRefName="fix/repair", headRefOid=fix, isCrossRepository=False,
+         mergeCommit={"oid": "a"*40})))
+    checks = []
+    monkeypatch.setattr(cleanup, "verified_result", lambda *args: checks.append(args) or "b"*40)
+    operate(state, Namespace(command="recover-repair", fix=fix), Path(state["workspace"]))
+    assert checks == [(Path(state["workspace"]), "trunk", fix, "a"*40)]
+    assert state["pr"]["head"] == fix and not state.get("pending_repair")
+
+
+def test_advanced_base_requires_explicit_verified_revision(repo, job, monkeypatch):
+    sid, base, head, fix = job
+    call(repo, "reserve-repair", sid, base, head, fix, "0")
+    monkeypatch.setenv("PR", json.dumps(dict(number=8, state="OPEN", baseRefName="trunk",
+         baseRefOid="a"*40, headRefName="fix/repair", headRefOid=fix, isCrossRepository=False)))
+    call(repo, "recover-repair", sid, fix, "--reviewed-base", base, success=False)
+    result = call(repo, "recover-repair", sid, fix, "--reviewed-base", "a"*40)
+    assert result["pr"]["head"] == fix and result["reconciled_base"] == "a"*40

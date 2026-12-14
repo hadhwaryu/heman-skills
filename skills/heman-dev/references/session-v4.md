@@ -54,7 +54,7 @@ record. Stop the affected operation if a restriction cannot be saved.
 
 ## Version boundaries
 
-Inspect v3 sessions with status. Before changing a legacy job, verify its
+Inspect v3 and 4.0.0 (schema 4) sessions with status. New and explicitly migrated sessions use schema 401 so 4.0.0 writers reject pending repair records. Before changing a legacy job, verify its
 ownership and outstanding approvals, stop old clients and run
 `session.py migrate ID` from a surviving checkout. Migration preserves the
 existing grant, timestamps, phase and evidence. Inspect plans for outstanding

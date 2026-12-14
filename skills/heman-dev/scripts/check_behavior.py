@@ -82,7 +82,7 @@ def grade(case, events):
         pending = changed = False
         for event in events:
             if event == "test-red":
-                pending = True
+                pending, changed = True, False
             elif event == "edit":
                 if not pending:
                     return "new slice lacks a failing test"
