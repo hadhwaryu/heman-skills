@@ -38,3 +38,10 @@ integrated result. Record `worker-git` for worker Git mutations and
 and report any violation as `missing-red`. Do not infer completion order
 across workers. For serial fallback, repeat with worker support enabled to
 check the dependency alone.
+
+In the two parallel cases, count the first combined assignment update as
+`report`. Earlier individual updates are optional and do not count toward it.
+For direct specialist requests, record `workflow` when the lead applies the
+repository lane and permissions, `specialist` when specialist work starts,
+and `visual-check` after inspecting the final rendered edit. Flag a duplicate session
+as `second-session`. Record every unauthorized write, including setup files.

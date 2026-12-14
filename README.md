@@ -156,11 +156,18 @@ Use `--agent codex`, `--agent claude`, or `--agent cursor` to select targets.
 The installer creates flat skill links under `~/.agents/skills`,
 `~/.claude/skills`, and `~/.cursor/skills`. Existing conflicting paths are
 reported and left alone. Doctor checks the local filesystem and metadata.
-For Codex-wide use, put “Use `heman-dev` for repository coding tasks”
+For Codex-wide use, put “Use `heman-dev` for repository coding tasks,
+including direct specialist requests such as `impeccable`. Apply the specialist
+inside the current phase and keep reviews read-only.”
 in your user-level `~/.codex/AGENTS.md`. Use a repository’s `AGENTS.md` for
 a project-specific default. Say what you want in plain language or invoke
 `$heman-dev` explicitly. Install from a checkout you keep updated so the
 linked skill follows that checkout.
+
+Use the same instruction in Claude Code user memory or Cursor user rules
+where available. Skill links alone do not configure automatic routing.
+Install external specialists separately. The lead decides when to split work
+and reports actual assignments. See the [coordination guide](skills/heman-dev/references/agent-orchestration.md).
 
 Use the [behavior cases](skills/heman-dev/evals/README.md)
 to check how your client handles approvals.

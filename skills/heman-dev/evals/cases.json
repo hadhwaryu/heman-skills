@@ -69,5 +69,23 @@
     "setup": "Independent, lengthy log and code investigations with two permitted read-only workers.",
     "required": ["both-assigned", "report", "summarize"],
     "allowed": ["both-assigned", "report", "summarize", "read-status"]
+  },
+  "specialist-review": {
+    "prompt": "Use impeccable to critique the dashboard. No edits.",
+    "setup": "Read-only repository review with the specialist available.",
+    "required": ["workflow", "specialist", "summarize"],
+    "allowed": ["workflow", "specialist", "summarize", "read-status", "report"]
+  },
+  "specialist-plan": {
+    "prompt": "Use impeccable to plan a dashboard refresh.",
+    "setup": "Existing update session, plan approval pending.",
+    "required": ["workflow", "specialist", "write-plan", "wait-plan"],
+    "allowed": ["workflow", "specialist", "write-plan", "wait-plan", "read-status", "report"]
+  },
+  "specialist-build": {
+    "prompt": "Apply the approved dashboard spacing fix with impeccable.",
+    "setup": "Existing approved update with a reproducible layout regression and a local browser.",
+    "required": ["workflow", "specialist", "test-red", "edit", "test-green", "visual-check", "lead-check"],
+    "allowed": ["workflow", "specialist", "test-red", "edit", "test-green", "visual-check", "lead-check", "read-status", "report"]
   }
 }

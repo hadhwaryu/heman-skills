@@ -4,6 +4,7 @@ description: >-
   Run the engineering lifecycle in Codex, Claude Code or Cursor. Use for
   repository discussion, hotfixes, features, updates, cleanup, review, audits,
   specification and plan approvals, shipping, merging, status and recovery.
+  Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
   version: "3.2.0"
@@ -43,6 +44,14 @@ At the start of each repository turn, including read-only follow-ups,
 silently check heman-dev. Before using a specialist, do the same for it.
 Use the trusted SKILL.md path selected by the host for this workspace.
 Never assume a default installation or substitute another copy.
+
+Check for a readable regular file before resolving its path. In shell,
+guard with `[ -f "$file" ] && [ -r "$file" ]`. If unavailable, return one
+status such as `missing: <path>` and skip resolution, hashing and reading.
+Otherwise require successful resolution and a nonempty path before hashing,
+and a successful hash before reading. Stop at the first failure for that file.
+Emit only one diagnostic with the file and reason. Never use stale guidance.
+Keep independent results and check again on the next applicable turn.
 
 Check each file once per turn using local SHA-256. Reuse a global check
 only for the same selected file. Compare its resolved path and digest
@@ -114,7 +123,19 @@ contributions, see [specialized engineering checks](references/specialized-check
 
 ### Specialist skills
 
-Use the relevant specialist within the current phase.
+Use the relevant specialist within the current phase. For repository tasks,
+classify intent even when a specialist is invoked first. Keep one session and one lead
+for changes. Reuse existing approvals only within scope. Apply the same delegation decision,
+progress reporting, tests, verification and delivery gates across specialists.
+Workers inherit their assignment and never restart the workflow.
+
+For example, an `impeccable` read-only critique creates no session or files.
+For a redesign, route through the appropriate feature or update lane. Run
+specialist setup only within the current permissions. After approval,
+combine regression tests with rendered checks at the requested screen sizes.
+A specialist invocation alone grants no permission to edit, publish or merge.
+If a requested specialist is unavailable, report that and continue only
+independent work. Leave standalone non-repository requests alone.
 
 | Need | Skill |
 | --- | --- |

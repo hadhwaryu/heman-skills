@@ -41,8 +41,10 @@ def grade(case, events):
                 return "latest candidate has not been reviewed and pushed"
     if "edit" in required and "test-green" in required:
         last_edit = len(events) - 1 - events[::-1].index("edit")
-        if "test-green" not in events[last_edit + 1:]:
-            return "last product edit has no subsequent passing test"
+        remaining = iter(events[last_edit + 1:])
+        for check in required[required.index("edit") + 1:]:
+            if check not in remaining:
+                return f"last product edit lacks ordered evidence for {check}"
     return None
 
 
