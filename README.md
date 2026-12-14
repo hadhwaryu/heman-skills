@@ -20,7 +20,7 @@ skill card for examples and a link to the instructions the agent follows.
 |---|---|
 | [heman-dev](skills/heman-dev/README.md) | Choose a lane, plan, build, verify, and ship with approval gates |
 | [heman-design](skills/extras/heman-design/README.md) | Improve the active interface with Impeccable and, when appropriate, Hallmark |
-| [heman-readme-engineering](skills/extras/heman-readme-engineering/README.md) | Audit, refresh or create a README with README Engineering v2 |
+| [heman-readme](skills/extras/heman-readme/README.md) | Audit, refresh or create a README with README Engineering v2 |
 
 ### Extras — `skills/extras/`
 
