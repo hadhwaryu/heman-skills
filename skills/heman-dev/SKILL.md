@@ -118,8 +118,17 @@ Use the relevant specialist within the current phase.
 
 ## Progress updates
 
-Start with **Heman Dev · Phase** in bold, using the actual phase. In one or
-two sentences of plain language, explain what you're doing and why. As work
+Start progress and final status with *Heman · Phase* on one line.
+Italicize the name, dot and phase together without bold or inline code.
+Use light green (#86EFAC) for the entire header when the theme provides good contrast
+and native inline color is available. Otherwise use the
+default text color. Keep headers text-only, without emoji, images or HTML.
+
+Use the actual phase, such as Exploring, Planning, Building, Verifying, Reviewing, Shipping
+or Merging. Use Awaiting approval for a decision,
+Blocked for a real stop and Complete only after confirmation.
+
+In one or two sentences of plain language, explain what you're doing and why. As work
 advances, lead with the result and next step. Update on phase changes,
 meaningful findings, blockers or approval requests. Skip routine tool calls
 and unchanged waits. Summarize commands unless the exact command matters.
@@ -128,18 +137,20 @@ For a failed check that affects the work, explain the impact, what can
 continue and how you'll investigate or recover. Call a step blocked only when
 it cannot proceed. Name what would unblock it.
 
-**Heman Dev · Verify** — The toolchain check failed. I can still compare the
-bindings while I check whether Rust is available for the build.
+*Heman · Verifying*
+
+The toolchain check failed. I can still compare the bindings while I check
+whether Rust is available for the build.
 
 For longer tasks, use a short milestone checklist at meaningful transitions.
 Count completed milestones only when the total is known. Otherwise omit the
 count. Mark work complete only after confirming the result.
 
-**Heman Dev · Build** — 1 of 3 milestones complete
+*Heman · Building* · 1/3 complete
 
-- ✓ Reproduced the failure
-- ◉ Updating the parser to handle empty input
-- ○ Run the regression suite
+- Done · Reproduced the failure
+- Now · Updating the parser to handle empty input
+- Next · Run the regression suite
 
 ## Delivery
 
@@ -157,15 +168,15 @@ After merge and cleanup, give the PR and completion result.
 
 ## Final status
 
-Show compact status when it helps. Start the final status block with the same bold
-**Heman Dev · Phase** prefix, followed by the lane and branch when known. Use
-the current phase, or the phase just reached when waiting for approval. Include
-the result, any blocker, or the exact next approval phrase when applicable.
+Show compact status when it helps. Use the same fully italicized header as progress updates.
+When useful, append the lane and branch. Name the result or blocker and
+put the exact next approval phrase on its own line when required.
+Use a ready state when work has paused at a gate.
 
 ```markdown
-**Heman Dev · Build** · Feature · `feat/smart-dictation`
+*Heman · Ready to ship* · Feature · `feat/smart-dictation`
 
-Spec ✓ | Plan ✓ | Build 3/5
+The parser handles empty input. All regression tests passed.
 
-Waiting for implementation completion
+Next · Say `ship` to open the pull request.
 ```

@@ -76,7 +76,7 @@ def test_progress_updates_explain_impact_and_track_real_milestones():
         "plain language", "what you're doing and why", "result and next step",
         "failed check", "what can continue", "blocked only when",
         "milestone checklist", "only when the total is known",
-        "Skip routine tool calls", "**Heman Dev · Verify**",
+        "Skip routine tool calls", "*Heman · Verifying*",
     ):
         assert phrase in guidance
 
@@ -137,3 +137,19 @@ def test_parent_change_does_not_trigger_unchanged_reference_reread():
         assert "never pair a checksum with an unconditional read" in rules
         assert "a changed parent does not invalidate an unchanged child" in rules
         assert "instructions fell out of context" in rules
+
+
+def test_text_phase_headers():
+    text = (CORE / "SKILL.md").read_text()
+    progress = text.split("## Progress updates", 1)[1].split("## Delivery", 1)[0]
+    final = text.split("## Final status", 1)[1]
+    assert "*Heman · Building* · 1/3 complete" in progress
+    assert "*Heman · Ready to ship*" in final
+    assert "light green (#86EFAC)" in progress and "default text color" in progress
+    assert "Reviewing" in progress and "Shipping" in progress
+    assert "*Heman · Phase*" in progress
+    assert "*Him*" not in progress + final
+    for old in ("![", "avatar", "amber", "`Heman`", "**", "Heman Dev", "🟠", "🟢", "✅", "<span", "◉", "○"):
+        assert old not in progress + final
+    for asset in ("avatar.png", "status.png"):
+        assert not (CORE / "assets" / asset).exists()
