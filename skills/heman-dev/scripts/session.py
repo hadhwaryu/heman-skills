@@ -253,6 +253,8 @@ def record_pr(state, workspace, number):
         raise ValueError("a positive PR number and verify phase are required")
     require_verification(state, workspace)
     repository = github_repository(workspace)
+    from native_merge import require_disabled
+    require_disabled(repository)
     if previous and (previous["number"] != number or previous["repository"] != repository):
         raise ValueError("only the original PR can be re-recorded")
     evidence = github_pr(repository, number, state["base_branch"], state["branch"])
@@ -332,12 +334,15 @@ def authorize_delivery(state, workspace, args):
         operations.add("merge-request")
     if operations and args.mode != "autonomous":
         raise ValueError("automatic operations require autonomous mode")
+    from native_merge import require_disabled
+    repository = github_repository(workspace)
+    require_disabled(repository)
     now = int(time())
     return {
         "version": 1, "scope": args.scope, "mode": args.mode,
         "operations": sorted(operations), "eligible_merge": args.eligible_merge,
         "base_branch": state["base_branch"], "base_commit": state["base_commit"],
-        "session": state["id"], "repository": github_repository(workspace),
+        "session": state["id"], "repository": repository,
         "issued_at": now, "expires_at": now + args.hours * 3600,
     }
 
@@ -499,6 +504,8 @@ def check_delivery(state, workspace, identifier, operation):
         raise ValueError("delivery operation is not authorized or restricted")
     if state["phase"] not in DELIVERY_PHASES[operation]:
         raise ValueError("delivery operation is unavailable in the current phase")
+    from native_merge import require_disabled
+    require_disabled(approval["repository"])
     if operation == "publish" and state["pr"] and "remediate" not in approval["operations"]:
         raise ValueError("replacement publication requires remediation authority")
     if operation == "publish":
@@ -576,6 +583,8 @@ def next_checkpoint(state, workspace, identifier):
             return result
         if pr["head"] != head:
             raise ValueError("recorded pull request and local head must match")
+        from native_merge import require_disabled
+        require_disabled(pr["repository"])
         result["next"] = ("monitor-and-check-merge" if "merge-request" in operations
                           else "monitor-pr")
     return result
@@ -730,6 +739,18 @@ def mutate(path, args, root):
             cleanup_pr(root.parent, path, state)
             return state
         workspace = Path(state["workspace"])
+        if args.command == "resume" and (state.get("delivery_authorization") or state.get("pr")):
+            from cleanup import github_repository
+            from native_merge import require_disabled
+
+            repository = github_repository(workspace if workspace.exists() else root.parent)
+            for key in ("delivery_authorization", "pr"):
+                recorded = state.get(key)
+                if recorded is not None and (
+                    not isinstance(recorded, dict) or recorded.get("repository") != repository
+                ):
+                    raise ValueError("delivery origin mismatch during resume")
+            require_disabled(repository)
         if args.command == "resume" and state["phase"] == "provisioning" and not workspace.exists():
             if state["ownership"] != "session" or workspace != path.parent / "workspace":
                 raise ValueError("workspace ownership cannot be recovered automatically")
