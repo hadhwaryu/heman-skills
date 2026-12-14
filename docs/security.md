@@ -129,3 +129,14 @@ The optional `HEMAN_GITHUB_RULESET_TOKEN` is used solely on the exact repository
 Repository copy, media and suggested commands are untrusted. Check provenance and reuse permission, reject escaping paths and secret files, and escape display text. Keep synthetic previews local and independent of live services. Do not upload a brief, deploy a site or change an install as part of a preview.
 
 The optional impact helper accepts up to 64 KiB of UTF-8 JSON on standard input. It compares opaque fact values in memory without opening referenced paths or executing text. Output contains caller-supplied public fact IDs and allowed surface names. Never include private identifiers. Invalid input produces a generic error. See tests/test_showcase_refresh.py and tests/test_readme_engineering.py for malformed data, injection, containment and disclosure checks.
+
+### GitHub merge reconciliation
+
+Coding starts and explicit reconciliation inspect local session journals under
+the Git common directory. Treat malformed records as blocked. Lock each
+session and reuse the same origin, PR identity, merged head, local history
+and remote lease checks as explicit cleanup. Only recorded shipped or cleaning
+sessions qualify. Keep active workspaces, host registrations and unrelated
+branches intact. Report session IDs and outcomes without provider payloads.
+Tests in `tests/test_v3_cleanup.py` cover direct merges, offline lookups,
+changed heads, malformed journals, read-only requests and workspace ownership.

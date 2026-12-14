@@ -21,7 +21,7 @@ Only commands verified or intended as noted.
   - `gitleaks detect --source . --log-opts="--all" --redact` (verified; no leaks).
 
 ## How work happens
-Use `heman-dev` for repository work. Read-only discussion and review leave Git and files alone.
+Use `heman-dev` for repository work. Infer the lane and carry valid approvals forward. One bounded request can approve the spec and plan together. Continue through authorized steps without routine prompts. Read-only discussion and review leave Git and files alone.
 - Hotfix: isolated workspace, reproduction, failing test, minimal fix, verification.
 - Feature: approved spec under `docs/features/`, then an approved implementation plan.
 - Update or cleanup: approved plan. Start cleanup with characterization tests.

@@ -113,7 +113,7 @@ can check whether a keyboard user can reach the results. Both work within the sa
 <details>
 <summary><strong>Choose a workflow</strong> — examples for changes, fixes and read-only questions</summary>
 
-Discussion, reviews, and status checks can run read-only. Coding lanes reuse an
+Describe the outcome in plain language. Heman Dev infers the lane and carries existing approvals forward. The staged examples below show optional checkpoints. Discussion, reviews, and status checks stay read-only. Coding lanes reuse an
 isolated host workspace or create a session-owned Git worktree.
 
 | Task | Example |
@@ -128,6 +128,8 @@ isolated host workspace or create a session-owned Git worktree.
 | Merge | “Merge PR 42 after required checks.” Confirm authorization and eligibility, then verify the merge and clean up. |
 
 </details>
+
+After a GitHub merge, the next coding start checks recorded PRs and retires safe session branches. See [cleanup and retries](skills/heman-dev/references/workspace.md#github-merge-reconciliation).
 
 ### Progress updates
 

@@ -1,6 +1,9 @@
 # Autonomous delivery (V3.2)
 
-Interactive remains the default unless the user explicitly authorizes autonomous delivery for a bounded task. Strict mode overrides autonomous mode for sensitive changes. Record the approved scope, repository, base, permitted operations and merge authorization with the installed session helper. Validate the grant with `check-delivery` on resume and before each operation. Never infer authorization from a bare continue.
+Continue by default within the user's request. Use existing approvals for the
+same scope and honor repository gates. Pause between stages when requested.
+A request to implement alone does not authorize publication or merge.
+Capture explicitly granted delivery operations once for the bounded task. Strict mode overrides autonomous mode for sensitive changes. Record the approved scope, repository, base, permitted operations and merge authorization with the installed session helper. Validate the grant with `check-delivery` on resume and before each operation. Never infer authorization from a bare continue.
 
 ## Capture once and continue
 

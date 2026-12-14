@@ -16,6 +16,25 @@ Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-g
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
 “continue” does not authorize a consequential action.
 
+## Start from intent
+
+Use the requested outcome to choose a lane. Commands are optional. Keep
+discussion, status, critiques and audits read-only. A problem report in
+a discussion alone doesn't authorize a fix. For a change request, use
+the same routing even when a specialist is named first.
+
+| Requested outcome | Lane |
+| --- | --- |
+| Restore broken behavior | `hotfix` |
+| Add a capability | `feature` |
+| Change existing behavior | `update` |
+| Refactor without changing behavior | `cleanup` |
+
+Reuse valid approvals across follow-ups and resumes. Match the task and
+session before acting. A status question leaves the current phase intact.
+Treat a correction as part of the same job unless the user changes goals.
+Reassess affected approvals when the scope changes.
+
 | Command | Workflow |
 | --- | --- |
 | `chat` | Read-only discussion. No state, branch, worktree, or edits. |
@@ -79,7 +98,15 @@ approval scope or skip newly required safeguards during a refresh.
 
 ## Delivery modes
 
-Interactive is the default. Explicit bounded authorization for autonomous delivery may cover spec, plan, implementation, publication and eligible merge in one request. Record scope and authorization in the session plan. Strict mode overrides autonomous mode for sensitive or unknown-risk changes. Follow [autonomous delivery](references/autonomous-delivery.md); if required publication enforcement or independent review is unavailable, stop before shipping and merge. A missing merge-only control blocks automated merge. Never treat a generic continuation as new authorization.
+Continue by default through the requested outcome within authorized scope.
+For a clear implementation request, write the applicable spec and plan,
+then build, verify and resolve in-scope failures without routine prompts.
+Honor repository approval requirements and explicit stopping points.
+When a decision is missing, group related questions and request only the
+unresolved permission or requirement. Offer step-by-step review on request.
+
+Publication and merge each require explicit authorization. A single request
+can grant both. Explicit bounded authorization for autonomous delivery may cover spec, plan, implementation, publication and eligible merge in one request. Record scope and authorization in the session plan. Strict mode overrides autonomous mode for sensitive or unknown-risk changes. Follow [autonomous delivery](references/autonomous-delivery.md); if required publication enforcement or independent review is unavailable, stop before shipping and merge. A missing merge-only control blocks automated merge. Never treat a generic continuation as new authorization.
 
 For a bounded task, “follow through and auto-merge” or equivalent explicit
 language authorizes publication, in-scope fixes and eligible merge. Capture
@@ -202,7 +229,9 @@ merged automatically. After confirmed merge, perform the cleanup steps the
 session owns and hand host-owned workspace retirement to the host. Report the
 specific reason any cleanup step was blocked.
 
-After merge and cleanup, give the PR and completion result.
+For merges made directly on GitHub, follow the workspace guide's GitHub
+merge reconciliation on coding start and resume. Never clean during a
+read-only request. After merge and cleanup, give the PR and completion result.
 
 ## Final status
 

@@ -17,10 +17,15 @@ Use ordinary language or name a lane, such as `hotfix`, `feature`, `update` or `
 
 ## Start a session
 
+Describe the outcome in your own words. Heman Dev will infer the lane.
+Its rule is **Continue by default** within the approved scope. Existing
+approvals carry forward when you resume the same job. Ask for a pause
+at any stage if you want to review it first.
+
 | Say | What happens |
 | --- | --- |
 | “The save button stopped working. Fix it.” | Start a hotfix. Reproduce the failure, write a failing test, and verify the smallest fix. |
-| “Add offline search.” | Start a feature. Write the spec for approval, then prepare the implementation plan. |
+| “Add offline search.” | Start a feature. Write the spec and plan, honoring any required approvals. |
 | “Where are we?” | Report the current phase and blockers. |
 | “Ship it.” | Run the delivery checks and open a pull request. |
 
@@ -47,4 +52,4 @@ and the [migration guide](../../docs/migration-v3.md) for existing v2 sessions.
 
 ## Autonomous delivery
 
-Say “Implement this bounded feature autonomously, including eligible merge” to authorize the delivery lifecycle once. See [delivery policy](references/autonomous-delivery.md). Sensitive changes, missing independent review or missing trusted enforcement stop automatic merge. Interactive remains the default.
+Say “Implement this bounded feature autonomously, including eligible merge” to authorize the delivery lifecycle once. See [delivery policy](references/autonomous-delivery.md). Sensitive changes, missing independent review or missing trusted enforcement stop automatic merge. A request to build alone authorizes neither publication nor merge.

@@ -147,3 +147,92 @@ def test_host_cleanup_resumes_after_host_workspace_retirement(repo):
     cleanup_local(repo, state, merged, lambda: None)
     assert state["phase"] == "complete"
     assert git(repo, "branch", "--list") == "* trunk"
+
+
+@pytest.mark.parametrize("outcome", ["merged", "open", "moved", "active", "host", "offline"])
+def test_reconcile_github_merge(repo, monkeypatch, outcome):
+    import cleanup
+    import session
+
+    state = call(repo, "start", "hotfix", "direct")
+    workspace = Path(state["workspace"])
+    tip = git(workspace, "rev-parse", "HEAD")
+    root = repo / ".git" / "heman-dev"
+    path = root / state["id"] / "state.json"
+    state.update(phase="shipped", pr={"number": 5, "repository": "test/project", "head": tip})
+    if outcome == "host":
+        state["ownership"] = "host"
+    session.save(path, state)
+
+    def provider(*args):
+        if outcome == "offline":
+            raise ValueError("unavailable")
+        return {"merged": outcome != "open", "head": "a"*40 if outcome == "moved" else tip,
+                "branch": state["branch"]}
+
+    deleted = []
+    monkeypatch.setattr(cleanup, "github_repository", lambda repo: "test/project")
+    monkeypatch.setattr(cleanup, "github_pr", provider)
+    monkeypatch.setattr(cleanup, "delete_remote_branch", lambda *args: deleted.append(args))
+    monkeypatch.setattr(session, "refresh_origin", lambda repo: None)
+    active = workspace if outcome == "active" else repo
+    result = session.reconcile(root, active)
+    assert result[state["id"]] == {"merged": "complete", "open": "pending",
+                                   "active": "active"}.get(outcome, "blocked")
+    assert workspace.exists() == (outcome != "merged")
+    assert bool(deleted) == (outcome == "merged")
+    if outcome == "merged":
+        assert session.reconcile(root, repo) == {}
+
+
+def test_only_coding_starts_reconcile(repo):
+    root = repo / ".git" / "heman-dev"
+    journal = root / ("a" * 32)
+    journal.mkdir(parents=True)
+    (journal / "state.json").write_text("{}")
+    import subprocess
+
+    for lane in ("chat", "review", "audit", "update"):
+        args = [sys.executable, str(CLI), "start", lane]
+        if lane == "update":
+            args.append("migration")
+        result = subprocess.run(args, cwd=repo, capture_output=True, text=True, check=True)
+        assert ("blocked" in result.stderr) == (lane == "update")
+
+
+@pytest.mark.parametrize("field,value", [
+    ("id", "mismatch"), ("ownership", "unexpected"), ("branch", "trunk"),
+    ("repo", "/another/repository"), ("phase", "build"),
+])
+def test_reconcile_rejects_unrelated_records(repo, monkeypatch, field, value):
+    import session
+
+    state = call(repo, "start", "hotfix", "unrelated")
+    root = repo / ".git" / "heman-dev"
+    path = root / state["id"] / "state.json"
+    state.update(phase="shipped", pr={"number": 1, "head": state["base_commit"]})
+    state[field] = value
+    session.save(path, state)
+    monkeypatch.setattr(session, "cleanup_pr", lambda *a, **kw: pytest.fail("unsafe cleanup"))
+    result = session.reconcile(root, repo)
+    assert result == ({} if field == "phase" else {path.parent.name: "blocked"})
+
+
+@pytest.mark.parametrize("problem", ["nested", "oversize", "fifo"])
+def test_bad_journal_cannot_stall_coding_start(repo, problem):
+    import os
+    import subprocess
+
+    journal = repo / ".git" / "heman-dev" / ("b" * 32)
+    journal.mkdir(parents=True)
+    path = journal / "state.json"
+    if problem == "fifo":
+        os.mkfifo(path)
+    elif problem == "oversize":
+        path.write_text('{"phase":"build"}' + " " * (1024 * 1024))
+    else:
+        path.write_text("[" * 20000 + "]" * 20000)
+    result = subprocess.run([sys.executable, str(CLI), "start", "update", "safe"],
+                            cwd=repo, timeout=5, capture_output=True, text=True)
+    assert result.returncode == 0
+    assert "blocked" in result.stderr
