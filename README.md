@@ -163,6 +163,34 @@ a project-specific default. Say what you want in plain language or invoke
 `$heman-dev` explicitly. Install from a checkout you keep updated so the
 linked skill follows that checkout.
 
+For automatic checks in existing Codex conversations, add this instruction
+to `~/.codex/AGENTS.md` alongside your existing workflow rules. The installer
+leaves that file alone. Replace any previous freshness block.
+
+> At the start of each repository turn, including read-only follow-ups,
+> silently check heman-dev. Before using a specialist, do the same for it.
+> Use the trusted SKILL.md path selected by the host for this workspace.
+> Never assume a default installation or substitute another copy.
+>
+> Check each file once per turn using local SHA-256. Reuse a global check
+> only for the same selected file. Compare its resolved path and digest
+> with the last loaded pair in this chat. If missing or changed, or if the
+> instructions fell out of context, read the full file before applying it.
+> Otherwise reuse the loaded guidance.
+>
+> Before relying on referenced guidance, including nested references,
+> check each applicable trusted local file independently by the same rule,
+> even if SKILL.md is unchanged. Resolve relative links from the referring
+> file. Follow only the current instructions and skip obsolete references.
+> Keep digests in context only. Use no network, cache files or progress
+> messages. If a required path is ambiguous or unreadable, explain the
+> impact and pause affected work.
+>
+> Preserve the task, branch, progress and approval scope.
+
+This checks local files only. It depends on the client loading the global
+instructions and may show a command in the activity log.
+
 ## Still ahead
 
 Tracked in [docs/backlog.md](docs/backlog.md).
