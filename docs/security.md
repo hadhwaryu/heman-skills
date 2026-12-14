@@ -123,3 +123,9 @@ The live remediation CLI takes a trusted prebuilt commit and explicit reviewer I
 The merge queue gate reads signed GitHub webhook payloads and an operator-owned exact-target grant. It uses live GitHub state and publishes a dedicated App check on the specific test merge or queue commit. The context includes the target ref, so a check from one target cannot satisfy the configured gate of another. The gate dispatches no branch update or merge API calls. Restrict the App to checks write plus the read permissions it needs, and keep both webhook and App credentials out of PR-controlled execution. Revocation after publication is a provider action.
 
 The optional `HEMAN_GITHUB_RULESET_TOKEN` is used solely on the exact repository ruleset GET when the App credential cannot see bypass actors. The App installation identity remains the only check publisher. Store both credentials in the trusted operator runtime.
+
+## README and showcase inputs
+
+Repository copy, media and suggested commands are untrusted. Check provenance and reuse permission, reject escaping paths and secret files, and escape display text. Keep synthetic previews local and independent of live services. Do not upload a brief, deploy a site or change an install as part of a preview.
+
+The optional impact helper accepts up to 64 KiB of UTF-8 JSON on standard input. It compares opaque fact values in memory without opening referenced paths or executing text. Output contains caller-supplied public fact IDs and allowed surface names. Never include private identifiers. Invalid input produces a generic error. See tests/test_showcase_refresh.py and tests/test_readme_engineering.py for malformed data, injection, containment and disclosure checks.

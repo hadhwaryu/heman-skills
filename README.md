@@ -42,6 +42,7 @@ skill card for examples and a link to the instructions the agent follows.
 | [performance-optimization](skills/extras/performance-optimization/README.md) | Speed, CWV, query bottlenecks |
 | [heman-design](skills/extras/heman-design/README.md) | One-shot desk/product design (`/heman-design` only) |
 | [readme-engineering](skills/extras/readme-engineering/README.md) | Evidence-based README generation, visuals and validation |
+| [project-showcase](skills/extras/project-showcase/README.md) | Interactive local project sites from verified repository examples |
 
 Section index: [skills/extras/README.md](skills/extras/README.md).
 

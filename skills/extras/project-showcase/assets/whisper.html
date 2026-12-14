@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Heman Whisper · A sentence on your Mac</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #f8f8ef; --ink: #10362f; --muted: #445e56;
+      --accent: #08674e; --rule: #afc7bb; --mint: #a6efc9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0c211e; --ink: #eff8ef; --muted: #bfd2ca;
+        --accent: #93edc3; --rule: #42645b;
+      }
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: auto; width: min(90%, 70rem); background: var(--paper);
+      color: var(--ink); font: 1.06rem/1.55 system-ui, sans-serif;
+    }
+    a { color: var(--accent); text-underline-offset: .25em; font-weight: 650 }
+    a:focus-visible { outline: .18rem solid currentColor; outline-offset: .35rem }
+    header, .brand { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap }
+    header { justify-content: space-between; padding: 1.3rem 0; border-bottom: 1px solid var(--rule) }
+    .brand { font-weight: 750; font-size: 1.18rem; letter-spacing: -.035em }
+    .brand svg { color: var(--accent); width: 2.1rem }
+    .spread { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 6%; padding: clamp(2rem,6vw,5rem) 0 }
+    h1, h2, blockquote { font-family: Georgia, serif; font-weight: 400; margin: 0; text-wrap: balance }
+    h1 { font-size: clamp(3rem,6vw,5.35rem); line-height: 1; letter-spacing: -.055em }
+    h2 { font-size: clamp(2rem,4vw,3rem); line-height: 1.1; letter-spacing: -.04em }
+    em { color: var(--accent) }
+    p, li, footer { color: var(--muted) }
+    .intro p { max-width: 42ch; margin: 1.4rem 0 }
+    .eyebrow, legend { font: 700 .82rem/1.5 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em }
+    .intro .eyebrow { color: var(--accent); margin-top: 0 }
+    .studio { border-radius: 1.4rem; background: #103d35; color: #fffef6; padding: clamp(1.25rem,3vw,2.5rem); border: 1px solid #477467 }
+    .studio p { color: #d3e8db; font-size: .94rem; margin-bottom: 0 }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0 }
+    legend { color: var(--mint); padding: 0; margin-bottom: 1rem }
+    input { width: 1.1rem; height: 1.1rem; margin: 0 .25rem 0 0; vertical-align: middle; accent-color: var(--mint) }
+    label { display: inline-block; cursor: pointer; padding: .5rem .35rem; font-weight: 650 }
+    label:first-of-type { margin-right: 1.2rem }
+    input:checked + label { color: var(--mint); text-decoration: underline; text-underline-offset: .35rem }
+    input:focus-visible + label { outline: 2px solid #ffdf93; border-radius: .25rem }
+    .wave { width: 100%; display: block; margin: 1.3rem auto; color: var(--mint) }
+    blockquote { line-height: 1.32; font-size: clamp(1.45rem,2.3vw,1.85rem); letter-spacing: -.015em }
+    mark { color: #fff0bf; background: transparent; border-bottom: 1px dotted }
+    #raw:checked ~ .smart, #smart:checked ~ .raw { display: none }
+    #setup { border-block: 1px solid var(--rule); padding-block: 2.5rem }
+    ol { padding: 0; display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; list-style-position: inside }
+    li::marker { color: var(--accent); font-weight: bold }
+    strong { color: var(--ink) }
+    footer { font-size: .91rem; padding: 1.5rem 0 2.5rem }
+    @media (max-width: 48rem) {
+      .spread, ol { grid-template-columns: 1fr; gap: 1.5rem }
+      .intro p { max-width: none }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M3 16v4m7-11v18m8-24v30m8-22v14m7-10v6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      Heman Whisper
+    </span>
+    <a href="#setup">Mac setup ↓</a>
+  </header>
+  <main>
+    <div class="spread">
+      <section class="intro">
+        <p class="eyebrow">Apple silicon · Source beta</p>
+        <h1>Say it once.<br><em>See it in print.</em></h1>
+        <p>Dictate into the app you’re using. Heman Whisper recognizes speech locally on your Mac and inserts text where your cursor is.</p>
+        <p><strong>Compare the same recording.</strong> Switch between Raw and Smart to see what changes. This offline example uses sample text and needs no microphone, permissions or downloads.</p>
+        <a href="#setup">Try your first sentence ↓</a>
+      </section>
+      <div class="studio">
+        <fieldset>
+          <legend>Simulated insertion</legend>
+          <input id="raw" type="radio" name="mode" checked>
+          <label for="raw">Raw</label>
+          <input id="smart" type="radio" name="mode">
+          <label for="smart">Smart</label>
+          <svg class="wave" viewBox="0 0 440 72" aria-hidden="true">
+            <path d="M5 35v2m10-5v8m10-14v20m10-27v34m10-24v14m10-27v40m10-49v58m10-43v28m10-23v18m10-13v8m10-6v4m10-11v18m10-22v26m10-36v46m10-28v10m10-17v24m10-29v34m10-22v10m10-7v4m10-6v8m10-15v22m10-42v62m10-55v48m10-36v24m10-13v2m10-7v12m10-24v36m10-43v50m10-34v18m10-14v10m10-7v4m10-11v18m10-21v24m10-33v42m10-29v16m10-13v10m10-18v26m10-35v44m10-39v34m10-21v8m10-11v14m10-10v6m10-4v2m10-2v2" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <div class="raw">
+            <blockquote><mark>Can you, can you</mark> explain how temporal handles retries? I think the timeout is 15 seconds, not 50.</blockquote>
+            <p>Raw keeps the recognizer’s wording, including the repeated opening.</p>
+          </div>
+          <div class="smart">
+            <blockquote><mark>Can you</mark> explain how Temporal handles retries? I think the timeout is 15 seconds, not 50.</blockquote>
+            <p>Smart removed the repetition and capitalized Temporal. Check names, numbers and negations before sending.</p>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+    <section id="setup">
+      <h2>A first sentence in TextEdit</h2>
+      <ol>
+        <li><strong>Build the app.</strong> The beta runs on Apple silicon Macs. Build from source using the project’s Mac guide. There’s no public installer yet.</li>
+        <li><strong>Set up dictation.</strong> Grant Microphone and Accessibility access. Choose and download a speech model for your language.</li>
+        <li><strong>Open a blank document.</strong> Hold Option + Space and say “Meet me at the library at three.” Release the keys and stay in the document until the text appears.</li>
+      </ol>
+      <p>Raw works without an account or Ollama. For optional Smart cleanup, run Ollama with a local cleanup model. If cleanup fails, the app falls back to the original transcript.</p>
+    </section>
+  </main>
+  <footer>This illustration uses a synthetic example from the Heman Whisper guide. It does not test native recording or paste. The project’s architecture notes preserve the original Archify diagram.</footer>
+</body>
+</html>
