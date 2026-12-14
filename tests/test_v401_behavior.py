@@ -270,3 +270,4 @@ def test_core_skill_requires_pr_evidence_before_personal_escalation():
     for term in ("REVIEW_REQUIRED", "session.py status", "required CI",
                  "operator", "receipt", "Refresh", "only when", "read-only"):
         assert term in section
+    assert "session.py next" not in section  # Takes the delivery writer lock.

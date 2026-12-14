@@ -285,9 +285,9 @@ job, publish a review, merge or clean up to answer one.
 
 1. Match the live repository, PR, target, base and submitted head to the
    original session. Use `session.py list` in the owning checkout, then
-   `session.py status ID` and `session.py next ID` where available. Check
-   scope, expiry, holds, review and phase. Today's preferences cannot
-   authorize an older PR.
+   `session.py status ID` where available. Avoid commands that take the
+   writer lock. Check scope, expiry, holds, review and phase. Today's preferences
+   cannot authorize an older PR.
 2. Inspect live required CI, protections, unresolved reviews and counted
    approvals for that revision. Name failed checks or conflicts. Report
    pending CI as pending, even if GitHub also requests review.
