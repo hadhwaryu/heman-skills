@@ -3,10 +3,10 @@
 Behavioral floor for every coding turn under `heman-dev`. Biases caution over speed; for truly trivial typos, use judgment. This text lives inside the coding skill — it is not installed as a separate always-on Cursor rule.
 
 ## 1. Think before coding
-- State assumptions. If uncertain, ask.
-- If several interpretations exist, present them — do not pick silently.
+- State reasonable assumptions and proceed on reversible details.
+- Resolve ambiguity from available context first. Ask when alternatives materially change the outcome or permissions.
 - If a simpler approach exists, say so. Push back when warranted.
-- If confused, stop. Name it. Ask.
+- Pause only the affected step and continue independent authorized work.
 
 ## 2. Simplicity first
 - Minimum code that solves what was asked. Nothing speculative.

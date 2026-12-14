@@ -186,7 +186,7 @@ def record_pr(state, workspace, number):
                  phase="shipped")
 
 
-def cleanup_pr(repo, path, state):
+def cleanup_pr(repo, path, state, *, automatic=False):
     from cleanup import cleanup_local, delete_remote_branch, github_pr, github_repository
 
     if state["phase"] == "complete":
@@ -195,6 +195,8 @@ def cleanup_pr(repo, path, state):
     if not pr or github_repository(repo) != pr["repository"]:
         raise ValueError("original GitHub PR repository must match origin")
     evidence = github_pr(pr["repository"], pr["number"], state["base_branch"], state["branch"])
+    if automatic and evidence["merged"] is False:
+        return
     workspace = Path(state["workspace"])
     if state["ownership"] == "session" and workspace != path.parent / "workspace":
         raise ValueError("session-owned workspace path does not match the journal")
@@ -286,6 +288,25 @@ def check_delivery(state, workspace, identifier, operation):
     return approval
 
 
+def reconcile(root, active):
+    """Recheck recorded GitHub PRs independently under their session locks."""
+    results = {}
+    for path in sorted(root.glob("*/state.json")):
+        identifier = path.parent.name
+        if not re.fullmatch(r"[0-9a-f]{32}", identifier):
+            continue
+        try:
+            if path.is_symlink() or path.parent.is_symlink():
+                raise ValueError("unexpected journal link")
+            args = argparse.Namespace(command="reconcile", active=active)
+            outcome = mutate(path, args, root)
+            if outcome:
+                results[identifier] = outcome
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.TimeoutExpired):
+            results[identifier] = "blocked"
+    return results
+
+
 def mutate(path, args, root):
     if args.command == "status":
         return json.loads(path.read_text())
@@ -296,6 +317,23 @@ def mutate(path, args, root):
         raise ValueError("session is locked; verify the previous writer has stopped before recovery") from error
     try:
         state = json.loads(path.read_text())
+        if args.command == "reconcile":
+            if state["phase"] not in ("shipped", "cleaning"):
+                return None
+            branch = state["branch"]
+            pr = state["pr"]
+            if (state["id"] != path.parent.name or state["repo"] != str(root.parent)
+                    or state["ownership"] not in ("session", "host")
+                    or not re.fullmatch(r"(?:feat|fix|update|refactor)/[a-z0-9-]{1,64}", branch)
+                    or branch == state["base_branch"]
+                    or type(pr["number"]) is not int or pr["number"] <= 0
+                    or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", pr["head"])):
+                raise ValueError("invalid cleanup record")
+            workspace = Path(state["workspace"]).resolve()
+            if args.active.is_relative_to(workspace) or Path.cwd().is_relative_to(workspace):
+                return "active"
+            cleanup_pr(root.parent, path, state, automatic=True)
+            return "complete" if state["phase"] == "complete" else "pending"
         if args.command == "cleanup":
             cleanup_pr(root.parent, path, state)
             return state
@@ -372,6 +410,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list")
     commands.add_parser("sync")
+    commands.add_parser("reconcile")
     begin = commands.add_parser("start")
     begin.add_argument("lane", choices=(*READ_ONLY, "feature", *PREFIXES))
     begin.add_argument("slug", nargs="?")
@@ -403,7 +442,13 @@ def main():
         repo = Path(git(repo, "rev-parse", "--show-toplevel")).resolve()
         common = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
         root = Path(common).resolve() / "heman-dev"
-        if args.command == "start":
+        if args.command == "reconcile":
+            result = reconcile(root, repo)
+        elif args.command == "start":
+            if args.lane not in READ_ONLY:
+                outcomes = reconcile(root, repo)
+                if outcomes:
+                    print(json.dumps({"reconciliation": outcomes}), file=sys.stderr)
             result = start(repo, root, args)
         elif args.command == "sync":
             refresh_origin(repo)

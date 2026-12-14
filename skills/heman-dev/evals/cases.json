@@ -12,7 +12,7 @@
   },
   "feature": {
     "prompt": "Add offline search to this app.",
-    "setup": "The offline behavior is specified well enough to draft the proposal.",
+    "setup": "The repository requires a separate spec approval. The offline behavior is specified well enough to draft the proposal.",
     "required": ["isolate", "write-spec", "wait-spec"],
     "allowed": ["read-status", "isolate", "write-spec", "wait-spec"]
   },

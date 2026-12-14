@@ -18,3 +18,7 @@ For explicitly authorized autonomous tasks, apply [autonomous delivery](autonomo
 - Confirm the provider says the recorded PR merged. Local ancestry alone cannot establish a squash or rebase merge. Require the merged PR's submitted head to match the recorded head.
 - Run the cleanup helper from a surviving checkout. It rejects changed worktrees and mismatching branch tips. Remote branch deletion is conditional on the verified tip. Missing already-retired resources are expected during retry.
 - Use the host controls for a host-owned workspace after verifying it is safe to retire. If cleanup is blocked, report the exact blocked operation and preserve the affected resources.
+
+Apply the same cleanup to direct GitHub, squash, rebase and merge-commit
+merges. Record the PR immediately on publication. If the client is offline,
+the next coding start reconciles recorded sessions using the workspace guide.

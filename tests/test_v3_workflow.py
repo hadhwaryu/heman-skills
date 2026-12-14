@@ -156,3 +156,22 @@ def test_text_phase_headers():
         assert old not in progress + final
     for asset in ("avatar.png", "status.png"):
         assert not (CORE / "assets" / asset).exists()
+
+
+def test_natural_language_routing_and_scoped_continuation():
+    core = " ".join((CORE / "SKILL.md").read_text().split())
+    for intent, lane in [
+        ("Restore broken behavior", "hotfix"),
+        ("Add a capability", "feature"),
+        ("Change existing behavior", "update"),
+        ("Refactor without changing behavior", "cleanup"),
+    ]:
+        assert f"{intent} | `{lane}`" in core
+    assert "Reuse valid approvals across follow-ups" in core
+    assert "Publication and merge each require explicit authorization" in core
+    assert "Honor repository approval requirements" in core
+    for name in ("SKILL.md", "README.md", "references/autonomous-delivery.md"):
+        text = (CORE / name).read_text()
+        assert "Continue by default" in text
+        assert "Interactive is the default" not in text
+        assert "Interactive remains the default" not in text
