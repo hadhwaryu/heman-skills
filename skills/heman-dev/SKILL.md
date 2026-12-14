@@ -79,7 +79,17 @@ approval scope or skip newly required safeguards during a refresh.
 
 ## Delivery modes
 
-Interactive is the default. Explicit bounded authorization for autonomous delivery may cover spec, plan, implementation, publication and eligible merge in one request. Record scope and authorization in the session plan. Strict mode overrides autonomous mode for sensitive or unknown-risk changes. Follow [autonomous delivery](references/autonomous-delivery.md); if any required enforcement or independent review is unavailable, stop before shipping and merge. Never treat a generic continuation as new authorization.
+Interactive is the default. Explicit bounded authorization for autonomous delivery may cover spec, plan, implementation, publication and eligible merge in one request. Record scope and authorization in the session plan. Strict mode overrides autonomous mode for sensitive or unknown-risk changes. Follow [autonomous delivery](references/autonomous-delivery.md); if required publication enforcement or independent review is unavailable, stop before shipping and merge. A missing merge-only control blocks automated merge. Never treat a generic continuation as new authorization.
+
+For a bounded task, “follow through and auto-merge” or equivalent explicit
+language authorizes publication, in-scope fixes and eligible merge. Capture
+that intent immediately using the autonomous delivery guide, before the
+first verification transition. Honor narrower instructions and exclusions.
+On resume and at each phase boundary, continue through authorized steps
+without asking again for `ship` or `merge`. A completed build or open PR
+is an intermediate result while authorized work remains. If a control
+blocks progress, name it and the action needed. Never request repeated
+consent to solve a technical or policy blocker.
 
 ## Workspace and execution
 
@@ -199,7 +209,7 @@ After merge and cleanup, give the PR and completion result.
 Show compact status when it helps. Use the same fully italicized line with a bold prefix as progress updates.
 When useful, append the lane and branch. Name the result or blocker and
 put the exact next approval phrase on its own line when required.
-Use a ready state when work has paused at a gate.
+Use a ready state when work has paused at a gate. The example below applies only when publication still needs permission.
 
 ```markdown
 _**Heman Dev · Build** — The parser handles empty input. All regression tests passed._

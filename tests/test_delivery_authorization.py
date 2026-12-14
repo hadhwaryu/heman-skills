@@ -88,3 +88,32 @@ def test_mismatched_origin_push_url_blocks_authorization(repo):
     state = start(repo)
     git(repo, "remote", "set-url", "--push", "origin", "https://github.com/example/other.git")
     assert "fetch and push" in authorize(repo, state, "--operation", "publish", success=False)
+
+
+def test_documented_follow_through_grant_survives_phase_changes(repo):
+    import shlex
+
+    core = Path(__file__).resolve().parents[1] / "skills/heman-dev"
+    guide = (core / "references/autonomous-delivery.md").read_text()
+    example = next(line for line in guide.splitlines()
+                   if line.startswith("session.py authorize-delivery "))
+    state = start(repo)
+    identifier = state["id"]
+    _, command, session, *options = shlex.split(example)
+    assert (command, session) == ("authorize-delivery", "SESSION")
+    grant = call(repo, command, identifier, *options)["delivery_authorization"]
+    assert grant["scope"] == "Fix issue 7"
+    assert call(repo, "resume", identifier)["delivery_authorization"] == grant
+    call(repo, "transition", identifier, "verify")
+    assert call(repo, "check-delivery", identifier, "publish") == grant
+    current = json.loads(journal(state).read_text())
+    current["phase"] = "shipped"
+    for pr in (None, {"number": 7, "head": "b" * 40, "repository": "example/project"}):
+        current["pr"] = pr
+        journal(state).write_text(json.dumps(current))
+        for operation in ("remediate", "merge-request"):
+            result = call(repo, "check-delivery", identifier, operation, success=bool(pr))
+            if pr:
+                assert result == {**grant, "pull_request": pr}
+            else:
+                assert "pull request" in result

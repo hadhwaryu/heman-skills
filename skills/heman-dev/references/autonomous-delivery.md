@@ -2,6 +2,47 @@
 
 Interactive remains the default unless the user explicitly authorizes autonomous delivery for a bounded task. Strict mode overrides autonomous mode for sensitive changes. Record the approved scope, repository, base, permitted operations and merge authorization with the installed session helper. Validate the grant with `check-delivery` on resume and before each operation. Never infer authorization from a bare continue.
 
+## Capture once and continue
+
+Use the user's request and approved scope. A question about auto-merge,
+a generic “follow through”, or build approval alone grants no merge authority.
+For “Fix issue 7, follow through and auto-merge”, record the scope and
+operations in the plan and run the installed helper as soon as the session
+exists in spec, plan or build, before it has ever entered verify. Replace
+SESSION and the example scope with the actual identifier and bounded task.
+
+```sh
+session.py authorize-delivery SESSION --mode autonomous --scope 'Fix issue 7' --operation publish --operation remediate --eligible-merge
+```
+
+Omit every operation outside the request, including `--eligible-merge`
+unless explicitly authorized. Keep the default 24-hour expiry unless a
+different permitted duration was agreed. Never overwrite an existing
+grant, backdate it, or reset verification to add one. If late, expired or
+mismatched, stop automatic operations and explain the specific recovery
+needed. Preserve the work and any valid approvals.
+
+On resume inspect session status, scope, expiry and current phase. Run
+`session.py check-delivery SESSION OPERATION` before each permitted
+operation in its valid phase. Use the actual session ID and operation.
+
+1. In verify, check `publish` before push and PR creation. Apply all ship
+   gates. Record the matching PR with `record-pr` and follow CI and review.
+2. In shipped, check `remediate` before in-scope fixes. Verify the recorded
+   PR and live head. Transition from shipped to build for fixes and back
+   to verify for publication. Follow the review loop below, recheck publication
+   authority and record the replacement head before continuing.
+3. In shipped, check `merge-request` against the current PR. A valid grant
+   establishes user intent only. Apply the server and human gates below.
+   If human action is mandatory, report the PR, evidence and exact reason
+   once. Do not prompt for another merge command. After confirmed merge
+   follow the ship guide for cleanup.
+
+Evaluate publication and merge prerequisites separately. A missing
+merge-only control blocks automated merge. Continue all earlier authorized
+work whose own required controls are satisfied. Never bypass a required
+ship check or substitute GitHub auto-merge for trusted enforcement.
+
 ## Execution
 
 1. Inspect repository instructions, baseline CI and existing protections. Write a scoped spec and plan; explicit one-time authorization can cover both when requirements are clear. Escalate material scope changes.
