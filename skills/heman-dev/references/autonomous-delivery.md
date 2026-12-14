@@ -23,6 +23,9 @@ session.py start hotfix issue-7 --scope 'Fix issue 7' --operation publish --oper
 session.py next SESSION
 ```
 
+Pass `--hours N` at start for an agreed duration of 1 to 168 whole hours.
+The default is 24 hours. Never round a shorter authorization up. If the
+limit cannot be represented, use direct instructions within the time limit.
 For publication alone pass only the scope and `--operation publish`. For local
 work omit all delivery options. The same options work with feature, update
 and cleanup. A feature promotion retains the grant. The helper does not
@@ -32,7 +35,7 @@ interpret user text, perform review or make delivery writes on GitHub.
 | --- | --- |
 | spec, plan, build | Follow lane rules. Reuse approved scope and honor required gates. |
 | review-for-publication | Verify, commit, obtain independent review, check publication authority, push and record the matching PR. |
-| monitor-pr | Follow checks and findings. Only remediate with permission. Stop after the requested PR outcome. |
+| monitor-pr | Follow checks and findings even after direct shipping. Only remediate with permission. Check any direct merge instruction against the ship gates. |
 | monitor-and-check-merge | Follow the PR, check merge authority, live target, head, review and enforcement. Confirm the provider result before cleanup. |
 | check-direct-instructions | Recheck the conversation. A direct ship request after verification goes through the normal ship procedure. Without authorization report the local result. |
 

@@ -81,7 +81,7 @@ def base_ref(repo, explicit):
 
 
 def start(repo, root, args):
-    requested = args.scope is not None or bool(args.operation) or args.eligible_merge
+    requested = args.scope is not None or args.hours is not None or args.operation or args.eligible_merge
     if requested and (args.lane in READ_ONLY or not args.scope or "publish" not in args.operation):
         raise ValueError("start delivery requires a coding lane, bounded scope and publish operation")
     if args.lane in READ_ONLY:
@@ -112,6 +112,8 @@ def start(repo, root, args):
         plan_approved=False, pr=None, cleanup="pending",
     )
     if requested:
+        if args.hours is None:
+            args.hours = 24
         state["delivery_authorization"] = authorize_delivery(
             {**state, "phase": initial_phase(args.lane)}, repo, args
         )
@@ -307,21 +309,26 @@ def next_checkpoint(state, workspace, identifier):
     phase = state["phase"]
     if phase not in {"spec", "plan", "build", "verify", "shipped"}:
         raise ValueError("resume or reconcile the session before checking delivery")
-    if "delivery_authorization" not in state:
-        return {"phase": phase, "next": "check-direct-instructions"}
-    approval = validated_grant(state, workspace, identifier)
-    operations = approval["operations"]
-    action = phase
+    result = {"phase": phase, "next": phase}
+    operations = []
+    if "delivery_authorization" in state:
+        approval = validated_grant(state, workspace, identifier)
+        operations = approval["operations"]
+        result.update(scope=approval["scope"], operations=operations)
     if phase == "verify":
-        action = "review-for-publication" if "publish" in operations else "check-direct-instructions"
+        result["next"] = ("review-for-publication" if "publish" in operations
+                          else "check-direct-instructions")
     elif phase == "shipped":
+        from cleanup import github_repository
+
         pr = state["pr"]
-        if (not isinstance(pr, dict) or pr.get("repository") != approval["repository"]
+        if (not isinstance(pr, dict) or pr.get("repository") != github_repository(workspace)
                 or type(pr.get("number")) is not int or pr["number"] < 1
                 or pr.get("head") != git(workspace, "rev-parse", "HEAD")):
             raise ValueError("recorded pull request and local head must match")
-        action = "monitor-and-check-merge" if approval["eligible_merge"] else "monitor-pr"
-    return {"phase": phase, "next": action, "scope": approval["scope"], "operations": operations}
+        result["next"] = ("monitor-and-check-merge" if "merge-request" in operations
+                          else "monitor-pr")
+    return result
 
 
 def read_journal(path):
@@ -476,7 +483,8 @@ def main():
     begin.add_argument("--scope")
     begin.add_argument("--operation", action="append", choices=("publish", "remediate"), default=[])
     begin.add_argument("--eligible-merge", action="store_true")
-    begin.set_defaults(mode="autonomous", hours=24)
+    begin.add_argument("--hours", type=int)
+    begin.set_defaults(mode="autonomous")
     for name in ("status", "next", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup", "authorize-delivery", "check-delivery"):
         command = commands.add_parser(name)
         command.add_argument("id")

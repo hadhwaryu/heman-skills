@@ -186,3 +186,40 @@ def test_publication_guide_preserves_direct_requests():
     assert "standing instruction" in text
     assert "direct ship" in text
     assert "No publishing or merging" not in text
+
+
+def test_direct_ship_after_verification_tracks_pr_without_grant(repo, monkeypatch, tmp_path):
+    import os
+
+    state = start(repo)
+    sid = state["id"]
+    assert call(repo, "next", sid)["next"] == "build"
+    call(repo, "transition", sid, "verify")
+    assert call(repo, "next", sid)["next"] == "check-direct-instructions"
+    gh = tmp_path / "gh"
+    pr = dict(number=4, state="OPEN", baseRefName="trunk", headRefName=state["branch"],
+              headRefOid=state["base_commit"], isCrossRepository=False)
+    gh.write_text("#!/bin/sh\necho '" + json.dumps(pr) + "'\n")
+    gh.chmod(0o700)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    call(repo, "record-pr", sid, "4")
+    call(repo, "resume", sid)
+    assert call(repo, "next", sid) == {"phase": "shipped", "next": "monitor-pr"}
+    call(repo, "check-delivery", sid, "merge-request", success=False)
+    git(repo, "remote", "set-url", "origin", "https://github.com/example/other.git")
+    call(repo, "next", sid, success=False)
+    git(repo, "remote", "set-url", "origin", "https://github.com/example/project.git")
+    git(state["workspace"], "-c", "user.name=Test", "-c", "user.email=test@example.org",
+        "commit", "--allow-empty", "-m", "different head")
+    assert "head" in call(repo, "next", sid, success=False)
+
+
+def test_start_preserves_requested_expiry(repo):
+    git(repo, "remote", "add", "origin", "https://github.com/example/project.git")
+    args = ("start", "update", "cache", "--base", "trunk", "--scope", "Fix cache",
+            "--operation", "publish", "--hours")
+    for hours in ("0", "169"):
+        call(repo, *args, hours, success=False)
+        assert not (repo / ".git/heman-dev").exists()
+    grant = call(repo, *args, "1")["delivery_authorization"]
+    assert grant["expires_at"] - grant["issued_at"] == 3600
