@@ -117,3 +117,72 @@ def test_documented_follow_through_grant_survives_phase_changes(repo):
                 assert result == {**grant, "pull_request": pr}
             else:
                 assert "pull request" in result
+
+
+@pytest.mark.parametrize("lane", ["feature", "update", "cleanup", "hotfix"])
+def test_start_tracks_delivery_across_lanes(repo, lane):
+    git(repo, "remote", "add", "origin", "https://github.com/example/project.git")
+    state = call(repo, "start", lane, "cache", "--base", "trunk",
+                 "--scope", "Handle empty cache", "--operation", "publish",
+                 "--operation", "remediate", "--eligible-merge")
+    sid = state["id"]
+    assert state["delivery_authorization"]["operations"] == ["merge-request", "publish", "remediate"]
+    if lane == "feature":
+        call(repo, "approve-spec", sid, "cache")
+    if lane != "hotfix":
+        call(repo, "transition", sid, "build")
+    call(repo, "transition", sid, "verify")
+    call(repo, "resume", sid)
+    assert call(repo, "next", sid)["next"] == "review-for-publication"
+    current = json.loads(journal(state).read_text())
+    current.update(phase="shipped", pr=dict(number=2, head=state["base_commit"], repository="example/project"))
+    journal(state).write_text(json.dumps(current))
+    assert call(repo, "next", sid)["next"] == "monitor-and-check-merge"
+    current["pr"]["head"] = "b" * 40
+    journal(state).write_text(json.dumps(current))
+    assert "head" in call(repo, "next", sid, success=False)
+
+
+@pytest.mark.parametrize("args", [
+    ("update", "cache", "--operation", "publish"),
+    ("feature", "--scope", "Only scope"),
+    ("review", "--scope", "Review", "--eligible-merge"),
+    ("hotfix", "cache", "--scope", "Fix", "--operation", "remediate"),
+    ("cleanup", "cache", "--scope", "Clean", "--eligible-merge"),
+])
+def test_invalid_start_delivery_leaves_no_session(repo, args):
+    call(repo, "start", *args, success=False)
+    assert not (repo / ".git/heman-dev").exists()
+
+
+def test_next_distinguishes_local_and_publish_only(repo):
+    state = start(repo)
+    sid = state["id"]
+    call(repo, "transition", sid, "verify")
+    assert call(repo, "next", sid)["next"] == "check-direct-instructions"
+    state = call(repo, "start", "hotfix", "second", "--base", "trunk",
+                 "--scope", "Fix issue 2", "--operation", "publish")
+    sid = state["id"]
+    state.update(phase="shipped", pr=dict(number=2, head=state["base_commit"], repository="example/project"))
+    journal(state).write_text(json.dumps(state))
+    assert call(repo, "next", sid)["next"] == "monitor-pr"
+    state["delivery_authorization"]["expires_at"] = 1
+    journal(state).write_text(json.dumps(state))
+    assert "expired" in call(repo, "next", sid, success=False)
+
+
+def test_start_rejects_mismatched_remote_before_creating_workspace(repo):
+    git(repo, "remote", "add", "origin", "https://github.com/example/project.git")
+    git(repo, "remote", "set-url", "--push", "origin", "https://github.com/example/other.git")
+    assert "fetch and push" in call(repo, "start", "update", "cache", "--base", "trunk",
+                                    "--scope", "Fix cache", "--operation", "publish", success=False)
+    assert not (repo / ".git/heman-dev").exists()
+
+
+def test_publication_guide_preserves_direct_requests():
+    core = Path(__file__).resolve().parents[1] / "skills/heman-dev"
+    text = (core / "SKILL.md").read_text()
+    assert "session.py next" in text
+    assert "standing instruction" in text
+    assert "direct ship" in text
+    assert "No publishing or merging" not in text

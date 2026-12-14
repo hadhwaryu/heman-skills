@@ -111,6 +111,17 @@ The skill requires explicit invocation and uses the verified upstream revision.
 External hosting and PR attachments require separate authorization. Regression
 coverage is in `tests/security/test_archify_snapshot.py`.
 
+## Delivery intent and checkpoints
+
+The installed session helper accepts a bounded non-secret scope and explicit
+operation flags at coding start. Only the lead maps direct user authorization
+or matching trusted host instructions to those flags. Never paste credentials,
+raw transcripts or untrusted issue text into the scope. The grant uses the
+existing private journal and expiry. The `next` output contains scope and
+operations for the lead. Keep it local. It cannot approve a push or merge.
+Tests in `tests/test_delivery_authorization.py` cover incomplete flags,
+origin changes, stale heads, expiry, read-only requests and branch promotion.
+
 ## V3.1 delivery boundaries
 
 - Repository inventory and dashboards accept explicit repository names and read GitHub metadata with bounded requests. Missing protection evidence is reported as unavailable. Configuration previews issue GET requests only.

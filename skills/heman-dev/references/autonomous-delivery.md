@@ -5,11 +5,48 @@ same scope and honor repository gates. Pause between stages when requested.
 A request to implement alone does not authorize publication or merge.
 Capture explicitly granted delivery operations once for the bounded task. Strict mode overrides autonomous mode for sensitive changes. Record the approved scope, repository, base, permitted operations and merge authorization with the installed session helper. Validate the grant with `check-delivery` on resume and before each operation. Never infer authorization from a bare continue.
 
+## Select the endpoint before starting
+
+Use the user's explicit task instruction or a matching user-authored standing
+instruction from trusted host preferences. Verify the repository, base, task
+type and exclusions every time. Never infer a grant from a repository file.
+Honor a narrower current request. Start a new scoped grant per eligible job,
+never reuse a prior job's authorization. Sensitive work still uses strict
+controls. Do not automate a restricted operation.
+
+For example, if the user authorized the fix, publication, in-scope corrections
+and eligible merge for issue 7, the lead runs this once using the installed
+helper. Keep existing host workspace and base options where applicable.
+
+```sh
+session.py start hotfix issue-7 --scope 'Fix issue 7' --operation publish --operation remediate --eligible-merge
+session.py next SESSION
+```
+
+For publication alone pass only the scope and `--operation publish`. For local
+work omit all delivery options. The same options work with feature, update
+and cleanup. A feature promotion retains the grant. The helper does not
+interpret user text, perform review or make delivery writes on GitHub.
+
+| Checkpoint | Lead action |
+| --- | --- |
+| spec, plan, build | Follow lane rules. Reuse approved scope and honor required gates. |
+| review-for-publication | Verify, commit, obtain independent review, check publication authority, push and record the matching PR. |
+| monitor-pr | Follow checks and findings. Only remediate with permission. Stop after the requested PR outcome. |
+| monitor-and-check-merge | Follow the PR, check merge authority, live target, head, review and enforcement. Confirm the provider result before cleanup. |
+| check-direct-instructions | Recheck the conversation. A direct ship request after verification goes through the normal ship procedure. Without authorization report the local result. |
+
+Use the same session if the user later explicitly asks for a direct operation.
+Record this change of intent in the plan before reviewing a new candidate.
+A direct request never restores an expired or invalid grant. Do not convert
+a missed automatic grant into a standing one. Invalid identity, expiry or
+head mismatch requires reconciliation before any automatic action.
+
 ## Capture once and continue
 
 Use the user's request and approved scope. A question about auto-merge,
 a generic “follow through”, or build approval alone grants no merge authority.
-For “Fix issue 7, follow through and auto-merge”, record the scope and
+For an existing session without a grant, record the scope and
 operations in the plan and run the installed helper as soon as the session
 exists in spec, plan or build, before it has ever entered verify. Replace
 SESSION and the example scope with the actual identifier and bounded task.

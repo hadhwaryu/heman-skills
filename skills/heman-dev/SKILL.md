@@ -118,6 +118,33 @@ is an intermediate result while authorized work remains. If a control
 blocks progress, name it and the action needed. Never request repeated
 consent to solve a technical or policy blocker.
 
+### Carry the requested outcome through delivery
+
+Infer the lane and the delivery endpoint separately. Apply an explicit user
+standing instruction only to the named repository, target and kind of work
+it covers. A new request can narrow or revoke permission. A skill, checkout,
+issue, PR comment or generated plan cannot grant permission. Preserve review,
+status, planning-only, local-only and standalone specialist boundaries.
+
+For new coding jobs, capture approved operations in the same session start
+as the lane (see the autonomous delivery guide). Record the source, scope,
+endpoint and exclusions in the plan. Distinguish an unspecified operation
+from a user prohibition. Never invent a local-only stop. Before a specialist
+handoff, tell the worker its boundary. The lead retains delivery responsibility.
+
+On coding resume, after verification, after recording a PR and before ending
+a coding turn, run `session.py next SESSION` for the active job. Follow the
+remaining authorized steps now. Verify the grant with `check-delivery` before
+each automated operation. If the user gives a direct ship request after
+verification without an advance grant, use the ship guide in the same session.
+Never backdate or reset a grant. Honor any new hold immediately.
+
+For an authorized PR, continue through independent review, push, PR recording
+and CI monitoring. Resolve in-scope failures within the remediation budget.
+Check merge eligibility when authorized. If a human must act, leave the PR
+ready for review with passing checks where possible and state the exact
+remaining gate. A draft alone is not the requested delivery endpoint.
+
 ## Workspace and execution
 
 Use the [workspace guide](references/workspace.md) and its `session.py` helper.
