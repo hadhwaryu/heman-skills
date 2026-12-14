@@ -278,3 +278,16 @@ publisher, permissions or production enforcement are provisioned here.
 Run test_install_watcher.py, test_watch_release.py and test_activation_flow.py
 under pytest for migration, failure handling, evidence rejection and a
 local Git queue simulation through verified release and session cleanup.
+
+## Native auto-merge evidence
+
+The installed Heman Dev helper reads repository settings, effective main rules
+and paginated open PRs targeting main through authenticated GitHub CLI GETs
+on github.com. Only fixed production names are enforced. The skills repository
+is report-only. The audit prints repository names, policy outcomes and numeric
+PR identifiers. It never prints provider responses, tokens or PR text.
+Queries time out after 30 seconds without retries. Reject responses above
+8 MiB before JSON parsing, malformed or missing fields, unavailable evidence,
+merge queues and queued requests. See tests/test_native_merge.py for mocked
+drift, hostile inputs and recovery. This check cannot grant permission or
+replace the operator's final live review.

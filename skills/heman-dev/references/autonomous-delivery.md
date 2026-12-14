@@ -120,3 +120,19 @@ blanket alternate-branch lock. Validate each production repository separately.
 - Three failed remediation attempts: escalate with logs.
 - Missing repository protections or admin permissions: report blocker.
 - Interrupted session: recover recorded authorization; never expand scope.
+
+## Native auto-merge guard
+
+For the five enrolled Heman production repositories, leave GitHub native
+auto-merge disabled. Never enable it through the UI, CLI or API. Only the
+trusted operator may perform an authorized automated squash. Check delivery
+before every write. The session helper checks the setting, effective main
+rules and open main PRs at delivery authorization, operation checks, PR
+recording, shipped monitoring and delivery resume. Stop on drift and report
+the affected repository or PR. Disabling the setting can leave an existing
+request queued. Reconcile that request separately with authorization.
+
+Run the installed skill's scripts/native_merge.py with Python for a read-only
+fleet audit. A nonzero exit means drift or unavailable evidence. The skills
+repository reports its setting only. Enroll additional production repositories
+explicitly after reviewing their protections and operator eligibility.
