@@ -178,12 +178,15 @@ def test_review_and_defect_budget_follow_operator(repo, job):
 def test_fence_old_writer_and_preserve_prior_holds(repo, job):
     sid, *_ = job
     state = call(repo, "status", sid)
-    assert state["schema"] == 401
+    assert state["schema"] == 402
     state["schema"] = 4
     journal(state).write_text(json.dumps(state))
     call(repo, "resume", sid, success=False)
     migrated = call(repo, "migrate", sid)
-    assert migrated == {**state, "schema": 401}
+    assert migrated == {**state, "schema": 402, "coordination": {
+        "active": {}, "closed": {}, "attempts": {}, "checks": {},
+        "limits": {"pr": 3, "review": 3},
+    }}
 
 
 def test_merge_before_recovery(repo, job, monkeypatch):

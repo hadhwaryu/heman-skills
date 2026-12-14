@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+from uuid import uuid4
 
 
 def git(*args):
@@ -32,12 +33,24 @@ def manifest(commit):
     return files
 
 
-def verify(snapshot, files):
+def verify(snapshot, files, *, allow_rebuild=False):
+    rebuild = False
     if snapshot.is_symlink() or not snapshot.is_dir():
         raise ValueError("invalid release directory")
     for path in snapshot.rglob("*"):
-        if path.is_symlink() or (not path.is_dir() and path.relative_to(snapshot) not in files):
+        if path.is_symlink():
+            raise ValueError("unexpected symlink in release")
+        relative = path.relative_to(snapshot)
+        if path.is_dir() or relative in files:
+            continue
+        # Cache bytes are never read, copied or approved. Recognize only the
+        # shape of an import of a tracked module and rebuild from reviewed Git.
+        module = re.fullmatch(r"([\w-]+)\.cpython-[0-9]+t?(?:\.opt-[12])?\.pyc", path.name)
+        if (not allow_rebuild or not module or not path.is_file()
+                or relative.parent.name != "__pycache__"
+                or relative.parent.parent / (module[1] + ".py") not in files):
             raise ValueError("unexpected entry in release")
+        rebuild = True
     for relative, (oid, mode) in files.items():
         path = snapshot / relative
         if not path.is_file() or path.stat().st_mode & 0o777 != mode:
@@ -47,8 +60,9 @@ def verify(snapshot, files):
         if hashlib.sha1(f"blob {len(data)}\0".encode() + data, usedforsecurity=False).hexdigest() != oid:
             raise ValueError("release content mismatch")
     skill = (snapshot / "skills/heman-dev/SKILL.md").read_text()
-    if '  version: "4.0.1"' not in skill.split("---\n")[1].splitlines():
+    if '  version: "4.0.2"' not in skill.split("---\n")[1].splitlines():
         raise ValueError("unexpected release version")
+    return rebuild
 
 
 def check_links(home, active, paths):
@@ -76,11 +90,17 @@ def activate(home, previous, commit, tree):
     lock.mkdir()
     try:
         original = active.readlink()
+        # A prior cache rebuild may already be active for this exact commit.
+        if original.parent == root and re.fullmatch(target.name + r"-[0-9a-f]{32}", original.name):
+            target = original
         if original not in {previous, target} or not original.is_dir():
             raise ValueError("unexpected active snapshot")
         count = check_links(home, active, files)
         with tempfile.TemporaryDirectory(dir=root) as directory:
             stage = Path(directory) / "snapshot"
+            if target.exists() or target.is_symlink():
+                if verify(target, files, allow_rebuild=True):
+                    target = root / f"heman-skills-{commit}-{uuid4().hex}"
             if not target.exists() and not target.is_symlink():
                 for relative, (oid, mode) in files.items():
                     path = stage / relative

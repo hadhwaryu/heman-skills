@@ -7,7 +7,7 @@ import shutil
 from test_v3_workspace import call, git, repo
 
 
-def test_dashboard_session(repo, tmp_path, monkeypatch):
+def local_provider(repo, tmp_path, monkeypatch):
     monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
     remote = tmp_path / "provider.git"
     git(repo, "init", "--bare", str(remote))
@@ -32,6 +32,11 @@ fi
     monkeypatch.setenv("MOCK_PR", str(response))
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
 
+    return remote, response
+
+
+def test_dashboard_session(repo, tmp_path, monkeypatch):
+    remote, response = local_provider(repo, tmp_path, monkeypatch)
     assert call(repo, "start", "chat")["phase"] == "read-only"
     assert not call(repo, "list")
     state = call(repo, "start", "update", "filters", "--base", "trunk",

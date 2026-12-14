@@ -39,10 +39,18 @@ An attached worktree may be manually managed. Preserve ambiguous ownership
 and unique history. Report outstanding cleanup separately from a successful
 merge. Retry blocked retirement only after changed evidence or direct request.
 
-## Verified recovery in 4.0.1
+## Verified recovery in 4.0.2
 
-Before a lead repair reserve one PR attempt in the original session. The
-operator adapter reserves in that same journal and consumes its separate
+For a lead repair, check remediation authority while shipped. Reserve a PR
+attempt with `coordinate ID REV retry DEFECT APPROACH` in the same session.
+Append `review` for review corrections. Return to build, reproduce and fix
+the defect, then run full verification before committing. Record the
+verify transition on that clean commit to bind the reservation. Obtain
+fresh independent review, recheck publication authority, push once and
+record the matching PR head. If interrupted, inspect the provider before
+retrying. Never transfer an existing binding to a changed commit.
+
+The operator adapter reserves in that same journal and consumes its separate
 SQLite allowance as an additional limit. Keep the job identity across paths.
 Use [recovery](recovery.md) if a push succeeds but recording is interrupted.
 An unresolved repair blocks further publication, merge and retirement.

@@ -36,14 +36,14 @@ Execute accessibility checks in this order:
 # axe-core rules through pinned @axe-core/cli (the axe-core package ships no CLI)
 npx --yes @axe-core/cli@4.13.0 http://localhost:3000 --exit
 
-# Keep the JSON for the accessibility-auditor
+# Keep the JSON for independent accessibility review
 npx --yes @axe-core/cli@4.13.0 http://localhost:3000 --dir ./a11y-reports --save axe.json
 
 # Pinned pa11y for HTML validation (WCAG2AA rules via HTML_CodeSniffer)
 npx --yes pa11y@9.1.1 http://localhost:3000
 ```
 
-For a combined report, run `bash skills/accessibility-engineering/scripts/audit-a11y.sh url <url> --json`. It runs both pinned tools, records their status and versions, and fails rather than reporting a clean result when either tool does not produce a valid report.
+For a combined report, from this skill’s resolved directory run `bash scripts/audit-a11y.sh url <url> --json`. It runs both pinned tools, records their status and versions, and fails rather than reporting a clean result when either tool does not produce a valid report.
 
 Review the violations grouped by severity:
 - **Critical** — Blocks screen reader access entirely (missing alt text on info images, empty buttons)
@@ -86,7 +86,7 @@ For each finding, apply the remediation in order:
 2. **Add ARIA as bridge** — If native HTML can't express the pattern, add ARIA attributes
 3. **Test the fix** — Re-run the automated check and manual verification
 
-Apply the accessibility checklist (`../../references/accessibility-checklist.md`) as a minimal baseline.
+Apply the accessibility checklist (`../../../references/accessibility-checklist.md`) as a minimal baseline.
 
 ## Common Rationalizations
 
@@ -116,9 +116,9 @@ Apply the accessibility checklist (`../../references/accessibility-checklist.md`
 
 ## See Also
 
-- `../../references/accessibility-checklist.md` — Quick reference for WCAG 2.2 AA
+- `../../../references/accessibility-checklist.md` — Quick reference for WCAG 2.2 AA
 - `../frontend-ui-engineering/SKILL.md` — Building accessible components from the start
-- `../../agents/accessibility-auditor.md` — Dedicated a11y audit persona for deep reviews
+- `../../heman-dev/references/agent-orchestration.md` — Ask the lead to assign an independent accessibility review when needed.
 
 ## Verification
 

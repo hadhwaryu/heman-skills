@@ -71,6 +71,9 @@ def test_merge_request_requires_shipped_phase_and_matching_pr(repo):
     assert "pull request" in call(repo, "check-delivery", identifier, "merge-request", success=False)
     state["pr"]["repository"] = "example/project"
     journal(state).write_text(json.dumps(state))
+    call(repo, "check-delivery", identifier, "merge-request", success=False)
+    state["pr"]["head"] = git(state["workspace"], "rev-parse", "HEAD")
+    journal(state).write_text(json.dumps(state))
     checked = call(repo, "check-delivery", identifier, "merge-request")
     assert checked["eligible_merge"] is True
     assert checked["pull_request"] == state["pr"]
@@ -108,7 +111,7 @@ def test_documented_follow_through_grant_survives_phase_changes(repo):
     assert call(repo, "check-delivery", identifier, "publish") == grant
     current = json.loads(journal(state).read_text())
     current["phase"] = "shipped"
-    for pr in (None, {"number": 7, "head": "b" * 40, "repository": "example/project"}):
+    for pr in (None, {"number": 7, "head": git(state["workspace"], "rev-parse", "HEAD"), "repository": "example/project"}):
         current["pr"] = pr
         journal(state).write_text(json.dumps(current))
         for operation in ("remediate", "merge-request"):

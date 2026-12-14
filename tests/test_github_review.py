@@ -144,3 +144,34 @@ def test_select_attesting_reviewer_without_losing_veto(other_id):
     assert adapter.review(SNAPSHOT, attester=10) == ReviewEvidence(SNAPSHOT, 9, "changes_requested")
     reviews[0]["body"] = ""
     assert adapter.review(SNAPSHOT, attester=10) != ReviewEvidence(SNAPSHOT, 10, "approved")
+
+
+@pytest.mark.parametrize("attester", [None, 9])
+@pytest.mark.parametrize("change", [
+    {"body": "Please fix this before merging."}, {"body": None},
+    {"commit_id": "3" * 40}, {"body": "Heman-Base: " + "3" * 40},
+])
+def test_unresolved_veto_blocks_both_queue_paths_until_resolved(attester, change):
+    adapter, _, _, reviews = provider_data()
+    veto = reviews[0] | {"id": 31, "user": {"id": 10}, "state": "CHANGES_REQUESTED"} | change
+    reviews.extend([veto, veto | {"id": 32, "state": "COMMENTED"}])
+    assert adapter.review(SNAPSHOT, attester=attester) is None
+    reviews.append(veto | {"id": 33, "state": "DISMISSED"})
+    assert adapter.review(SNAPSHOT, attester=attester) == ReviewEvidence(SNAPSHOT, 9, "approved")
+
+
+def test_queue_admission_tracks_review_changes_on_unchanged_green_head(monkeypatch):
+    from automation.merge_queue import reviewed_head
+
+    adapter, _, _, reviews = provider_data()
+    grant = dict(repository=REPO, number=1, base_ref="main", head_ref="feature",
+                 base_sha=BASE, head_sha=HEAD, reviewers=[9, 10], workflow="ci.yml")
+    monkeypatch.setattr("automation.merge_queue.low_risk_submission", lambda *_: True)
+    assert reviewed_head(grant, adapter.api, GitHubReview)
+    veto = reviews[0] | dict(id=32, user={"id": 10}, state="CHANGES_REQUESTED", body="Fix first")
+    reviews.append(veto)
+    assert not reviewed_head(grant, adapter.api, GitHubReview)
+    reviews.append(reviews[0] | {"id": 33})
+    assert not reviewed_head(grant, adapter.api, GitHubReview)
+    reviews.append(reviews[0] | {"id": 34, "user": {"id": 10}})
+    assert reviewed_head(grant, adapter.api, GitHubReview)

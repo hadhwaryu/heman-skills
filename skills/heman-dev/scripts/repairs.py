@@ -3,7 +3,7 @@ import re
 
 import cleanup
 from cleanup import github_pr, github_repository
-from coordination import record
+from coordination import record, reserved_fix
 from session import check_delivery, git
 
 
@@ -20,6 +20,7 @@ def operate(state, args, workspace):
         grant = check_delivery(state, workspace, args.id, "remediate")
         if (pending or "publish" not in grant["operations"] or args.old_head != pr["head"]
                 or not re.fullmatch("[0-9a-f]{40}", args.base)
+                or reserved_fix(state, fix)
                 or not 0 <= args.floor < 3
                 or git(workspace, "--no-replace-objects", "rev-list", "--parents", "-1", fix).split()
                 != [fix, pr["head"]]):
@@ -28,6 +29,8 @@ def operate(state, args, workspace):
         record(state, state["revision"], "retry", args.defect, [fix, *budgets])
         limits = state["coordination"]["limits"]
         limits["pr"] = max(limits["pr"], args.floor + 1)
+        state.pop("lead_retry", None)
+        state.pop("cancelled_fix", None)
         state["pending_repair"] = dict(fix=fix, base=args.base, previous=pr.copy())
         return
 
@@ -47,5 +50,7 @@ def operate(state, args, workspace):
                 or evidence["base_sha"] != reviewed):
             raise ValueError("live PR differs from reserved submission")
         state["reconciled_base"] = reviewed
+    if args.command == "cancel-repair":
+        state["cancelled_fix"] = fix
     pr["head"] = expected
     del state["pending_repair"]

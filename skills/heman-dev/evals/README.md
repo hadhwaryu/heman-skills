@@ -129,3 +129,16 @@ loads local assets only, selects a filter, reloads, switches accounts,
 handles malformed storage and clears selections. This supplements the
 session integration test and synthetic review milestones. It does not
 exercise a production screener or authorize a live operation.
+
+## 4.0.2 phase transitions
+
+Run `python3 -m pytest -q tests/test_v401_behavior.py tests/test_v4_dashboard.py tests/test_v402_session.py`
+from the repository with its development environment active. AT-001 uses
+scripted conversation and simulated provider decisions. The fixture drives
+session commands, local Git pushes, a rejected stale PR head, a corrected
+candidate, a conditional target update and verified retirement. Keep a
+separate live review record. The fixture cannot prove client routing,
+GitHub review eligibility or server-side target protection.
+
+For single-publication traces every additional commit needs fresh
+verification followed by independent review before publication.

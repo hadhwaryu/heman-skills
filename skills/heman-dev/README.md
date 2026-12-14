@@ -86,7 +86,7 @@ resume. See [decisions and migration](references/session-v4.md),
 
 ## Review and merge
 
-Heman Dev 4.0.1 requires [independent review](references/independent-review.md)
+Heman Dev 4.0.2 requires [independent review](references/independent-review.md)
 before shipping and merging every change. A new commit or a changed target
 requires a fresh review. Bugbot is optional and may consume Cursor usage.
 

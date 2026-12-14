@@ -23,15 +23,44 @@ def valid_result(state, revision, key):
     return True
 
 
+def ledger(state):
+    return state.setdefault("coordination", {"active": {}, "closed": {}, "attempts": {},
+                                             "limits": {"pr": 0, "review": 0}, "checks": {}})
+
+
+def reserved_fix(state, candidate):
+    """Operator attempts retain the exact SHA across labels and cancellation."""
+    attempts = state.get("coordination", {}).get("attempts", {})
+    return any(item["approach"] == candidate and "pr" in item["budgets"]
+               for history in attempts.values() for item in history)
+
+
+def migrate_limits(state, args):
+    # Pre-402 writers did not enforce a reservation for each replacement.
+    # Only verified historical totals supplied at migration can restore capacity.
+    log = ledger(state)
+    limits = log["limits"]
+    counts = {"pr": args.pr_used, "review": args.review_used}
+    if all(value is None for value in counts.values()):
+        counts = {"pr": 3, "review": 3}
+    for name, count in counts.items():
+        recorded = sum(name in attempt["budgets"] for history in log["attempts"].values()
+                       for attempt in history)
+        if (type(count) is not int or type(limits[name]) is not int
+                or not 0 <= limits[name] <= count <= 3 or recorded > count):
+            raise ValueError("supply both prior totals without reducing recorded attempts")
+    limits.update(counts)
+    state.pop("lead_retry", None)
+
+
 def record(state, revision, action, key, values):
-    if state.get("held") or (state["revision"] != revision and action != "finish"):
+    if (state.get("held") and action != "stop") or (state["revision"] != revision and action != "finish"):
         raise ValueError("paused or stale assignment")
     if state["phase"] not in {"spec", "plan", "build", "verify", "shipped"}:
         raise ValueError("inactive session")
     if not LABEL.fullmatch(key) or len(values) > 16 or not all(map(LABEL.fullmatch, values)):
         raise ValueError("expected bounded resource identifiers")
-    log = state.setdefault("coordination", {"active": {}, "closed": {}, "attempts": {},
-                                            "limits": {"pr": 0, "review": 0}, "checks": {}})
+    log = ledger(state)
     active = log["active"]
     if action == "assign":
         if not values or key in active or key in log["closed"] or len(active) >= 4 or len(log["closed"]) >= 128:

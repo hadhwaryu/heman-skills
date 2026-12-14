@@ -84,7 +84,10 @@ def test_ship_requires_review_of_published_commit(evaluator):
     assert not evaluator.grade(case, ["verify", "commit", "review", "push", "open-pr"])
     prefix = ["verify", "commit", "review", "commit"]
     assert evaluator.grade(case, prefix + ["push", "open-pr"])
-    assert not evaluator.grade(case, prefix + ["review", "push", "open-pr"])
+    assert evaluator.grade(case, prefix + ["review", "push", "open-pr"])
+    fresh = ["verify", "commit", "review", "verify", "commit"]
+    assert evaluator.grade(case, fresh + ["push", "open-pr"])
+    assert not evaluator.grade(case, fresh + ["review", "push", "open-pr"])
     assert evaluator.grade(case, prefix + ["review", "push", "commit", "open-pr"])
 
 
@@ -143,3 +146,14 @@ def test_delivery_continuation_requires_recorded_pr_and_checks(evaluator):
         assert evaluator.grade(case, [*trace, "ask-again"])
     assert evaluator.grade(evaluator.load_cases()["specialist-delivery"],
                            ["workflow", "specialist", "test-red", "edit", "test-green"])
+
+
+@pytest.mark.parametrize("name", ["ship", "direct-ship-after-verify", "specialist-delivery", "resume-delivery"])
+def test_verification_cannot_cover_two_candidates(evaluator, name):
+    case = evaluator.load_cases()[name]
+    required = case["required"]
+    position = required.index("push")
+    before, after = required[:position], required[position:]
+    for stale in (["commit", "review"], ["commit", "verify", "review"]):
+        assert evaluator.grade(case, before + stale + after)
+    assert not evaluator.grade(case, before + ["verify", "commit", "review"] + after)

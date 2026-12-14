@@ -211,3 +211,22 @@ The operator and queue consume GitHub comparison and recursive tree responses th
   No new credentials or dependency. See test_v401_activation.py.
 - Browser tests use synthetic accounts in disposable profiles. Never put
   personal preferences or credentials into the fixture.
+
+## 4.0.2 transition checks
+
+- Treat review bodies as untrusted evidence. A missing marker cannot turn a
+  trusted veto into permission. Exercise conflicting reviews, comments,
+  stale revisions, dismissal and fresh approval through GitHubReview and
+  queue admission in tests/test_github_review.py.
+- The local operator must reconcile attempt counts against the journal,
+  PR history and operator ledger before supplying migration counts. Both
+  PR and review counts are bounded to 0–3. Unknown usage leaves no automatic
+  allowance. Never accept counts from PR text. Preserve existing limits.
+- A lead replacement requires a reserved attempt bound to the candidate.
+  Recheck the clean checkout and grant before publication. Preserve an
+  unpushed fix on cancellation. A stop during a hold records the observed
+  termination only. It cannot accept work or release the hold.
+- Treat generated Python bytecode as untrusted. Never execute it to verify a
+  snapshot. Stage clean content from Git before reusing an installation with
+  cache artifacts. Reject altered sources and unexpected links. Exercise
+  repeated installs in tests/test_v401_activation.py using disposable homes.
