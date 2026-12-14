@@ -5,10 +5,28 @@ A personal collection for building software, explaining decisions and writing in
 
 <p align="center"><a href="#mine">Personal</a> · <a href="skills/extras/README.md">Engineering</a> · <a href="skills/situational/README.md">Situational</a> · <a href="skills/human/README.md">Human</a> · <a href="#install">Install</a></p>
 
+After [installation](#install), try this in a notes app repository.
+
+```text
+Heman Dev, add offline search.
+```
+
 <picture>
   <source media="(max-width: 640px)" srcset="docs/images/collection-mobile.svg">
   <img width="100%" src="docs/images/collection.svg" alt="The 32 skills by purpose. 3 personal tools, 16 engineering specialists, 11 situational skills and 2 for writing and visualization.">
 </picture>
+
+<details>
+<summary><strong>Walk through the example</strong> — what to say and when the agent pauses</summary>
+
+In this example, [Heman Dev](skills/heman-dev/README.md) helps you add search for saved notes.
+
+1. **Decide what counts as offline.** Should search include unsynced notes? Answer the open questions and read the proposed spec before saying `specs approved`.
+2. **Check the plan.** Look for a test that finds a saved note with the network disabled. Say `plan approved` when the scope is right.
+3. **Follow the build.** The agent starts with a failing test. Ask “Where are we?” at any point to see progress without changing files.
+4. **Request a pull request.** Say `ship` to start verification and independent review. If a check fails, fix it before publishing. Merging requires separate authorization.
+
+</details>
 
 ## Catalog
 
@@ -32,6 +50,9 @@ Some skills run only when you name them. Each guide shows how to start.
 | A tangled request path | A diagram of one runtime flow | [Archify](skills/human/archify/README.md) |
 | A project I’m proud of | A story for an interview | [STAR story bank](skills/situational/star-story-bank/README.md) |
 | A draft that sounds stiff | A rewrite in my voice | [Humanizer](skills/human/humanizer/README.md) |
+| [heman-dev](skills/heman-dev/README.md) | “Feature: add offline search for saved notes.” |
+| [heman-design](skills/extras/heman-design/README.md) | “Heman Design, review the search results on mobile.” |
+| [heman-readme](skills/extras/heman-readme/README.md) | “Heman README, show how to search offline.” |
 
 <details>
 <summary><strong>Engineering · 16</strong> — Design, debugging, testing and performance</summary>

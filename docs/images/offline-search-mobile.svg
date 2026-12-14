@@ -13,10 +13,10 @@
   <text x="20" y="62" style="font-size:19px;letter-spacing:-0.5px">“Add offline search and open a PR.”</text>
   <g stroke-width="3" fill="none">
     <path d="M32 97V261" stroke="#426d70"/>
-    <path d="M32 97V142Q32 151 22 160T12 179Q12 189 22 198T32 216V261" pathLength="1" class="trace" stroke="#6ee7c4" stroke-dasharray="1 1"/>
+    <path d="M32 97V261" pathLength="1" class="trace" stroke="#6ee7c4" stroke-dasharray="1 1"/>
   </g>
   <g fill="#0c292d" stroke="#6ee7c4" stroke-width="3">
-    <circle cx="32" cy="97" r="6"/><circle cx="32" cy="138" r="6"/><circle cx="12" cy="179" r="6"/>
+    <circle cx="32" cy="97" r="6"/><circle cx="32" cy="138" r="6"/><circle cx="32" cy="179" r="6"/>
     <circle cx="32" cy="220" r="6"/><circle cx="32" cy="261" r="6"/>
   </g>
   <text x="53" y="103">Scope</text><text x="53" y="144">Plan</text>
