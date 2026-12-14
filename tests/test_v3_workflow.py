@@ -48,3 +48,14 @@ def test_progress_updates_explain_impact_and_track_real_milestones():
         "Skip routine tool calls", "**Heman Dev · Verify**",
     ):
         assert phrase in guidance
+
+
+def test_silent_skill_freshness_contract():
+    text = (CORE / "SKILL.md").read_text()
+    section = text.split("## Silent freshness", 1)[1].split("\n## ", 1)[0]
+    for rule in (
+        "each repository turn", "sha-256", "before using a specialist",
+        "missing or changed", "once per turn", "no network",
+        "preserve the task", "never expand approval", "unreadable",
+    ):
+        assert rule in " ".join(section.lower().split())

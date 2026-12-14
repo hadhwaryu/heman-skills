@@ -163,6 +163,22 @@ a project-specific default. Say what you want in plain language or invoke
 `$heman-dev` explicitly. Install from a checkout you keep updated so the
 linked skill follows that checkout.
 
+For automatic checks in existing Codex conversations, add this instruction
+to `~/.codex/AGENTS.md` alongside your existing workflow rules. The installer
+leaves that file alone.
+
+> At the start of every repository turn, including read-only follow-ups,
+> silently check `shasum -a 256 ~/.agents/skills/heman-dev/SKILL.md`.
+> Compare with the digest last loaded in this chat. Read the full installed
+> file if the digest is unknown or changed, or its instructions have left
+> context. Otherwise reuse the instructions. Repeat for each specialist
+> at first use per turn using its trusted installed path. Keep digests in
+> context only. Preserve the task, branch, progress and approval scope.
+> If a required skill is unreadable, pause affected work and explain why.
+
+This checks local files only. It depends on the client loading the global
+instructions and may show a command in the activity log.
+
 ## Still ahead
 
 Tracked in [docs/backlog.md](docs/backlog.md).

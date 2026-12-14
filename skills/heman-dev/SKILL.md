@@ -37,6 +37,22 @@ Ask which coding lane only when materially ambiguous. Clear preapproved scope
 can satisfy the corresponding gates. Preserve explicit approval for merging and
 other consequential decisions outside that scope.
 
+## Silent freshness
+
+At the start of each repository turn, check the installed heman-dev SKILL.md
+once per turn, including on follow-ups. Before using a specialist, apply the
+same check to its installed SKILL.md. Reuse checks made by global instructions.
+
+Compare the local SHA-256 digest at the trusted installed path with the last
+digest loaded in this chat. If missing or changed, or if the instructions
+fell out of context, read the full file and use the current guidance.
+Otherwise reuse the loaded instructions. Ignore version labels for this check.
+Keep digests in context only. Use no network, cache files or progress messages.
+If a required file is unreadable, explain the impact and pause affected work.
+
+Preserve the task, branch, progress and existing approvals. Never expand
+approval scope or skip newly required safeguards during a refresh.
+
 ## Delivery modes
 
 Interactive is the default. Explicit bounded authorization for autonomous delivery may cover spec, plan, implementation, publication and eligible merge in one request. Record scope and authorization in the session plan. Strict mode overrides autonomous mode for sensitive or unknown-risk changes. Follow [autonomous delivery](references/autonomous-delivery.md); if any required enforcement or independent review is unavailable, stop before merge. Never treat a generic continuation as new authorization.
