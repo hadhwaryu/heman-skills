@@ -1,17 +1,19 @@
 # Situational
 
-Standalone tasks such as reviews, handoffs, incident analysis, and technical writing.
+[All skills](../../README.md#catalog)
+
+Choose a standalone review, planning or writing task.
 
 | Skill | What it does |
 |---|---|
-| [architecture-review](architecture-review/README.md) | Scored design / architecture review |
-| [code-review](code-review/README.md) | Diff / PR review with ranked findings |
-| [exec-summary](exec-summary/README.md) | One-page brief for VPs / leadership |
-| [handoff](handoff/README.md) | Compact brief so another agent can continue |
-| [incident-rca](incident-rca/README.md) | Blameless RCA from raw incident material |
-| [linkedin-profile-writer](linkedin-profile-writer/README.md) | LinkedIn profile that survives a 6-second skim |
-| [meeting-followup](meeting-followup/README.md) | Recap, owners, and a sendable follow-up email |
-| [migration-runbook](migration-runbook/README.md) | Phased migration with rollback and gates |
-| [prototype](prototype/README.md) | Throwaway spike to answer a design question |
-| [star-story-bank](star-story-bank/README.md) | STAR interview stories for a role or question |
-| [tech-doc](tech-doc/README.md) | Structured tech docs, optional PDF export |
+| [architecture-review](architecture-review/README.md) | Assess an architecture and score its tradeoffs |
+| [code-review](code-review/README.md) | Review a pull request and rank findings by severity |
+| [exec-summary](exec-summary/README.md) | Summarize a decision for leadership in one page |
+| [handoff](handoff/README.md) | Prepare a brief so another agent can resume the work |
+| [incident-rca](incident-rca/README.md) | Trace an incident and document what to change |
+| [linkedin-profile-writer](linkedin-profile-writer/README.md) | Write a LinkedIn profile readers can scan quickly |
+| [meeting-followup](meeting-followup/README.md) | Draft a meeting recap with decisions, owners and next steps |
+| [migration-runbook](migration-runbook/README.md) | Plan a phased migration with checkpoints and rollback steps |
+| [prototype](prototype/README.md) | Test a design question with a disposable prototype |
+| [star-story-bank](star-story-bank/README.md) | Prepare interview stories using the STAR format |
+| [tech-doc](tech-doc/README.md) | Write technical documentation with optional PDF export |

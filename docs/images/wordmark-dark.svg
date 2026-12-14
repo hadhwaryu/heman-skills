@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 145" role="img" aria-labelledby="title">
+  <title id="title">Heman Skills</title>
+  <g transform="translate(192 30) skewX(-12)">
+    <path fill="#4ae1bc" d="M0 0h24v85H0zM58 0h24v85H58z"/>
+    <path fill="#98f5d8" d="M0 58 82 5v24L0 82z"/>
+    <path fill="#ecf8f5" d="M29 0h24v18L29 33zM29 68l24-15v32H29z"/>
+  </g>
+  <text x="291" y="101" font-family="Helvetica Neue,Arial,sans-serif" font-size="76" font-weight="700" letter-spacing="-4" fill="#ecf8f5">Heman <tspan fill="#4ae1bc">Skills</tspan></text>
+</svg>

@@ -1,5 +1,7 @@
 # README Engineering
 
+[All skills](../../../README.md#catalog) / [Extras](../README.md)
+
 Evidence-first documentation and visual design for mature open-source projects.
 
 **Use when** redesigning a README, preparing a portfolio, or documenting a new project.

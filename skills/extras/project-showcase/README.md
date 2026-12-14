@@ -1,5 +1,7 @@
 # Project Showcase
 
+[All skills](../../../README.md#catalog) / [Extras](../README.md)
+
 **Use when** you want visitors to try a project’s main idea before reading its documentation.
 
 **Not for** deploying a site, making a repository public or changing application behavior.

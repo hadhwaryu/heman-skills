@@ -1,11 +1,16 @@
 # architecture-review
 
+[All skills](../../../README.md#catalog) / [Situational](../README.md)
+
 Scored review of a system design or architecture (reliability, scale, security, data, ops, cost; streaming-aware).
 
-| | |
-|---|---|
-| **Use when** | Design review, production-readiness, or “review my architecture”. |
-| **Not for** | Line-level PR review (use `code-review`); coding-loop orchestration. |
-| **Invoke** | Name this skill, or ask for an architecture / design review. |
+**Use when**<br>
+Design review, production-readiness, or “review my architecture”.
 
-[Skill instructions](SKILL.md) · [Section index](../README.md)
+**Not for**<br>
+Line-level PR review (use `code-review`); coding-loop orchestration.
+
+**Invoke**<br>
+Name this skill, or ask for an architecture / design review.
+
+[Skill instructions](SKILL.md)

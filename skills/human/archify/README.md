@@ -1,12 +1,17 @@
 # Archify for HEMAN DEV
 
+[All skills](../../../README.md#catalog) / [Human](../README.md)
+
 Explore a runtime path or code change as a source-linked, interactive diagram. The Human skill uses the original [Archify viewer](https://github.com/tt-a1i/archify).
 
-| | |
-|---|---|
-| **Use when** | You want to understand a runtime flow, explain a project, or review architecture findings. |
-| **Not for** | Editing the target repository, starting analysis unasked, or publishing local diagrams as part of a read-only request. |
-| **Invoke** | `/archify slice`, `/archify project`, `/archify changes`, or `/archify diagnose` |
+**Use when**<br>
+You want to understand a runtime flow, explain a project, or review architecture findings.
+
+**Not for**<br>
+Editing the target repository, starting analysis unasked, or publishing local diagrams as part of a read-only request.
+
+**Invoke**<br>
+`/archify slice`, `/archify project`, `/archify changes`, or `/archify diagnose`
 
 | Command | Example result |
 |---|---|
@@ -17,4 +22,4 @@ Explore a runtime path or code change as a source-linked, interactive diagram. T
 
 Open the generated HTML in a browser to explore it, or attach it for others to open locally after reviewing its contents.
 
-[Skill instructions](SKILL.md) · [Section index](../README.md)
+[Skill instructions](SKILL.md)

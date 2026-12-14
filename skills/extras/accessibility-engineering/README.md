@@ -1,11 +1,16 @@
 # accessibility-engineering
 
+[All skills](../../../README.md#catalog) / [Extras](../README.md)
+
 Audit and remediate WCAG 2.2 AA issues (axe / pa11y friendly).
 
-| | |
-|---|---|
-| **Use when** | You need an a11y audit, violation triage, or remediation before ship. |
-| **Not for** | Replacing `heman-dev`; general UI polish without an a11y focus. |
-| **Invoke** | Name this skill, or ask for a WCAG / axe / screen-reader pass. |
+**Use when**<br>
+You need an a11y audit, violation triage, or remediation before ship.
 
-[Skill instructions](SKILL.md) · [Section index](../README.md)
+**Not for**<br>
+Replacing `heman-dev`; general UI polish without an a11y focus.
+
+**Invoke**<br>
+Name this skill, or ask for a WCAG / axe / screen-reader pass.
+
+[Skill instructions](SKILL.md)

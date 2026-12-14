@@ -1,12 +1,17 @@
 # heman-dev
 
+[All skills](../../README.md#catalog) / Heman Dev
+
 Use the same repository workflow in Codex, Claude Code and Cursor.
 
-| | |
-|---|---|
-| **Use when** | Discussing, building, reviewing, auditing or delivering repository changes. |
-| **Not for** | Prose polish or unrelated specialist jobs. |
-| **Invoke** | Use ordinary language or name a lane, such as `hotfix`, `feature`, `update` or `cleanup`. |
+**Use when**<br>
+Discussing, building, reviewing, auditing or delivering repository changes.
+
+**Not for**<br>
+Prose polish or unrelated specialist jobs.
+
+**Invoke**<br>
+Use ordinary language or name a lane, such as `hotfix`, `feature`, `update` or `cleanup`.
 
 [Install the pack](../../README.md#install) · [Read the skill](SKILL.md)
 

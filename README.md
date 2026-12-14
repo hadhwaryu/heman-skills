@@ -1,106 +1,117 @@
-# Heman Skills
+# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg"><img src="docs/images/wordmark-light.svg" width="100%" alt="Heman Skills"></picture>
 
-![Heman Skills, from problem framing to shipping](docs/portfolio-banner.svg)
+<p align="center"><strong>Take a feature from a chat message to a reviewed pull request.</strong><br>
+You approve the spec and plan. Heman Dev keeps the work in its own Git worktree.<br>
+Codex, Claude Code and Cursor</p>
 
-[Heman Dev](skills/heman-dev/README.md) takes a repository change from a request
-to a reviewed pull request in Codex, Claude Code or Cursor. It keeps each coding
-job in its own Git worktree. Ask “Where are we?” to check progress without
-changing files.
+<p align="center"><a href="#install">Install</a> &nbsp; / &nbsp; <a href="#catalog">Skills</a> &nbsp; / &nbsp; <a href="#engineering-workflow">Workflow</a> &nbsp; / &nbsp; <a href="#review-and-merge">Review</a></p>
 
-[Install](#install) · [Workflow](#engineering-workflow) · [Catalog](#catalog) · [Review and merge](#review-and-merge) · [CI](https://github.com/hadhwaryu/heman-skills/actions/workflows/ci.yml)
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/images/offline-search-mobile.svg">
+  <img width="100%" src="docs/images/offline-search.svg" alt="Example feature. Add offline search, approve the spec and plan, build with tests, then request independent review and a pull request.">
+</picture>
+
+<details>
+<summary><strong>Walk through the example</strong> — what to say and when the agent pauses</summary>
+
+In a repository with [Heman Dev](skills/heman-dev/README.md) installed, try
+**“Feature: add offline search for saved notes.”** This is an illustrative conversation.
+
+1. **Decide what counts as offline.** Should search include unsynced notes? Answer the open questions and read the proposed spec before saying `specs approved`.
+2. **Check the plan.** Look for a test that finds a saved note with the network disabled. Say `plan approved` when the scope is right.
+3. **Follow the build.** The agent starts with a failing test. Ask “Where are we?” at any point to see progress without changing files.
+4. **Request a pull request.** Say `ship` to start verification and independent review. If a check fails, fix it before publishing. Merging requires separate authorization.
+
+</details>
 
 ## Catalog
 
-This unified pack includes the former `heman-agent-skills` collection. Open a
-skill card for examples and a link to the instructions the agent follows.
-
 ### Mine
 
-| Skill | What it does |
-|---|---|
-| [heman-dev](skills/heman-dev/README.md) | Choose a lane, plan, build, verify, and ship with approval gates |
-| [heman-design](skills/extras/heman-design/README.md) | Improve the active interface with Impeccable and, when appropriate, Hallmark |
-| [heman-readme](skills/extras/heman-readme/README.md) | Audit, refresh or create a README with README Engineering v2 |
+Try one of these prompts after installation.
 
-### Extras — `skills/extras/`
+| Skill | Example request |
+|---|---|
+| [heman-dev](skills/heman-dev/README.md) | “Feature: add offline search for saved notes.” |
+| [heman-design](skills/extras/heman-design/README.md) | “He-Man Design, review the search results on mobile.” |
+| [heman-readme](skills/extras/heman-readme/README.md) | “Heman README, show how to search offline.” |
+
+<details>
+<summary><strong>Extras</strong> — Engineering tools for design, debugging, testing and performance</summary>
 
 **Extra skills** deepen a phase of the engineering workflow.
 
 | Skill | What it does |
 |---|---|
-| [idea-refine](skills/extras/idea-refine/README.md) | Sharpen a vague idea before the spec (grill mode) |
-| [context-engineering](skills/extras/context-engineering/README.md) | Fix cold sessions and invented patterns |
-| [doubt-driven-development](skills/extras/doubt-driven-development/README.md) | Adversarial review of a non-trivial claim |
-| [incremental-implementation](skills/extras/incremental-implementation/README.md) | Thin, verifiable implementation slices |
-| [test-driven-development](skills/extras/test-driven-development/README.md) | Red-green slices at agreed test seams |
-| [debugging-and-error-recovery](skills/extras/debugging-and-error-recovery/README.md) | Tight-loop diagnosis before the fix |
-| [code-simplification](skills/extras/code-simplification/README.md) | Shrink a correct but noisy diff |
-| [api-and-interface-design](skills/extras/api-and-interface-design/README.md) | Deep modules / stable public seams |
-| [domain-modeling](skills/extras/domain-modeling/README.md) | Shared glossary / ubiquitous language |
-| [security-and-hardening](skills/extras/security-and-hardening/README.md) | OWASP-depth hardening pass |
-| [frontend-ui-engineering](skills/extras/frontend-ui-engineering/README.md) | Production UI quality (+ React craft) |
-| [browser-testing-with-devtools](skills/extras/browser-testing-with-devtools/README.md) | Live browser confirmation of UI paths |
-| [accessibility-engineering](skills/extras/accessibility-engineering/README.md) | WCAG 2.2 AA audit and fix |
-| [performance-optimization](skills/extras/performance-optimization/README.md) | Speed, CWV, query bottlenecks |
-| [readme-engineering](skills/extras/readme-engineering/README.md) | Evidence-based README generation, visuals and validation |
-| [project-showcase](skills/extras/project-showcase/README.md) | Interactive local project sites from verified repository examples |
+| [idea-refine](skills/extras/idea-refine/README.md) | Turn a rough idea into a clear brief |
+| [context-engineering](skills/extras/context-engineering/README.md) | Give a new session the project context it needs |
+| [doubt-driven-development](skills/extras/doubt-driven-development/README.md) | Challenge a claim and check the evidence |
+| [incremental-implementation](skills/extras/incremental-implementation/README.md) | Break a change into small steps you can verify |
+| [test-driven-development](skills/extras/test-driven-development/README.md) | Write a failing test before each behavior change |
+| [debugging-and-error-recovery](skills/extras/debugging-and-error-recovery/README.md) | Reproduce a failure and trace its cause |
+| [code-simplification](skills/extras/code-simplification/README.md) | Simplify working code without changing its behavior |
+| [api-and-interface-design](skills/extras/api-and-interface-design/README.md) | Design stable APIs that hide implementation details |
+| [domain-modeling](skills/extras/domain-modeling/README.md) | Agree on names for domain concepts |
+| [security-and-hardening](skills/extras/security-and-hardening/README.md) | Find and fix common security weaknesses |
+| [frontend-ui-engineering](skills/extras/frontend-ui-engineering/README.md) | Build and refine production interfaces, including React components |
+| [browser-testing-with-devtools](skills/extras/browser-testing-with-devtools/README.md) | Verify a user journey in a live browser |
+| [accessibility-engineering](skills/extras/accessibility-engineering/README.md) | Check WCAG 2.2 AA accessibility and fix barriers |
+| [performance-optimization](skills/extras/performance-optimization/README.md) | Find slow pages and expensive queries |
+| [readme-engineering](skills/extras/readme-engineering/README.md) | Build and validate a README from repository evidence |
+| [project-showcase](skills/extras/project-showcase/README.md) | Create a local project site with verified examples |
 
-Section index: [skills/extras/README.md](skills/extras/README.md).
+</details>
 
-### Situational — `skills/situational/`
+<details>
+<summary><strong>Situational</strong> — Reviews, incident reports, interviews and team communication</summary>
+
+Choose a standalone task when you need a review, a decision or a document.
 
 | Skill | What it does |
 |---|---|
-| [architecture-review](skills/situational/architecture-review/README.md) | Scored design / architecture review |
-| [code-review](skills/situational/code-review/README.md) | Diff / PR review with ranked findings |
-| [exec-summary](skills/situational/exec-summary/README.md) | One-page brief for leadership |
-| [handoff](skills/situational/handoff/README.md) | Compact brief so another agent can continue |
-| [incident-rca](skills/situational/incident-rca/README.md) | Blameless RCA from raw incident material |
-| [linkedin-profile-writer](skills/situational/linkedin-profile-writer/README.md) | LinkedIn profile for a 6-second skim |
-| [meeting-followup](skills/situational/meeting-followup/README.md) | Recap, owners, sendable follow-up email |
-| [migration-runbook](skills/situational/migration-runbook/README.md) | Phased migration with rollback and gates |
-| [prototype](skills/situational/prototype/README.md) | Throwaway spike to answer a design question |
-| [star-story-bank](skills/situational/star-story-bank/README.md) | STAR interview stories |
-| [tech-doc](skills/situational/tech-doc/README.md) | Structured tech docs, optional PDF |
+| [architecture-review](skills/situational/architecture-review/README.md) | Assess an architecture and score its tradeoffs |
+| [code-review](skills/situational/code-review/README.md) | Review a pull request and rank findings by severity |
+| [exec-summary](skills/situational/exec-summary/README.md) | Summarize a decision for leadership in one page |
+| [handoff](skills/situational/handoff/README.md) | Prepare a brief so another agent can resume the work |
+| [incident-rca](skills/situational/incident-rca/README.md) | Trace an incident and document what to change |
+| [linkedin-profile-writer](skills/situational/linkedin-profile-writer/README.md) | Write a LinkedIn profile readers can scan quickly |
+| [meeting-followup](skills/situational/meeting-followup/README.md) | Draft a meeting recap with decisions, owners and next steps |
+| [migration-runbook](skills/situational/migration-runbook/README.md) | Plan a phased migration with checkpoints and rollback steps |
+| [prototype](skills/situational/prototype/README.md) | Test a design question with a disposable prototype |
+| [star-story-bank](skills/situational/star-story-bank/README.md) | Prepare interview stories using the STAR format |
+| [tech-doc](skills/situational/tech-doc/README.md) | Write technical documentation with optional PDF export |
 
-Section index: [skills/situational/README.md](skills/situational/README.md).
+</details>
 
-### Human — `skills/human/`
+<details>
+<summary><strong>Human</strong> — Writing in your voice and mapping architecture</summary>
 
-**Human scale** includes intentional prose editing and on-demand architecture visuals.
+**Human scale** skills run on request, outside the coding workflow.
 
 | Skill | What it does |
 |---|---|
 | [humanizer](skills/human/humanizer/README.md) | Edit prose to preserve the writer’s voice (`/humanizer` only) |
 | [Archify](skills/human/archify/README.md) | Explore one runtime flow with `/archify slice <flow>` or map the whole repository with `/archify project` |
 
-Section index: [skills/human/README.md](skills/human/README.md).
+</details>
 
-### Also in the repo
-
-| Path | Role |
-|---|---|
-| `references/` | Shared Craft checklists (DoD, testing, security, perf, a11y) |
-| `archive/plan-and-loop/` | Not installed; forbidden beside `heman-dev` on onboarded repos |
+This unified pack includes the former `heman-agent-skills` collection.
+Browse the [engineering](skills/extras/README.md), [situational](skills/situational/README.md)
+or [human](skills/human/README.md) index to search a whole section.
 
 ## Engineering workflow
 
-Start with a request in your own words. Heman Dev uses the request and any
-recorded session state to select the lane or continue at the current gate.
+[Heman Dev](skills/heman-dev/README.md) keeps one session for the change.
+For offline search, [test-driven development](skills/extras/test-driven-development/README.md)
+can help define the disconnected test. [Accessibility engineering](skills/extras/accessibility-engineering/README.md)
+can check whether a keyboard user can reach the results. Both work within the same approved plan.
 
-```mermaid
-flowchart LR
-    Request["Choose a lane"] --> Plan["Plan or reproduce"]
-    Plan --> Build["Implement and verify"]
-    Build --> Ship["Review and ship"]
+[![A developer asks Heman Dev for a feature. The session helper creates or uses an isolated Git worktree. Specialists help as needed and an independent reviewer checks the change before shipping.](docs/images/architecture.svg)](docs/workflow.zip)
 
-    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
-    class Request input
-    classDef process fill:#ccfbf1,stroke:#0f766e,color:#134e4a
-    class Plan,Build process
-    classDef result fill:#f3e8ff,stroke:#7e22ce,color:#3b0764
-    class Ship result
-```
+**[Download the interactive diagram (ZIP)](docs/workflow.zip)** — extract the archive and open `workflow.html` in your browser. Select a component to inspect its sources or choose Live to follow the connections.
+
+<details>
+<summary><strong>Choose a workflow</strong> — examples for changes, fixes and read-only questions</summary>
 
 Discussion, reviews, and status checks can run read-only. Coding lanes reuse an
 isolated host workspace or create a session-owned Git worktree.
@@ -115,6 +126,8 @@ isolated host workspace or create a session-owned Git worktree.
 | Ship | “Ship it.” Verify, review, and open a PR. |
 | Resume | “Resume offline search.” Recover the recorded session and continue at its current gate. |
 | Merge | “Merge PR 42 after required checks.” Confirm authorization and eligibility, then verify the merge and clean up. |
+
+</details>
 
 ### Progress updates
 
@@ -175,6 +188,9 @@ to check how your client handles approvals.
 
 ### Codex freshness checks
 
+<details>
+<summary>Show the optional instruction for ongoing conversations</summary>
+
 For automatic checks in existing Codex conversations, add this instruction
 to `~/.codex/AGENTS.md` alongside your existing workflow rules. The installer
 leaves that file alone. Replace any previous freshness block.
@@ -210,6 +226,13 @@ leaves that file alone. Replace any previous freshness block.
 This checks local files only. It depends on the client loading the global
 instructions and may show a command in the activity log.
 
+</details>
+
 ## Maintainer guides
+
+[CI runs](https://github.com/hadhwaryu/heman-skills/actions/workflows/ci.yml) · [Shared Craft checklists](references/)
+
+Keep `archive/plan-and-loop/` out of the installation. Never run it alongside `heman-dev` on onboarded repositories.
+
 
 [Architecture](docs/architecture.md) · [Security](docs/security.md) · [Operations](docs/operations.md) · [Backlog](docs/backlog.md)
