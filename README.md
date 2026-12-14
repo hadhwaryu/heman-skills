@@ -14,11 +14,13 @@ changing files.
 This unified pack includes the former `heman-agent-skills` collection. Open a
 skill card for examples and a link to the instructions the agent follows.
 
-### Core
+### Mine
 
 | Skill | What it does |
 |---|---|
 | [heman-dev](skills/heman-dev/README.md) | Choose a lane, plan, build, verify, and ship with approval gates |
+| [heman-design](skills/extras/heman-design/README.md) | Improve the active interface with Impeccable and, when appropriate, Hallmark |
+| [heman-readme-engineering](skills/extras/heman-readme-engineering/README.md) | Audit, refresh or create a README with README Engineering v2 |
 
 ### Extras — `skills/extras/`
 
@@ -40,7 +42,6 @@ skill card for examples and a link to the instructions the agent follows.
 | [browser-testing-with-devtools](skills/extras/browser-testing-with-devtools/README.md) | Live browser confirmation of UI paths |
 | [accessibility-engineering](skills/extras/accessibility-engineering/README.md) | WCAG 2.2 AA audit and fix |
 | [performance-optimization](skills/extras/performance-optimization/README.md) | Speed, CWV, query bottlenecks |
-| [heman-design](skills/extras/heman-design/README.md) | One-shot desk/product design (`/heman-design` only) |
 | [readme-engineering](skills/extras/readme-engineering/README.md) | Evidence-based README generation, visuals and validation |
 | [project-showcase](skills/extras/project-showcase/README.md) | Interactive local project sites from verified repository examples |
 

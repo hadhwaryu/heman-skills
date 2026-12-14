@@ -1,63 +1,93 @@
 ---
 name: heman-design
 description: >-
-  Heman's one-shot desk/product design pass (primary target: Trade Researcher).
-  Use ONLY when the user explicitly invokes /heman-design, @heman-design,
-  "heman-design", or "heman design". Do NOT auto-load on ordinary CSS edits,
-  Plan mode, /spec, or "make it prettier" unless they named heman-design.
-  On invoke, run the full pass end-to-end without asking which verb to use.
-  Lives in heman-skills; does not replace heman-dev.
-argument-hint: "[optional focus, e.g. the board | ticker card]"
+  Use only on explicit invocation of He-Man Design, Heman Design, heman-design,
+  /heman-design or @heman-design (case insensitive). Inspect, choose Impeccable
+  or Hallmark plus Impeccable by surface, apply fixes and verify websites,
+  dashboards, native apps and product UI. Respect review-only requests.
 ---
 
-# Heman design
+# Heman Design
 
-## What you type
+A bare invocation runs a complete design pass on the active surface. Treat
+a focus phrase as the boundary. A question about the skill, “review only”,
+critique or advice means read-only. Never trigger on an ordinary CSS task.
+Follow the project's workflow and approval gates. Do not publish or ship.
 
-```
-/heman-design
-```
+## Choose by user task
 
-That is enough. Optional focus after it is fine:
+Inspect the current view, project brief, existing tokens and platform patterns.
+Identify what someone needs to notice and do first. If the target is clear,
+choose without a menu. Ask only when the missing answer changes the work.
 
-```
-/heman-design the board
-/heman-design ticker card kill line
-```
+| Surface | Default direction | Priority |
+| --- | --- | --- |
+| Dashboard, trading tool, SaaS workspace | Impeccable Operate | Compare real values, find exceptions, act quickly. |
+| Native app, menu bar, settings | Impeccable Operate | Platform controls, keyboard access, clear state and recovery. |
+| Landing or pricing page, new marketing site | Hallmark + Impeccable Persuade | One distinctive idea, credible evidence and an obvious action. |
+| Portfolio, gallery, creative showcase | Hallmark + Impeccable Experience | Let the work lead. Keep navigation predictable. |
+| Documentation, article, long report | Impeccable Read | Legible measure, wayfinding and sustained reading. |
+| Trade Researcher desk | Impeccable Operate | Also apply the desk profile below. |
 
-No verb menu. No “which option?”. Do **not** enter Plan mode just because this loaded. Stay in Agent and run the full pass below.
+- For existing UI, default to Impeccable refinement, even on a landing page.
+  Preserve identity, content and behavior. A request for polish is sufficient
+  to fix issues within scope. It does not authorize a replacement identity.
+- For a full web redesign use both, choosing the Impeccable mode by task.
+  On existing work use Hallmark's redesign workflow only when explicitly
+  authorized by the request and specialist rules. Otherwise use Impeccable.
+  Keep native screens platform-specific. Keep the desk profile on the desk.
+- Split mixed products by surface. For example, a dictation website may need
+  persuasive imagery while its recording overlay needs unmistakable listening,
+  processing and failure states. Share identity without sharing every layout.
 
-Also accept: `@heman-design`, “heman design”, “heman-design”, “my heman design”.
+## Use the installed specialists
 
-## Full pass (always — one go)
+Resolve the selected skills through the host catalog. Follow applicable freshness
+checks and read each live SKILL.md and required references before use.
+Never execute archived copies under references/. If a specialist is unavailable,
+use the remaining applicable guidance, disclose the gap and skip unsupported
+claims. If required guidance blocks a step, pause that step.
 
-When invoked, do **all** of these in order without stopping to ask which step. Only stop to ask if a hard limit blocks you (secrets, new dependency, or a feature-sized shell+report first-screen change that needs `/spec`).
+When using both, let Hallmark establish composition and visual direction.
+Use Impeccable for task flow, typography, interaction, copy and accessibility
+within that direction. Follow each applicable setup and verification procedure.
+Make one coherent implementation. Resolve conflicts in favor of the user's
+brief, project constraints, platform conventions and the primary task.
+Use expressive motion only when it serves that task. Respect reduced motion.
 
-1. **See the desk** — Open or use `trade-researcher --dashboard` / the live board + one ticker (or the rendered HTML/CSS if the server is down). Read `desk_css.py`, `dashboard.py`, `desk_home.py`, `html_report.py` as needed.
-2. **Score** — Mark 1–5. Name reject-list tells in one short paragraph.
-3. **Decide moves** — List only the changes that raise the mark to **4+**. One direction. Quieter / distill / polish are baked in here — strip noise, lead with call + kill, tighten type and alignment. Do not invent a new aesthetic.
-4. **Apply** — Implement those moves now.
-   - One-file / presentation-only CSS → do it (tests first when behavior could break).
-   - Restyling shell + report first screen together, or changing what the first screen shows → stop, say “this needs `/spec`”, and hand them the done-when (mark 4+ in browser). Do not half-apply.
-5. **QA** — Run the checklist. Prefer a live look or existing e2e (`pytest tests/e2e`) over inventing tooling.
-6. **Rescore** — Must be **4+** with fewer than two reject-list tells. If not, fix once more, then stop (no endless polish loop).
-7. **Report** — End with: starting mark → ending mark → what changed → what (if anything) still needs `/spec` or a human look.
+## Inspect, fix and verify
 
-If they added a focus phrase (“the board”), bias steps 3–5 at that surface but still run the full pass.
+1. Capture a baseline at real sizes with representative content. Identify the
+   most consequential friction. For a new screen start from the brief.
+2. Choose one direction. Prioritize broken workflows and inaccessible controls,
+   then hierarchy, spacing, type, color and finishing details. Apply relevant
+   corrections directly within approved scope. Keep factual claims intact.
+   Follow test-first requirements for behavior changes. Avoid unrelated edits.
+3. Check the rendered result at relevant widths or window sizes. Exercise the
+   primary action, keyboard focus, contrast, text scaling, overflow, empty,
+   loading and error states where applicable. Run existing relevant tests.
+   For native UI use native tools. Avoid exposing private data in captures.
+4. Recheck after corrections. If needed make one more focused pass within
+   specialist budgets. Report the selected approach, concrete changes,
+   verification and remaining limitations. If rendering was unavailable,
+   distinguish source checks from visual verification. Never invent a score.
 
-**Banned:** Impeccable `bolder` / `delight` / `overdrive`. Persuade / Hallmark landing redesigns. Asking them to pick score vs apply vs polish.
+## Trade Researcher desk only
 
-## Product
+The rest of this file applies exclusively to the Trade Researcher desk.
+Inspect the local board and one ticker, or use rendered HTML/CSS if offline.
+Score before and after using the scale below. Aim for 4+ with fewer than two
+rejects. Keep the desk quiet. Skip bolder, delight and overdrive here.
+Shell plus report first-screen restyling or changes to what appears first
+require an approved spec before editing. Run existing end-to-end tests where
+available. Report the observed score change and any remaining issues.
+
 
 Trade Researcher is a one-person local research desk. Chance, bias, and action are computed in code. The screen makes the call readable in one second, then shows evidence.
 
 Shell: `trade_researcher/desk/dashboard.py`. Board / workspace: `desk_home.py`. Report: `html_report.py`. Tokens: `desk_css.py`. One visual system — no second theme in the iframe.
 
 **Mode:** Operate. Never Persuade.
-
-Upstream (depth only — never run as skills):  
-`references/desk-design/ARCHIVE.md` · `references/dashboard-design/` (`ARCHIVE_SKILL.md`, esp. `references/qa.md`) · `references/impeccable/reference/{operate,craft-floor,quieter,distill,polish,critique}.md`.  
-Impeccable Cursor plugin supplies the launcher if needed; do not recreate `.impeccable/` from this tree.
 
 ## Leading words
 
