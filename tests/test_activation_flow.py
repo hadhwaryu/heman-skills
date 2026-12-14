@@ -151,7 +151,22 @@ def test_queue_squash_release_and_retirement(repo, installation, monkeypatch):
     monkeypatch.setattr(watcher, "fetch", fetch)
     monkeypatch.setattr(watcher, "api", data.__getitem__)
     monkeypatch.setattr(watcher, "_receipt", lambda sha: receipt)
-    assert watcher.run(home)["prs"] == [1, 2]
+    save = watcher.save
+    record = home / ".agents/heman-last-activation.json"
+
+    def fail_record(path, data):
+        if path == record:
+            raise OSError("interrupted")
+        save(path, data)
+
+    monkeypatch.setattr(watcher, "save", fail_record)
+    with pytest.raises(OSError, match="interrupted"):
+        watcher.run(home)
+    assert active.resolve().name == "heman-skills-" + release
+    monkeypatch.setattr(watcher, "save", save)
+    assert watcher.run(home)["active"] == release
+    import json
+    assert json.loads(record.read_text())["prs"] == [1, 2]
     for host in (".agents", ".claude", ".cursor"):
         guide = home / host / "skills/heman-dev/SKILL.md"
         assert guide.read_bytes() == (repo / core).read_bytes()
@@ -167,3 +182,16 @@ def test_queue_squash_release_and_retirement(repo, installation, monkeypatch):
     assert call(repo, "status", state["id"])["phase"] == "complete"
     assert not work.exists() and not git(repo, "branch", "--list", branch)
     assert not git(remote, "branch", "--list", branch)
+
+
+def test_modified_during_final_provider_check(repo, installation, monkeypatch):
+    active, args = installation
+    monkeypatch.chdir(repo)
+    target = active.parent / ("heman-skills-" + args[2])
+
+    def tamper():
+        (target / "skills/heman-dev/helper.py").write_text("changed")
+
+    with pytest.raises(ValueError, match="content mismatch"):
+        engine.activate(active.parents[2], active.resolve(), args[2], args[3], last_check=tamper)
+    assert active.resolve().name == "old"

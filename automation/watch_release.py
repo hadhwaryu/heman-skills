@@ -149,6 +149,38 @@ def save(path, data):
     os.replace(stream.name, path)
 
 
+def recover(home, pending, old, previous, current):
+    """An interrupted final write must never turn into a silent no-op."""
+    if not pending.exists():
+        return
+    source = home / ".agents/skill-sources"
+    require(not (source / ".activation-lock").exists(), "inspect interrupted activation lock")
+    record = json.loads(pending.read_bytes())
+    if record["previous"] == previous:
+        # No switch or verified rollback. Re-evaluate normally.
+        pending.unlink()
+        return
+    require(record["active"] == previous and record["version"] == current,
+            "pending activation does not match installed release")
+    active = source / "heman-skills-active"
+    cwd = Path.cwd()
+    with tempfile.TemporaryDirectory(dir=home / ".agents") as temp:
+        os.chdir(temp)
+        try:
+            fetch()
+            require(git("rev-parse", previous + "^{tree}") == record["tree"], "pending tree changed")
+            files = engine.manifest(previous)
+            snapshot = active.readlink()
+            require(snapshot == old, "active release moved")
+            engine.verify(snapshot, files, expected_version=current, allow_rebuild=True)
+            engine.check_links(home, active, files)
+            require(active.readlink() == snapshot, "active release moved")
+        finally:
+            os.chdir(cwd)
+    save(home / ".agents/heman-last-activation.json", record)
+    pending.unlink()
+
+
 def run(home):
     source = home / ".agents/skill-sources"
     old = (source / "heman-skills-active").readlink()
@@ -157,6 +189,8 @@ def run(home):
             "unknown active snapshot")
     previous = match[1]
     current = read_version((old / CORE).read_text())
+    pending = home / ".agents/heman-pending-activation.json"
+    recover(home, pending, old, previous, current)
     sha, tree = main_tip()
     record = dict(active=previous, main=sha, version=current)
     if sha == previous:
@@ -182,11 +216,13 @@ def run(home):
             require(previous in chain and chain.index(previous) <= 100, "unrelated or long history")
             prs = [review(chain[i], chain[i+1]) for i in reversed(range(chain.index(previous)))]
             require(read_version(engine.git("show", sha + ":" + CORE).decode()) == candidate, "version mismatch")
+            record.update(previous=previous, active=sha, version=candidate, prs=prs, tree=tree)
+            save(pending, record)
             engine.activate(home, old, sha, tree, expected_version=candidate, last_check=last_check)
         finally:
             os.chdir(cwd)
-    record.update(previous=previous, active=sha, version=candidate, prs=prs)
     save(home / ".agents/heman-last-activation.json", record)
+    pending.unlink()
     return record
 
 

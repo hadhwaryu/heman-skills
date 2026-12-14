@@ -154,3 +154,9 @@ and check the job again. After a scheduler timeout inspect the registered job
 and plist before retrying. Clear a stale empty .install-lock only after
 confirming no installer runs. Roll back the active skills separately as above
 with polling stopped to avoid immediate reactivation.
+
+An interrupted switch leaves ~/.agents/heman-pending-activation.json.
+Keep it in place. After the activation lock is safely resolved, the next
+poll retries an unswitched release or checks installed bytes and links
+against Git before finalizing the activation record. A different active
+release requires investigation. Do not run concurrent manual polls.

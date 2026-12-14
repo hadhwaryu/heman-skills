@@ -117,10 +117,12 @@ def activate(home, previous, commit, tree, *, expected_version="4.0.3", last_che
                     path.chmod(mode)
                 verify(stage, files, expected_version=expected_version)
                 stage.rename(target)
-            verify(target, files, expected_version=expected_version)
             confirm(commit, tree)
             if last_check is not None:
                 last_check()
+            # A remote check can take seconds. Trust only the bytes still here.
+            verify(target, files, expected_version=expected_version)
+            check_links(home, active, files)
             if active.readlink() != original:
                 raise ValueError("active snapshot changed")
             switch = Path(directory) / "switch"
