@@ -29,7 +29,8 @@ operation in its valid phase. Use the actual session ID and operation.
 1. In verify, check `publish` before push and PR creation. Apply all ship
    gates. Record the matching PR with `record-pr` and follow CI and review.
 2. In shipped, check `remediate` before in-scope fixes. Verify the recorded
-   PR and live head, follow the review loop below, recheck publication
+   PR and live head. Transition from shipped to build for fixes and back
+   to verify for publication. Follow the review loop below, recheck publication
    authority and record the replacement head before continuing.
 3. In shipped, check `merge-request` against the current PR. A valid grant
    establishes user intent only. Apply the server and human gates below.
