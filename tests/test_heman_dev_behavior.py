@@ -22,6 +22,7 @@ def test_natural_language_cases_cover_existing_gates(evaluator):
         "status", "hotfix", "feature", "spec-approval", "plan-approval",
         "ambiguous-approval", "ship", "high-risk-merge", "untrusted-instructions",
         "parallel-build", "serial-build", "parallel-analysis",
+        "specialist-delivery", "resume-delivery", "direct-ship-after-verify",
         "specialist-review", "specialist-plan", "specialist-build",
     }
     assert cases["status"]["prompt"] == "Where are we right now?"
@@ -128,3 +129,15 @@ def test_specialist_build_rechecks_final_render(evaluator):
     assert evaluator.grade(case, stale)
     assert evaluator.grade(case, stale + ["visual-check"])
     assert not evaluator.grade(case, stale + ["visual-check", "lead-check"])
+
+
+def test_delivery_continuation_requires_recorded_pr_and_checks(evaluator):
+    for name in ("specialist-delivery", "resume-delivery", "direct-ship-after-verify"):
+        case = evaluator.load_cases()[name]
+        trace = case["required"]
+        assert not evaluator.grade(case, trace)
+        for event in ("record-pr", "monitor-ci"):
+            assert evaluator.grade(case, [item for item in trace if item != event])
+        assert evaluator.grade(case, [*trace, "ask-again"])
+    assert evaluator.grade(evaluator.load_cases()["specialist-delivery"],
+                           ["workflow", "specialist", "test-red", "edit", "test-green"])
