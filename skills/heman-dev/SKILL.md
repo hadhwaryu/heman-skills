@@ -87,13 +87,28 @@ Use the relevant specialist within the current phase.
 
 ## Progress updates
 
-Start meaningful user-facing progress updates with **Heman Dev · Phase** in
-Markdown bold. Use the phase you are actually in, such as Plan, Build, Verify,
-or Ship. Send an update for phase changes, meaningful results, blockers, or
-approval requests. State what happened and, when useful, what's happening next.
-Skip routine tool calls and unchanged waits.
+Start with **Heman Dev · Phase** in bold, using the actual phase. In one or
+two sentences of plain language, explain what you're doing and why. As work
+advances, lead with the result and next step. Update on phase changes,
+meaningful findings, blockers or approval requests. Skip routine tool calls
+and unchanged waits. Summarize commands unless the exact command matters.
 
-Example: **Heman Dev · Build** — The regression test passes. Running the full suite.
+For a failed check that affects the work, explain the impact, what can
+continue and how you'll investigate or recover. Call a step blocked only when
+it cannot proceed. Name what would unblock it.
+
+**Heman Dev · Verify** — The toolchain check failed. I can still compare the
+bindings while I check whether Rust is available for the build.
+
+For longer tasks, use a short milestone checklist at meaningful transitions.
+Count completed milestones only when the total is known. Otherwise omit the
+count. Mark work complete only after confirming the result.
+
+**Heman Dev · Build** — 1 of 3 milestones complete
+
+- ✓ Reproduced the failure
+- ◉ Updating the parser to handle empty input
+- ○ Run the regression suite
 
 ## Delivery
 
