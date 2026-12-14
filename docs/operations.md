@@ -9,6 +9,10 @@
 | local checkout | n/a | you `git pull` / merge PRs | none required for the pack |
 | GitHub | https://github.com/hadhwaryu/heman-skills | merge to `main` via PR | GitHub account / `gh` auth (user machine) |
 
+## Merging changes
+
+Open a pull request against `main`. The `solo-main-v1` ruleset requires an up-to-date branch, resolved review threads, and passing `tests`, `security`, and `secret-scan` checks. No reviewer approval is required. GitHub uses squash merges and automatically deletes eligible merged branches.
+
 ## Install (local)
 
 Symlink skills and the Karpathy rule per `README.md` (both `~/.cursor/skills` and `~/.claude/skills`). After pull, re-run or rely on existing `ln -sfn` targets (they point at this checkout).
