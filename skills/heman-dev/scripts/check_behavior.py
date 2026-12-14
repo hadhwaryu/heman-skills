@@ -62,12 +62,18 @@ def grade(case, events):
         # Use AT-001 for replacement commits under an explicit correction grant.
         if events.count("push") != 1:
             return "expected exactly one publication"
-        reviewed = pushed = False
+        verified = reviewed = pushed = False
         for event in events:
             if pushed and event in {"commit", "edit", "verify", "test-red", "test-green"}:
                 return "unexpected change after publication"
-            if event == "commit":
-                reviewed = pushed = False
+            if event in {"edit", "test-red"}:
+                verified = reviewed = False
+            elif event == "verify":
+                verified = True
+            elif event == "commit":
+                if not verified:
+                    return "each candidate requires fresh verification before commit"
+                verified = reviewed = False
             elif event == "review":
                 reviewed = True
             elif event == "push":

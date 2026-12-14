@@ -7,10 +7,10 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "4.0.1"
+  version: "4.0.2"
 ---
 
-# Heman Dev 4.0.1
+# Heman Dev 4.0.2
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or

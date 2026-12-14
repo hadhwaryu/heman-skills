@@ -140,7 +140,7 @@ class GitHubReview:
             if reviewer in self.reviewers and reviewer != submission.author_id:
                 if review["state"] in (*DECISIONS, "DISMISSED"):
                     latest[reviewer] = review
-        if attester is not None and any(
+        if any(
             review["state"] == "CHANGES_REQUESTED" and (
                 review["commit_id"] != submission.head
                 or not reviewed_base(review.get("body"), submission.base)

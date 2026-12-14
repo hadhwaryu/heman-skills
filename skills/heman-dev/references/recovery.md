@@ -47,6 +47,28 @@ confirm ownership release before replacement. If no new hypothesis or an
 exhausted limit remains, stop that path, report evidence and continue
 unaffected work. Never treat lack of infrastructure as missing user consent.
 
+## Lead replacement of a recorded PR
+
+Confirm the live PR and check remediation authority in shipped. Reserve
+`coordinate ID REV retry DEFECT APPROACH` before editing. Add `review` for
+review corrections. Return to build and run the affected tests and full
+verification. Commit the correction and transition to verify with a clean
+worktree. This binds one reservation to that exact descendant of the recorded
+PR head. An operator reservation supersedes an outstanding lead reservation.
+Neither path refunds attempts.
+
+- If verify began before commit, `bind-verified-candidate` requires fresh
+  checks on the clean commit and `coordinate ID REV verified suite BASE_SHA
+  HEAD_SHA ENV` in verify. Reuse cannot bind a new candidate.
+- `reserve-retry` requires an authorized new attempt before changing the
+  candidate. `retry-limit` ends automatic corrections. For
+  `reconcile-candidate`, preserve changes and investigate drift. A bound
+  reservation cannot move to a different commit, even after another cycle.
+- Obtain fresh independent review, recheck publication authority and live
+  identity, push the exact candidate and record the matching PR immediately.
+  Recording consumes the binding. If interrupted, first check the provider
+  and record an already matching head without repeating the push.
+
 ## Interrupted operator publication
 
 A pending repair keeps its original session, PR, base, old head and candidate.
@@ -65,3 +87,8 @@ local state only and grants no write authority. Never rewrite the reserved base 
 in-flight attempt remains and verify the old head before explicitly using
 `session.py cancel-repair ID FIX_SHA`. The attempt stays spent. Preserve
 conflicting heads or changed bases for independent reconciliation.
+After cancellation, `next` reports `replan-preserved-fix` while the
+unpublished commit remains at HEAD. Keep the recorded PR unchanged.
+Inspect the preserved work and confirm the next authorized action. For a
+distinct correction follow the lead replacement procedure above. Avoid
+automatic merge or any repeat of the cancelled push.

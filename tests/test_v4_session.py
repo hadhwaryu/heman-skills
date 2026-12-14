@@ -76,7 +76,7 @@ def test_v3_migration_interrupted_and_legacy_writer_excluded(repo):
     migrated = call(repo, "migrate", sid)
     path.write_text(json.dumps(state))  # interruption after fencing old writers
     assert call(repo, "migrate", sid) == migrated
-    assert migrated["schema"] == 401
+    assert migrated["schema"] == 402
     assert state["delivery_authorization"] == migrated["delivery_authorization"]
     with pytest.raises(FileExistsError):
         lock.mkdir()  # v3 acquires this directory before every write

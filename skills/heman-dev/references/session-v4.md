@@ -23,6 +23,9 @@ session.py decide ID release --revision 3 --reason 'User resumed PR work only'
 ```
 
 - `hold` suspends the job, including cleanup. Neither status nor resume lifts it.
+  While held, record a confirmed worker termination with
+  `coordinate ID REV stop KEY` at the current revision. This closes the
+  assignment without accepting its result or resuming the job.
   Use `release` only on explicit resumption. It cannot clear restrictions.
 - `restrict` removes one automatic operation for the job. For local-only work
   use `decide ID local-only --revision N --reason 'User requested local only'`
@@ -54,12 +57,27 @@ record. Stop the affected operation if a restriction cannot be saved.
 
 ## Version boundaries
 
-Inspect v3 and 4.0.0 (schema 4) sessions with status. New and explicitly migrated sessions use schema 401 so 4.0.0 writers reject pending repair records. Before changing a legacy job, verify its
-ownership and outstanding approvals, stop old clients and run
-`session.py migrate ID` from a surviving checkout. Migration preserves the
-existing grant, timestamps, phase and evidence. Inspect plans for outstanding
-holds before continuing. No implicit migration on a read or unrelated start.
-Unknown versions are inspection-only. Never downgrade by editing JSON.
+Inspect v3, 4.0.0 (schema 4) and 4.0.1 (schema 401) sessions with status.
+New and explicitly migrated sessions use schema 402 to fence out older
+writers. Before changing a legacy job verify its ownership, approvals and
+holds, stop old clients and migrate once from a surviving checkout. Migration
+preserves the existing grant, timestamps, phase, decisions and evidence.
+No implicit migration on a read or unrelated start. Unknown versions are
+inspection-only. Never downgrade by editing JSON.
+
+Before migration reconcile prior attempts against the plan, journal, PR and
+operator ledger. Supply verified totals for both shared budgets in the same
+command, for example `session.py migrate ID --pr-used 2 --review-used 1`.
+Each total must be 0–3 and at least all recorded usage. Count the same
+correction once per applicable budget, even when recorded in two ledgers.
+If either total is unknown, `session.py migrate ID` closes both budgets
+conservatively. This still permits recovery of an already pending repair and
+verified retirement. A repeated migration cannot refill budgets. Preserve
+per-defect history and do not retry a defect whose prior usage is unknown.
+
+Strict and interactive grants support `next` with an empty operation list.
+They cannot authorize automatic delivery. Continue only under the user's
+direct instructions and applicable gates.
 
 The permanent regular file `lock` prevents 3.x clients from acquiring their
 legacy lock directory. Never remove this file. A pre-existing 3.x directory

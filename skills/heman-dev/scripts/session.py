@@ -215,6 +215,10 @@ def record_pr(state, workspace, number):
     evidence = github_pr(repository, number, state["base_branch"], state["branch"])
     if evidence["state"] not in {"OPEN", "MERGED"} or evidence["head"] != git(workspace, "rev-parse", "HEAD"):
         raise ValueError("open or merged PR must match the local HEAD")
+    if previous and previous["head"] != evidence["head"]:
+        require_candidate(state, workspace)
+    state.pop("lead_retry", None)
+    state.pop("cancelled_fix", None)
     state.update(pr={"number": number, "head": evidence["head"], "repository": repository},
                  phase="shipped")
 
@@ -294,7 +298,7 @@ def authorize_delivery(state, workspace, args):
 
 
 def initialize_v4(state):
-    state.update(schema=401, held=False, revision=1, decisions=[])
+    state.update(schema=402, held=False, revision=1, decisions=[])
 
 
 def fence_legacy_writer(path):
@@ -342,7 +346,7 @@ def replay(decisions):
 
 
 def decision_check(state):
-    if type(state.get("schema")) is not int or state["schema"] != 401:
+    if type(state.get("schema")) is not int or state["schema"] != 402:
         raise ValueError("unsupported session schema, inspect status read-only")
     held, blocked = replay(state["decisions"])
     if (type(state["revision"]) is not int or state["revision"] != len(state["decisions"]) + 1
@@ -378,8 +382,9 @@ def validated_grant(state, workspace, identifier):
         or approval.get("repository") != github_repository(workspace)
     ):
         raise ValueError("delivery authorization identity mismatch")
-    if approval.get("mode") != "autonomous" or not delivery_scope_valid(approval.get("scope")):
-        raise ValueError("bounded autonomous delivery authorization required")
+    mode = approval.get("mode")
+    if mode not in DELIVERY_MODES or not delivery_scope_valid(approval.get("scope")):
+        raise ValueError("bounded delivery authorization required")
     issued, expires = approval.get("issued_at"), approval.get("expires_at")
     if (
         type(issued) is not int or type(expires) is not int
@@ -390,6 +395,7 @@ def validated_grant(state, workspace, identifier):
     operations = approval.get("operations")
     if (
         not isinstance(operations, list)
+        or (mode != "autonomous" and operations)
         or any(not isinstance(item, str) or item not in DELIVERY_PHASES for item in operations)
         or approval.get("eligible_merge") is not ("merge-request" in operations)
     ):
@@ -403,6 +409,45 @@ def validated_grant(state, workspace, identifier):
     return approval
 
 
+def bind_candidate(state, workspace):
+    """A retry can bind once, either at verify or after the verified commit."""
+    from coordination import reserved_fix
+
+    slot = state.get("lead_retry")
+    if not slot or "candidate" in slot:
+        return
+    candidate = git(workspace, "rev-parse", "HEAD")
+    previous = state["pr"]["head"]
+    if (candidate in (slot["start"], previous) or reserved_fix(state, candidate)
+            or git(workspace, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none")):
+        return
+    if not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", previous):
+        raise ValueError("invalid previous head")
+    git(workspace, "--no-replace-objects", "merge-base", "--is-ancestor", previous, candidate)
+    slot["candidate"] = candidate
+
+
+def retry_checkpoint(state, workspace):
+    """Only a spent slot bound to this PR and immutable HEAD can publish."""
+    slot = state.get("lead_retry")
+    spent = state.get("coordination", {}).get("limits", {}).get("pr", 0)
+    if (not slot or slot["previous"] != state["pr"] or not 1 <= spent <= 3
+            or slot["ordinal"] != spent):
+        return "retry-limit" if spent >= 3 else "reserve-retry"
+    if "candidate" not in slot:
+        return "bind-verified-candidate"
+    if (slot["candidate"] != git(workspace, "rev-parse", "HEAD")
+            or git(workspace, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none")):
+        return "reconcile-candidate"
+    return None
+
+
+def require_candidate(state, workspace):
+    step = retry_checkpoint(state, workspace)
+    if step:
+        raise ValueError(f"replacement requires a matching retry reservation ({step})")
+
+
 def check_delivery(state, workspace, identifier, operation):
     approval = validated_grant(state, workspace, identifier)
     if operation not in approval["operations"]:
@@ -411,6 +456,10 @@ def check_delivery(state, workspace, identifier, operation):
         raise ValueError("delivery operation is unavailable in the current phase")
     if operation == "publish" and state["pr"] and "remediate" not in approval["operations"]:
         raise ValueError("replacement publication requires remediation authority")
+    if operation == "publish" and state["pr"]:
+        require_candidate(state, workspace)
+    if operation == "merge-request" and state.get("cancelled_fix"):
+        raise ValueError("replan preserved fix before merge")
     if operation != "publish":
         pr = state["pr"]
         if (
@@ -439,13 +488,21 @@ def next_checkpoint(state, workspace, identifier):
         can_publish = "publish" in operations and (not state["pr"] or "remediate" in operations)
         result["next"] = ("review-for-publication" if can_publish
                           else "check-direct-instructions")
+        if can_publish and state["pr"]:
+            result["next"] = retry_checkpoint(state, workspace) or result["next"]
     elif phase == "shipped":
         from cleanup import github_repository
 
         pr = state["pr"]
         if (not isinstance(pr, dict) or pr.get("repository") != github_repository(workspace)
                 or type(pr.get("number")) is not int or pr["number"] < 1
-                or pr.get("head") != git(workspace, "rev-parse", "HEAD")):
+                or not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", pr.get("head", ""))):
+            raise ValueError("invalid recorded pull request or head")
+        head = git(workspace, "rev-parse", "HEAD")
+        if state.get("cancelled_fix") == head:
+            result["next"] = "replan-preserved-fix"
+            return result
+        if pr["head"] != head:
             raise ValueError("recorded pull request and local head must match")
         result["next"] = ("monitor-and-check-merge" if "merge-request" in operations
                           else "monitor-pr")
@@ -518,7 +575,8 @@ def mutate(path, args, root):
             raise ValueError("unknown workspace ownership")
         if args.command == "reconcile" and state["phase"] not in ("shipped", "cleaning"):
             return None
-        if "schema" not in state:
+        legacy = "schema" not in state
+        if legacy:
             if args.command != "migrate" or any(k in state for k in ("revision", "held", "decisions")):
                 raise ValueError("inspect legacy session then migrate before writing")
             fence_legacy_writer(path)
@@ -526,24 +584,33 @@ def mutate(path, args, root):
             if read_journal(path) != state:
                 raise ValueError("session changed during migration")
             initialize_v4(state)
-            save(path, state)
-            return state
-        upgrade = args.command == "migrate" and type(state["schema"]) is int and state["schema"] == 4
+        upgrade = args.command == "migrate" and type(state["schema"]) is int and state["schema"] in (4, 401)
         if upgrade:
-            state["schema"] = 401
+            state["schema"] = 402
         decision_check(state)
         fence = path.with_name("lock")
         if fence.is_symlink() or not fence.is_file() or fence.stat().st_size:
             raise ValueError("missing legacy writer fence")
         if args.command == "migrate":
-            if upgrade:
+            if legacy or upgrade:
+                from coordination import migrate_limits
+
+                migrate_limits(state, args)
                 save(path, state)
+            elif args.pr_used is not None or args.review_used is not None:
+                raise ValueError("retry totals can only be supplied at migration")
             return state
         if args.command == "decide":
             decide(state, args)
             save(path, state)
             return state
         if state["held"]:
+            if args.command == "coordinate" and args.action == "stop":
+                from coordination import record
+
+                record(state, args.revision, args.action, args.key, args.values)
+                save(path, state)
+                return state
             if args.command == "next":
                 return {"phase": state["phase"], "next": "held"}
             raise ValueError("session is on hold")
@@ -609,8 +676,16 @@ def mutate(path, args, root):
             from coordination import record
 
             record(state, args.revision, args.action, args.key, args.values)
+            if args.action == "retry" and state["pr"]:
+                state["lead_retry"] = {
+                    "previous": state["pr"].copy(),
+                    "ordinal": state["coordination"]["limits"]["pr"],
+                    "start": git(workspace, "rev-parse", "HEAD"),
+                }
             if args.action in ("verified", "reuse"):
                 verify_evidence(workspace, state, args.values)
+                if args.action == "verified" and state["phase"] == "verify":
+                    bind_candidate(state, workspace)
         elif args.command in ("reserve-repair", "recover-repair", "cancel-repair"):
             from repairs import operate
 
@@ -660,6 +735,7 @@ def mutate(path, args, root):
             state["phase"] = args.phase
             if args.phase == "verify":
                 state["verified"] = True
+                bind_candidate(state, workspace)
         save(path, state)
         return state
 
@@ -711,7 +787,10 @@ def main():
     for name in ("migrate", "status", "next", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup", "authorize-delivery", "check-delivery"):
         command = commands.add_parser(name)
         command.add_argument("id")
-        if name == "authorize-delivery":
+        if name == "migrate":
+            command.add_argument("--pr-used", type=int, choices=range(4))
+            command.add_argument("--review-used", type=int, choices=range(4))
+        elif name == "authorize-delivery":
             command.add_argument("--scope", required=True)
             command.add_argument("--mode", choices=DELIVERY_MODES, required=True)
             command.add_argument("--eligible-merge", action="store_true")

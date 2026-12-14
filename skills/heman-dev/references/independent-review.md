@@ -45,3 +45,13 @@ Check that the provider actually counts the required review for the current
 submission. A raw App approval can coexist with REVIEW_REQUIRED. A changed
 base at the same head still requires fresh checks and review. Reserve each
 correction under the [shared recovery limits](recovery.md).
+
+An unresolved trusted change request blocks both ordinary and designated
+reviewer paths, even without the base marker or on an earlier revision.
+A comment does not resolve it. Require dismissal or a superseding decision
+from that reviewer, then recheck all remaining vetoes and current approvals.
+
+Exercise the transitions affected by the change. Check the next operation
+after success, interruption and recovery. For replacement commits repeat
+verification and independent review on the new candidate. State which
+provider outcomes were simulated and which were directly observed.

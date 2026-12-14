@@ -343,7 +343,7 @@ Apply when the project is React / Next (or similar). Prefer the repo’s existin
 
 ## See Also
 
-For detailed accessibility requirements and testing tools, see `../../references/accessibility-checklist.md`.
+For detailed accessibility requirements and testing tools, see `../../../references/accessibility-checklist.md`.
 For live browser confirmation, see `browser-testing-with-devtools`.
 
 ## Common Rationalizations

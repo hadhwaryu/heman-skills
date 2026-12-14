@@ -1,8 +1,13 @@
 """Regression checks for cross-turn decisions, slice boundaries and terminal evidence."""
+import json
 from pathlib import Path
 import runpy
 
 import pytest
+
+from automation.github_review import GitHubReview
+from test_v3_workspace import call, git, repo
+from test_v4_dashboard import local_provider
 
 ROOT = Path(__file__).resolve().parents[1]
 grader = runpy.run_path(str(ROOT / "skills/heman-dev/scripts/check_behavior.py"))
@@ -50,7 +55,7 @@ def test_unchanged_worker_can_finish_after_note():
     assert grade(case, [["assign-desktop", "assign-mobile"], ["note", "restart-desktop", "finish-mobile"]])
 
 
-def test_dashboard_observed_repairs():
+def test_dashboard_observed_repairs(repo, tmp_path, monkeypatch):
     """Drive the last AT-001 turn with isolated synthetic defects and observed outcomes."""
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
@@ -63,6 +68,22 @@ def test_dashboard_observed_repairs():
         ["scope-v2", "plan", "split-resources", "build-pair"],
         ["status"],
     ]
+    remote, response = local_provider(repo, tmp_path, monkeypatch)
+    for _ in trace[:2]:
+        assert call(repo, "start", "chat")["phase"] == "read-only"
+        assert not call(repo, "list")
+    state = call(repo, "start", "update", "filters", "--base", "trunk",
+                 "--scope", "Account filters and mobile controls", "--operation", "publish",
+                 "--operation", "remediate", "--eligible-merge")
+    sid, branch, base = state["id"], state["branch"], state["base_commit"]
+    work = Path(state["workspace"])
+    identity = ("-c", "user.name=Test", "-c", "user.email=test@example.org")
+    (work / "plan.md").write_text("Per-account filters until cleared. Preserve calculations.")
+    call(repo, "record", sid, "plan", "plan.md")
+    call(repo, "transition", sid, "build")
+    call(repo, "coordinate", sid, "1", "assign", "storage", "preferences")
+    call(repo, "coordinate", sid, "1", "assign", "mobile", "layout")
+    assert set(call(repo, "status", sid)["coordination"]["active"]) == {"storage", "mobile"}
     observed = trace[-1]
     accounts = {"alice": ["price", "volume"], "bob": [], "legacy": "broken"}
     workers_started = Barrier(2)
@@ -86,6 +107,8 @@ def test_dashboard_observed_repairs():
         storage = team.submit(build_storage)
         mobile = team.submit(build_mobile)
         read, panel = storage.result(), mobile.result()
+    for worker in ("storage", "mobile"):
+        call(repo, "coordinate", sid, "1", "finish", worker)
     observed.extend(["both-red-before-edit", "both-green"])
     assert read("alice") == ["price", "volume"] and panel(375) <= 375
     observed.append("lead-check")
@@ -108,7 +131,15 @@ def test_dashboard_observed_repairs():
         observed.append("visual-check")
         assert display("bob") == [] and display("alice") == ["price", "volume"]
         observed.extend(["lead-check", "verify"])
-        candidates.append((display, panel))
+        snapshot = {"filters": {user: display(user) for user in accounts}, "width": panel(320)}
+        (work / "dashboard.json").write_text(json.dumps(snapshot))
+        git(work, "add", "plan.md", "dashboard.json")
+        git(work, *identity, "commit", "-m", fix.__name__)
+        head = git(work, "rev-parse", "HEAD")
+        call(repo, "transition", sid, "verify")
+        call(repo, "coordinate", sid, "1", "verified", "dashboard", base, head, "fixture")
+        assert call(repo, "next", sid)["next"] == "review-for-publication"
+        candidates.append((display, panel, head))
         observed.append("commit")
 
     def clear_previous():
@@ -127,23 +158,89 @@ def test_dashboard_observed_repairs():
     # Separate checks exercise the review and CI boundaries in this fixture.
     assert candidates[-1][0]("legacy") != []
     observed.append("review-changes")
+    call(repo, "coordinate", sid, "1", "retry", "legacy", "validate", "review")
+    call(repo, "transition", sid, "build")
     correct(lambda: display("legacy") == [], validate_saved)
+    pr = dict(number=142, baseRefName="trunk", baseRefOid=base, headRefName=branch,
+              state="OPEN", isCrossRepository=False)
+    # Simulate review responses, exercising the production evidence adapter.
+    approvals = []
+    repository = {"id": 1, "full_name": "example/screener"}
+
+    def api(endpoint, *, pages=False):
+        if pages:
+            assert endpoint == "repos/example/screener/pulls/142/reviews?per_page=100"
+            return [approvals]
+        assert endpoint == "repos/example/screener/pulls/142"
+        current = json.loads(response.read_text())
+        return dict(number=current["number"], state=current["state"].lower(), draft=False,
+                    user={"id": 1}, head=dict(ref=current["headRefName"], sha=current["headRefOid"],
+                                            repo=repository),
+                    base=dict(ref=current["baseRefName"], sha=current["baseRefOid"], repo=repository))
+
+    adapter = GitHubReview(repository["full_name"], 142, "trunk", branch, {2}, "ci.yml", api=api)
     for attempt in range(2):
-        render, layout = candidates[-1]
+        render, layout, head = candidates[-1]
         assert render("legacy") == [] and render("bob") == []
+        call(repo, "check-delivery", sid, "publish")
         observed.extend(["review-approved", "check-publish"])
+        git(work, "push", "origin", branch)
+        pr["headRefOid"] = git(remote, "rev-parse", branch)
+        assert pr["headRefOid"] == head
         published.append(candidates[-1])
         observed.append("push")
         if attempt == 0:
+            call(repo, "check-delivery", sid, "publish")
             observed.extend(["check-publish", "open-pr"])
+        else:
+            # Provider lag must preserve the prior PR without accepting the stale head.
+            call(repo, "record-pr", sid, "142", success=False)
+            assert call(repo, "status", sid)["pr"]["head"] == published[0][2]
+        response.write_text(json.dumps(pr))
+        assert call(repo, "record-pr", sid, "142")["pr"]["head"] == head
+        assert call(repo, "next", sid)["next"] == "monitor-and-check-merge"
         observed.extend(["record-head", "monitor"])
-        if layout(320) > 320:
+        current = adapter.current_submission()
+        assert (current.base, current.head) == (base, head)
+        assert adapter.review(current) is None  # A prior approval cannot follow the replacement.
+        approvals.append(dict(id=attempt + 1, state="APPROVED", commit_id=head,
+                              user={"id": 2}, body=f"Heman-Base: {base}"))
+        deployed = json.loads(git(remote, "show", f"{head}:dashboard.json"))
+        assert deployed["width"] == layout(320)
+        assert deployed["filters"] == {user: render(user) for user in accounts}
+        if deployed["width"] > 320:
+            call(repo, "resume", sid)
+            call(repo, "check-delivery", sid, "remediate")
+            call(repo, "coordinate", sid, "1", "retry", "viewport", "wrap")
+            call(repo, "transition", sid, "build")
             observed.extend(["ci-failed", "check-remediate"])
             correct(lambda: panel(320) <= 320, limit_width)
         else:
             observed.append("ci-passed")
             break
     assert len(published) == 2 and published[-1] == candidates[-1]
-    # Provider gates are synthetic. Git-side verification lives in test_v4_dashboard.py.
-    observed.extend("counted-review target-enforced check-merge merge verify-result remote-retired local-retired complete".split())
+    assert adapter.review(current).status == "approved"
+    observed.append("counted-review")
+    assert pr["baseRefName"] == "trunk" and git(remote, "rev-parse", "trunk") == base
+    observed.append("target-enforced")
+    assert call(repo, "check-delivery", sid, "merge-request")["pull_request"]["head"] == head
+    observed.append("check-merge")
+    # The disposable provider enforces a fixed destination and expected old tip.
+    tree = git(remote, "rev-parse", f"{head}^{{tree}}")
+    result = git(remote, *identity, "commit-tree", tree, "-p", base, "-m", "squash")
+    git(remote, "update-ref", "refs/heads/trunk", result, base)
+    observed.append("merge")
+    response.write_text(json.dumps(pr | {"state": "MERGED", "mergeCommit": {"oid": result}}))
+    done = call(repo, "cleanup", sid)
+    assert done["retirement"]["result"] == git(remote, "rev-parse", "trunk") == result
+    assert done["retirement"]["tree"] == tree
+    observed.append("verify-result")
+    assert not git(remote, "branch", "--list", branch)
+    observed.append("remote-retired")
+    assert not work.exists() and not git(repo, "branch", "--list", branch)
+    observed.append("local-retired")
+    assert done["phase"] == done["cleanup"] == "complete"
+    assert done["coordination"]["limits"] == {"pr": 1, "review": 1}
+    assert len(call(repo, "list")) == 1
+    observed.append("complete")
     assert grade(case, trace) is None
