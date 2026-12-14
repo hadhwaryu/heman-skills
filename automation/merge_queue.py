@@ -203,6 +203,16 @@ def publish(repository, base_ref, sha, app_id):
     return check["app"]["id"] == app_id and check["head_sha"] == sha
 
 
+def queue_api(grant, ruleset_token, *, request=github):
+    endpoint = f"repos/{grant['repository']}/rulesets/{grant['ruleset_id']}"
+
+    def fetch(path, *, pages=False):
+        token = ruleset_token if path == endpoint else None
+        return request(path, pages=pages, token=token)
+
+    return fetch
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("event", type=Path)
@@ -222,7 +232,8 @@ def main():
                 raise ValueError("unauthenticated event")
         grant = json.loads(args.grant.read_bytes())
         assessor = evaluate_admission if args.admission else evaluate_group
-        sha = assessor(json.loads(body), grant)
+        read_ruleset_token = os.environ.pop("HEMAN_GITHUB_RULESET_TOKEN", None)
+        sha = assessor(json.loads(body), grant, api=queue_api(grant, read_ruleset_token))
         if sha and (not args.publish or (
             int(time()) < grant["expires_at"] and publish(grant["repository"], grant["base_ref"], sha, grant["app_id"])
         )):

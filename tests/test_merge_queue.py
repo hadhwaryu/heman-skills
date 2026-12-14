@@ -143,3 +143,23 @@ def test_prequeue_admission_only_reports_the_test_merge_commit(evidence):
     assert check() != QUEUE
     responses[f"{ROOT}/pulls/1"]["base"]["ref"] = "other"
     assert check() is None
+
+
+def test_ruleset_credential_is_used_only_for_the_exact_pilot_ruleset():
+    from automation.merge_queue import queue_api
+
+    calls = []
+
+    def request(endpoint, *, pages, token):
+        calls.append((endpoint, pages, token))
+        return {}
+
+    client = queue_api(GRANT, "test-ruleset-reader", request=request)
+    client(f"{ROOT}/rulesets/44")
+    client(f"{ROOT}/rulesets/45")
+    client(f"{ROOT}/pulls/1/reviews", pages=True)
+    assert calls == [
+        (f"{ROOT}/rulesets/44", False, "test-ruleset-reader"),
+        (f"{ROOT}/rulesets/45", False, None),
+        (f"{ROOT}/pulls/1/reviews", True, None),
+    ]

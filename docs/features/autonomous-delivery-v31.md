@@ -35,4 +35,15 @@ A GitHub-hosted read-only workflow on the disposable repository ran the same tar
 - [Retarget denied](https://github.com/hadhwaryu/heman-v31-delivery-pilot/actions/runs/49122130885)
 - [Original target accepted](https://github.com/hadhwaryu/heman-v31-delivery-pilot/actions/runs/49122172489)
 
-GitHub returned HTTP 403 for native protection and rulesets on this private personal repository. The hosted test establishes target validation only. A supported organization repository and dedicated App are required to verify the full admission, queue check and merge path. [GitHub merge queue requirements](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)
+GitHub returned HTTP 403 for native protection and rulesets on this private personal repository. The hosted test establishes target validation only. The public organization pilot below verified the native path. [GitHub merge queue requirements](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)
+
+## Native organization pilot
+
+The public synthetic organization repository verified native enforcement and a successful merge with an active no-bypass ruleset. GitHub denied the same-SHA alternate target and denied enqueue while approval or the required App check was missing. The App's own review did not satisfy GitHub's required review rule.
+
+For the successful run, the pilot App authored [PR #2](https://github.com/hadhwaryu-test-org/heman-native-queue-pilot/pull/2) and pushed `fab45c8`. GitHub counted the repository owner's [exact-head approval](https://github.com/hadhwaryu-test-org/heman-native-queue-pilot/pull/2#pullrequestreview-6323433750). The dedicated App published admission on test merge commit `c99877e`. GitHub delivered a signed `merge_group` event, the App and native CI passed on queue commit `ca22eeb`, and GitHub merged that commit into `main`. The alternate target remained at `768cf3d`.
+
+- [Dedicated App queue check](https://github.com/hadhwaryu-test-org/heman-native-queue-pilot/runs/151319975909)
+- [Native queue CI](https://github.com/hadhwaryu-test-org/heman-native-queue-pilot/actions/runs/49189105303/job/151319786137)
+
+GitHub omitted bypass actors from the App's ruleset read. The pilot used a separate operator credential for that single GET, with the App credential handling other evidence and publishing checks. No production settings changed.

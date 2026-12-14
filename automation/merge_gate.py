@@ -1,6 +1,7 @@
 """Evaluate GitHub evidence from an operator-controlled checkout and policy."""
 import argparse
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -93,12 +94,13 @@ def regular_files(api, endpoint, sha, paths):
     )
 
 
-def github(endpoint, *, pages=False):
+def github(endpoint, *, pages=False, token=None):
     command = ["gh", "api", "--hostname", "github.com"]
     if pages:
         command.extend(["--paginate", "--slurp"])
     response = subprocess.run(
         [*command, endpoint], capture_output=True, check=True, timeout=45,
+        env=None if token is None else os.environ | {"GH_TOKEN": token},
     )
     return json.loads(response.stdout)
 
