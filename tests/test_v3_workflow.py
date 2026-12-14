@@ -66,3 +66,16 @@ def test_pr_template_collects_revision_bound_review():
     for field in ("Independent reviewer", "Base SHA", "Head SHA", "Verdict", "Round"):
         assert field in template
     assert "Bugbot summary" not in template
+
+
+def test_progress_updates_explain_impact_and_track_real_milestones():
+    text = (CORE / "SKILL.md").read_text()
+    section = text.split("## Progress updates\n", 1)[1].split("\n## ", 1)[0]
+    guidance = " ".join(section.split())
+    for phrase in (
+        "plain language", "what you're doing and why", "result and next step",
+        "failed check", "what can continue", "blocked only when",
+        "milestone checklist", "only when the total is known",
+        "Skip routine tool calls", "**Heman Dev · Verify**",
+    ):
+        assert phrase in guidance
