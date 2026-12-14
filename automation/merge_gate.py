@@ -8,8 +8,16 @@ from pathlib import Path
 
 if __package__:
     from .risk_classification import classify
+    from .routine_merge import attested, verified_trees
 else:
     from risk_classification import classify
+    from routine_merge import attested, verified_trees
+
+
+def permitted_diff(repository, pr, files, policy):
+    if "routine_review" in policy:
+        return attested(repository, pr, files, policy["routine_review"], policy["reviewers"])
+    return len(files) == pr["changed_files"] and classify(files) == "low"
 
 
 def evaluate(*, repository, base, head, policy, pr, files, reviews, checks, protection):
@@ -30,7 +38,7 @@ def _evaluate(repository, base, head, policy, pr, files, reviews, checks, protec
         or pr["draft"] is not False
     ):
         return "pull request scope changed"
-    if len(files) != pr["changed_files"] or classify(files) != "low":
+    if not permitted_diff(repository, pr, files, policy):
         return "human review and merge required by risk policy"
 
     required = policy["checks"]
@@ -71,6 +79,11 @@ def _evaluate(repository, base, head, policy, pr, files, reviews, checks, protec
         return "independent approval is missing"
     if any(state == "CHANGES_REQUESTED" for state, _ in decisions.values()):
         return "independent reviewer requested changes"
+
+    if "routine_review" in policy:
+        reviewer = policy["routine_review"]["reviewer_id"]
+        if decisions.get(reviewer) != ("APPROVED", head):
+            return "routine reviewer approval missing"
 
     for name, app_id in required.items():
         runs = [entry for entry in checks if entry["name"] == name and entry["app"]["id"] == app_id
@@ -116,11 +129,14 @@ def fetch_decision(repository, base, number, head, policy, api=github):
     if not 0 < pr["changed_files"] <= 100:
         return "human review and merge required by risk policy"
     files = [item for page in api(f"{endpoint}/files?per_page=100", pages=True) for item in page]
-    if len(files) != pr["changed_files"] or classify(files) != "low":
+    if not permitted_diff(repository, pr, files, policy):
         return "human review and merge required by risk policy"
     paths = {entry["filename"] for entry in files}
     base_sha = pr["base"]["sha"]
-    if not re.fullmatch(r"[0-9a-f]{40}", base_sha) or not all(
+    if "routine_review" in policy:
+        if not verified_trees(api, repo_endpoint, base_sha, head, files):
+            return "human review and merge required by risk policy"
+    elif not re.fullmatch(r"[0-9a-f]{40}", base_sha) or not all(
         regular_files(api, repo_endpoint, sha, paths) for sha in (base_sha, head)
     ):
         return "human review and merge required by risk policy"

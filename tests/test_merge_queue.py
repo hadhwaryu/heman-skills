@@ -163,3 +163,29 @@ def test_ruleset_credential_is_used_only_for_the_exact_pilot_ruleset():
         (f"{ROOT}/rulesets/45", False, None),
         (f"{ROOT}/pulls/1/reviews", True, None),
     ]
+
+
+def test_routine_policy_requires_the_attesting_review_and_exact_tree(evidence):
+    responses, provider, evaluate = evidence
+    pull = responses[f"{ROOT}/pulls/1"]
+    pull.update(user={"id": 22}, changed_files=1)
+    pull["head"]["repo"]["default_branch"] = "main"
+    path = "src/ui/Form.tsx"
+    review = dict(repository=REPO, number=1, base_ref="main", base_sha=BASE,
+                  head_sha=HEAD, reviewer_id=33, routine_only=True, files={path: "added"})
+    grant = GRANT | {"routine_review": review}
+    responses[f"{ROOT}/pulls/1/files?per_page=100"] = [[{"filename": path, "status": "added"}]]
+    responses[f"{ROOT}/git/commits/{BASE}"] = {"tree": {"sha": BASE}}
+    responses[f"{ROOT}/git/trees/{BASE}?recursive=1"] = {"truncated": False, "tree": []}
+    responses[f"{ROOT}/git/trees/{TREE}?recursive=1"] = {
+        "truncated": False, "tree": [{"path": path, "type": "blob", "mode": "100644"}]}
+    api = lambda path, **kw: responses[path]
+    assert evaluate(grant=grant, api=api) == QUEUE
+    provider.review = lambda s: ReviewEvidence(s, 44, "approved")
+    assert evaluate(grant=grant, api=api) is None
+    provider.review = lambda s: ReviewEvidence(s, 33, "approved")
+    review["base_sha"] = HEAD
+    assert evaluate(grant=grant, api=api) is None
+    review["base_sha"] = BASE
+    responses[f"{ROOT}/git/trees/{TREE}?recursive=1"]["tree"][0]["mode"] = "100755"
+    assert evaluate(grant=grant, api=api) is None
