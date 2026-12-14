@@ -71,3 +71,21 @@ def test_standalone_spec_does_not_fake_park():
 def test_r12_no_implementation_fanout_mid_gate():
     assert "delegate independent build slices after approval only" in skill_text()
     assert "A bare “approved”, “go” or\n“continue” does not authorize" in skill_text()
+
+
+def test_adaptive_delegation_is_part_of_the_default_loop():
+    core = " ".join(skill_text().split())
+    assert "At each phase" in core
+    assert "delegate automatically" in core
+    assert "(references/agent-orchestration.md)" in core
+
+
+def test_orchestration_preserves_boundaries_and_reports_real_progress():
+    guide = " ".join((CORE / "references/agent-orchestration.md").read_text().split())
+    for rule in (
+        "read-only before build approval", "host capacity", "four workers",
+        "Never delegate recursively", "one writer per file", "failing test",
+        "confirmed assignments", "stop the worker", "continue locally",
+        "independent review remains mandatory",
+    ):
+        assert rule in guide

@@ -88,6 +88,15 @@ tests and controls. Use characterization tests before refactoring. Stop a slice
 on regression, reproduce and isolate it, then rerun its checks. Apply the repo's
 quality and security checks. Record the reason for non-trivial decisions.
 
+## Adaptive agent orchestration
+
+At each phase, assess independence, risk, time saved and coordination cost.
+When the host permits it and parallel work materially improves speed or
+confidence, delegate automatically and show confirmed assignments and results.
+Keep small or coupled work local. Follow the [coordination guide](references/agent-orchestration.md)
+when splitting work or recovering a stalled assignment. Investigation can run
+in parallel within read-only scope. Preserve every approval and review gate.
+
 With host support, delegate independent build slices after approval only,
 at most four concurrently, with disjoint files and no dependency between slices.
 The lead owns Git mutations and reruns each check. Extras deepen a phase and
