@@ -4,7 +4,7 @@
 
 Start with the screen that gives people trouble. Name what they’re trying to do and where they get stuck.
 
-> He-Man Design, review only the mobile settings panel. Can someone recover from a failed save without retyping everything?
+> Heman Design, review only the mobile settings panel. Can someone recover from a failed save without retyping everything?
 
 ## What a review looks like
 
@@ -31,16 +31,6 @@ For a fix, name the same panel and ask for the changes. The agent checks the res
 **Not for** unrelated backend work or publication.
 
 **Invoke** `/heman-design` for a full pass on the active surface. Add “review only” for findings without edits. Name a screen or section to limit the work.
-
-This skill uses installed specialists. The copies in its references directory are archival.
-Say “Heman Design” to inspect, improve and verify the active interface.
-Name a screen to limit the changes. Say “review only” for findings without edits.
-
-- “Heman Design this README, review only” checks the opening, examples, visuals and navigation.
-- “Heman Design this README with README Engineering” starts with a result readers can reproduce.
-- “Heman Design the settings panel” uses Impeccable for product usability.
-- “Heman Design a new launch site” combines Hallmark and Impeccable.
-- “Heman Design the Trade Researcher board” keeps the desk profile.
 
 For a project-wide pass, say “Heman Design this project.” The skill traces
 the main journey, compares directions and checks the result with a fresh

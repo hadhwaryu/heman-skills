@@ -206,9 +206,21 @@ def test_guide_links_stay_in_the_pack_and_resolve():
                 headings = re.findall(r"^#+ (.+)$", target.read_text(), re.MULTILINE)
                 anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
                 assert anchor in anchors, (guide, link)
+
+
+def test_task_table_and_delivery_boundaries():
+    rows = README.read_text().split("### Find a skill by task", 1)[1].split("<details>", 1)[0]
+    assert all(row.count("|") == 4 for row in rows.splitlines() if row.startswith("|"))
+    assert "standing instruction" in DEV_GUIDE.read_text()
+    assert "CI" in DEV_GUIDE.read_text()
+
+
 def test_first_request_is_visible_and_copyable_before_the_workflow():
     text = README.read_text(encoding="utf-8")
-    opening = text.split("docs/images/offline-search-mobile.svg", 1)[0]
+    opening, _ = text.split("docs/images/collection-mobile.svg", 1)
+    workflow, _ = DEV_GUIDE.read_text().split("docs/images/offline-search-mobile.svg", 1)
+    assert "Add offline search for saved notes and open a pull request" in workflow
+    assert "<details>" not in workflow
     assert "```text\nHeman Dev, add offline search.\n```" in opening
     assert "<details>" not in opening
     assert "Heman Design, review" in text

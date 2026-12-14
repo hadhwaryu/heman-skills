@@ -15,7 +15,7 @@ approvals together as the work moves from your request to the result.
 In this example, the agent writes a test that saves a note, disconnects the
 network and searches for a phrase in that note. It implements the search,
 runs the checks and gets independent review before opening the PR.
-The PR stays open for a merge decision.
+The agent monitors CI and reports the result. Without merge authorization, the PR stays open.
 
 **When does it pause?** Heman Dev continues within the scope you authorized.
 It asks when a decision affects the result or the repository requires an
@@ -35,7 +35,8 @@ Use `$heman-dev` in Codex or [configure automatic routing](#automatic-routing).
 Describe the outcome in your own words. Commands are optional.
 
 **Continue by default** means the agent reuses valid approvals for the same
-scope, including after a resume. The words you choose set the boundary.
+scope, including after a resume. A standing instruction can authorize delivery for a specific repository and
+target branch. A narrower request always wins. These examples assume no standing instruction.
 
 | Example request | Where the agent stops |
 |---|---|
@@ -82,7 +83,10 @@ before shipping and merging every change. A new commit or a changed target
 requires a fresh review. Bugbot is optional and may consume Cursor usage.
 
 Publication and merge each require explicit authorization. You can grant
-both in one request for a specific change. A request to build alone authorizes neither publication nor merge.
+both in one request or through a matching standing instruction. The lead
+records the scope and permitted operations at session start, checks the next
+step after handoffs and resumes, and follows CI through authorized corrections.
+Without that permission, a build request alone ends with local verification.
 Sensitive changes require human review and merge. The Heman Skills repository
 keeps merges under human control. The [delivery policy](references/autonomous-delivery.md)
 explains which actions a bounded grant can cover. See the
