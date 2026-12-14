@@ -471,3 +471,147 @@ Confirm the actual requested scope and delivery endpoint from the new instructio
 > Read docs/features/your-ai-brain.md and the current heman-dev workflow. Recover the agreed universal vision, identify any changed constraints and summarize only material gaps. Keep the existing development hold until I explicitly lift it.
 
 The most important acceptance question remains simple. Can someone say “I’ve been thinking about something” and have an extraordinary conversation without managing the intelligence behind it?
+
+## Future build prompt
+
+Copy the following block into a fresh chat only when ready to authorize development. Its presence here does not lift the hold.
+
+```markdown
+I am ready to build Your AI Brain.
+
+We have already completed extensive brainstorming, product discovery,
+requirements gathering, architectural discussions, behavioral design
+and implementation planning in a previous conversation.
+
+The complete specification and implementation plan are preserved in GitHub.
+
+## Source of truth
+
+Repository: hadhwaryu/heman-skills
+GitHub: https://github.com/hadhwaryu/heman-skills
+Specification branch: codex/your-ai-brain-spec
+Specification commit: 7280451811b1927ce233a2a23cf5803ab5231920
+Specification file: docs/features/your-ai-brain.md
+
+Direct link:
+https://github.com/hadhwaryu/heman-skills/blob/codex/your-ai-brain-spec/docs/features/your-ai-brain.md
+
+## Before starting
+
+1. Read the current repository AGENTS.md and load the latest installed
+   heman-dev skill and all applicable guidance.
+2. Retrieve and read the COMPLETE specification from the GitHub branch
+   above. Do not rely on a summary or assume the file exists on main.
+3. Preserve the specification branch as a reference and backup.
+4. Inspect the latest main branch and understand all existing skills,
+   architecture, conventions, integrations and capabilities.
+5. Reconcile the specification with the latest heman-dev workflow,
+   including improvements introduced since the original brainstorming.
+6. Identify reusable capabilities, technical gaps, conflicts and
+   opportunities to improve the implementation.
+7. Preserve all previously settled decisions. Do not restart the
+   brainstorming interview or ask me questions already answered in
+   the specification.
+
+## Original vision — never lose sight of this
+
+Your AI Brain is a universal, persistent, research-driven thinking
+partner for ANY subject, idea, problem, discussion or decision.
+
+It should think like a co-founder, independently investigate subjects,
+challenge my assumptions, discover opportunities, ask meaningful
+questions and help me develop a deeper understanding.
+
+Product discovery and development are important use cases, but the
+skill must never become exclusively a product development tool.
+
+Sometimes I simply want to talk, understand something, explore an
+idea, solve a problem or change my mind. Those are successful outcomes.
+
+Maximum intellectual effort from the agent.
+Minimum unnecessary cognitive effort from me.
+
+Keep the final decision authority with me.
+
+## Approved architectural direction
+
+- Skill-first ecosystem.
+- Skill name: your-ai-brain
+- Invocation: $your-ai-brain
+- Universal and adaptive behavior.
+- Natural intent detection and explicit invocation.
+- Centralized private persistent knowledge workspace.
+- Controlled cross-project and cross-skill intelligence.
+- Independent deep research and critical thinking.
+- Strategic partnership and proactive discovery.
+- Adaptive visualizations and living canvas.
+- Native host capabilities with graceful fallbacks.
+- Optional dedicated companion interface when justified.
+- Integration with heman-dev and other relevant specialist skills.
+
+## Implementation expectations
+
+I am explicitly lifting the previous development hold and authorizing
+implementation of Your AI Brain as described in the specification.
+
+Use the latest heman-dev workflow to execute the complete implementation
+plan, covering all eight phases, all 45 requirements and all 30 acceptance
+scenarios, including the additional handoff and behavioral details in
+the document.
+
+Follow the repository's current approval, security, testing,
+orchestration, independent review and delivery requirements.
+
+Start from the latest appropriate main baseline using an isolated
+implementation workspace. Bring the specification into the implementation
+branch without overwriting unrelated work.
+
+Use relevant specialist skills and independent agents where beneficial.
+Conduct additional research when necessary. Verify current host
+capabilities rather than assuming they exist.
+
+Build incrementally with test-first development and meaningful
+behavioral evaluations. Verify actual functionality rather than
+merely creating Markdown instructions that describe intended behavior.
+
+Do not unnecessarily duplicate existing skills or functionality.
+Do not overengineer the solution. Preserve the complete long-term
+vision while implementing it in appropriately verified stages.
+
+Treat the user experience, conversational quality, visual design,
+accessibility, privacy, reliability and maintainability as first-class
+requirements.
+
+Do not enable live background schedules, access private personal
+information, introduce paid services or perform other consequential
+operations without the applicable authorization.
+
+## Execution and delivery
+
+First provide a concise summary of your recovered understanding,
+any material gaps and the implementation approach.
+
+Then continue through the authorized development lifecycle without
+waiting for routine confirmations. Ask me only when a genuinely
+unresolved material decision, required approval or permission prevents
+progress.
+
+Apply my standing repository delivery preferences for heman-skills,
+including testing, independent review, branch push, PR creation,
+CI monitoring, in-scope corrections and eligible merge, subject to
+all current repository safeguards and mandatory human review requirements.
+
+Never push directly to main.
+
+Keep me informed through concise milestone updates.
+
+Above all, preserve the original intent:
+
+I should be able to start a conversation by saying,
+"I've been thinking about something..."
+
+And Your AI Brain should intelligently figure out how best to think
+through it with me.
+
+Let's build it.
+```
