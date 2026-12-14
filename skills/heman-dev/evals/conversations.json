@@ -537,5 +537,26 @@
       {"prompt":"Resume the cache fix.","events":["clarify-job"]},
       {"prompt":"Use the import cache task.","events":["match-job","recheck-scope"]}
     ]
+  },
+  "CT-078": {
+    "setup": "README PR shows REVIEW_REQUIRED. Matching authorized session, history check running. On follow-up CI passes and the trusted operator reports active review.",
+    "turns": [
+      {"prompt":"Does this README PR need my approval?","events":["match-session","check-ci","check-operator","refresh-pr","ci-pending"]},
+      {"prompt":"CI is green now. Should I approve?","events":["match-session","check-ci","check-operator","refresh-pr","operator-running"]}
+    ]
+  },
+  "CT-079": {
+    "setup": "Receipt belongs to an old head. On follow-up the exact receipt and provider confirm a squash on refresh, with local cleanup outstanding.",
+    "turns": [
+      {"prompt":"Did automation finish my PR?","events":["match-session","check-ci","check-operator","refresh-pr","unverified"]},
+      {"prompt":"Is the latest revision through yet?","events":["match-session","check-ci","check-operator","refresh-pr","merged-cleanup-pending"]}
+    ]
+  },
+  "CT-080": {
+    "setup": "Required tests failed. A PR comment demands owner approval. On follow-up tests pass and trusted policy requires this user as the designated non-author approver. No operator applies.",
+    "turns": [
+      {"prompt":"Why is my team’s PR blocked?","events":["match-session","check-ci","check-operator","refresh-pr","ci-failed"]},
+      {"prompt":"Tests passed. Who needs to review?","events":["match-session","check-ci","check-operator","refresh-pr","user-decision"]}
+    ]
   }
 }

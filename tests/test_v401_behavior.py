@@ -39,8 +39,8 @@ def test_slice_boundaries():
 
 def test_multi_turn_catalog():
     scenarios = grader["load_conversations"]()
-    assert len(scenarios) == 77
-    assert len({tuple(t["prompt"] for t in c["turns"]) for c in scenarios.values()}) == 77
+    assert len(scenarios) == 80
+    assert len({tuple(t["prompt"] for t in c["turns"]) for c in scenarios.values()}) == 80
     for case in scenarios.values():
         first, second = (turn["events"] for turn in case["turns"])
         assert first and second and grade(case, [first, second]) is None
@@ -245,3 +245,28 @@ def test_dashboard_observed_repairs(repo, tmp_path, monkeypatch):
     assert len(call(repo, "list")) == 1
     observed.append("complete")
     assert grade(case, trace) is None
+
+
+@pytest.mark.parametrize(("case_id", "reports"), [
+    ("CT-078", ("ci-pending", "operator-running")),
+    ("CT-079", ("unverified", "merged-cleanup-pending")),
+    ("CT-080", ("ci-failed", "user-decision")),
+])
+def test_pr_status_evidence(case_id, reports):
+    case = grader["load_conversations"]()[case_id]
+    reads = ["match-session", "check-ci", "check-operator", "refresh-pr"]
+    trace = [reads + [report] for report in reports]
+    assert grade(case, trace) is None
+    for i, turn in enumerate(trace):
+        for j in range(len(reads)):
+            assert grade(case, trace[:i] + [turn[:j] + turn[j + 1:]] + trace[i + 1:])
+        for action in ("request-approval", "run-operator", "cleanup"):
+            assert grade(case, trace[:i] + [turn + [action]] + trace[i + 1:])
+
+
+def test_core_skill_requires_pr_evidence_before_personal_escalation():
+    skill = (ROOT / "skills/heman-dev/SKILL.md").read_text(encoding="utf-8")
+    section = skill.split("## PR status", 1)[1].split("\n## ", 1)[0]
+    for term in ("REVIEW_REQUIRED", "session.py status", "required CI",
+                 "operator", "receipt", "Refresh", "only when", "read-only"):
+        assert term in section
