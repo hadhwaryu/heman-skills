@@ -106,3 +106,11 @@ def test_heman_progress_examples_match_the_skill():
     }
     for path in (core / "SKILL.md", README, core / "README.md"):
         assert examples.issubset(path.read_text(encoding="utf-8").splitlines()), path
+
+
+def test_humanizer_examples_cover_pasted_and_named_text():
+    card = (SKILLS / "human/humanizer/README.md").read_text(encoding="utf-8")
+    assert "/humanizer\nI just wanted" in card
+    assert "> I'll send the draft on Friday." in card
+    assert "/humanizer draft.md" in card
+    assert "in place" in card
