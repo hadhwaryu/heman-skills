@@ -155,3 +155,28 @@ def test_downloadable_workflow_is_a_standalone_page():
         page = bundle.read("workflow.html")
         assert b"archify-software-notices" in page
         assert b"Heman Skills" in page
+
+
+def test_first_request_is_visible_and_copyable_before_the_workflow():
+    text = README.read_text(encoding="utf-8")
+    opening = text.split("docs/images/offline-search-mobile.svg", 1)[0]
+    assert "```text\nHeman Dev, add offline search.\n```" in opening
+    assert "<details>" not in opening
+    assert "Heman Design, review" in text
+    assert "He-Man Design" not in text
+
+
+def test_mobile_workflow_markers_share_the_static_and_animated_rail():
+    import xml.etree.ElementTree as ET
+
+    svg = ET.parse(ROOT / "docs/images/offline-search-mobile.svg")
+    markers = svg.findall(".//{*}circle")
+    assert len(markers) == 5
+    x = markers[0].get("cx")
+    assert all(marker.get("cx") == x for marker in markers)
+    ys = [int(marker.get("cy")) for marker in markers]
+    assert ys == sorted(set(ys))
+    rail = f"M{x} {ys[0]}V{ys[-1]}"
+    paths = svg.findall(".//{*}path")
+    assert {path.get("class") for path in paths} == {None, "trace"}
+    assert all(path.get("d") == rail for path in paths)
