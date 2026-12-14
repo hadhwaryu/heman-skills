@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 README = ROOT / "README.md"
 
+DEV_GUIDE = SKILLS / "heman-dev" / "README.md"
 CARD_MARKERS = ("**Use when**", "**Not for**", "**Invoke**")
 
 SECTION_INDEXES = (
@@ -104,7 +105,8 @@ def test_heman_progress_examples_match_the_skill():
         "_**Heman Dev · Build** — Implementing the changes._",
         "_**Heman Dev · Verify** — Running the tests._",
     }
-    for path in (core / "SKILL.md", README, core / "README.md"):
+    assert examples.isdisjoint(README.read_text().splitlines())
+    for path in (core / "SKILL.md", DEV_GUIDE):
         assert examples.issubset(path.read_text(encoding="utf-8").splitlines()), path
 
 
@@ -130,9 +132,13 @@ def test_readme_walkthrough_and_navigation():
 
     text = README.read_text()
     intro, catalog = text.split("## Catalog", 1)
-    for name in ("wordmark-light", "wordmark-dark", "offline-search", "offline-search-mobile"):
+    for name in ("wordmark-light", "wordmark-dark", "collection", "collection-mobile",
+                 "offline-search", "offline-search-mobile"):
         asset = f"docs/images/{name}.svg"
-        assert asset in intro
+        if name.startswith("offline-search"):
+            assert f"../../{asset}" in DEV_GUIDE.read_text()
+        else:
+            assert asset in intro
         svg = ET.parse(ROOT / asset).getroot()
         assert svg.find("{http://www.w3.org/2000/svg}title").text
         assert not svg.findall(".//{http://www.w3.org/2000/svg}script")
@@ -149,9 +155,54 @@ def test_readme_walkthrough_and_navigation():
 def test_downloadable_workflow_is_a_standalone_page():
     from zipfile import ZipFile
 
-    assert "](docs/workflow.zip)" in README.read_text()
+    assert "](../../docs/workflow.zip)" in DEV_GUIDE.read_text()
     with ZipFile(ROOT / "docs/workflow.zip") as bundle:
         assert bundle.namelist() == ["workflow.html"]
         page = bundle.read("workflow.html")
         assert b"archify-software-notices" in page
         assert b"Heman Skills" in page
+
+
+def test_overview_shows_one_request_and_delivery_limits():
+    root = README.read_text()
+    intro = root.split("## Catalog", 1)[0]
+    assert f"{len(_product_skill_dirs())} skills" in intro
+    text = DEV_GUIDE.read_text()
+    assert "open a pull request" in text
+    assert "Interactive delivery is the default" not in root
+    assert "Interactive delivery is the default" not in text
+    assert "Publication and merge each require explicit authorization" in text
+    for token in ("Feature:", "Hotfix:", "`specs approved`", "`plan approved`"):
+        assert token not in text and token not in root
+    for variant in ("offline-search", "offline-search-mobile"):
+        svg = (ROOT / f"docs/images/{variant}.svg").read_text()
+        assert "Add offline search and open a PR" in svg
+        assert "You approve" not in svg and "Open on ship" not in svg
+        assert "Independent" in svg and "Pull request" in svg
+
+
+def test_collection_and_individual_examples():
+    root = README.read_text()
+    assert "offline-search" not in root
+    assert "## Engineering workflow" not in root
+    assert "## Review and merge" not in root
+    for directory in _product_skill_dirs():
+        page = (directory / "README.md").read_text()
+        assert "## " in page and "> " in page, directory
+
+
+def test_guide_links_stay_in_the_pack_and_resolve():
+    import re
+
+    guides = [README, *SECTION_INDEXES, *(d / "README.md" for d in _product_skill_dirs())]
+    for guide in guides:
+        for link in re.findall(r'(?:\]\(|(?:href|src|srcset)=")([^)"\s]+)', guide.read_text()):
+            if link.startswith(("https://", "http://")):
+                continue
+            path, _, anchor = link.partition("#")
+            target = (guide.parent / path).resolve() if path else guide
+            assert target.is_relative_to(ROOT) and target.exists(), (guide, link)
+            if anchor:
+                headings = re.findall(r"^#+ (.+)$", target.read_text(), re.MULTILINE)
+                anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+                assert anchor in anchors, (guide, link)

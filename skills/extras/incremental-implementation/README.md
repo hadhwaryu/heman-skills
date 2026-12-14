@@ -1,16 +1,36 @@
-# incremental-implementation
+# Incremental Implementation
 
 [All skills](../../../README.md#catalog) / [Extras](../README.md)
 
-Deliver a change in thin, verifiable slices instead of one wide dump.
+Split a large change into small, working increments with a check at every stopping point.
+
+## Make each increment usable
+
+> Add CSV export to the orders list. Start with the current page, then support filtered results. Keep the existing view usable throughout.
+
+Bring the approved behavior, any rollout constraints and the checks the project already runs.
+
+**Example implementation sequence**
+
+| Increment | Working result | Check before continuing |
+|---|---|---|
+| Current page | Export visible orders with headers | Compare IDs with displayed rows |
+| Active filters | Export matching rows across pages | Exclude a known nonmatching order |
+| Empty result | Export a file containing headers only | Parse it and confirm zero rows |
+
+Each step exercises a complete path through the application. If a check fails, isolate that increment before adding another. Where a flag is needed, specify its safe default and how to revert the change.
+
+[Choose the next failing test](../test-driven-development/README.md)
+
+## When to use this skill
 
 **Use when**<br>
-A task is about to sprawl, touch many files, or ship behind a flag in stages.
+Several layers need to change together or a release needs a gradual rollout.
 
 **Not for**<br>
-Replacing `heman-dev` planning/build gates.
+Deciding which product problem to solve.
 
 **Invoke**<br>
-Name this skill, or ask to slice / stage the implementation.
+Ask to break an approved change into independently testable steps.
 
 [Skill instructions](SKILL.md)

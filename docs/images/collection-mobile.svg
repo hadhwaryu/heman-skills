@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 360 238">
+  <title id="title">Heman Skills by purpose</title>
+  <style>text {font-family: "Helvetica Neue", Arial, sans-serif}</style>
+  <rect width="360" height="238" rx="18" fill="#0c292d"/>
+  <g transform="translate(15 15)">
+    <path d="M0 20L20 0L40 20L20 40Z M10 20L20 10L30 20L20 30Z" transform="scale(0.76)" fill="none" stroke="#78ebc5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="148" y="27" text-anchor="end" font-size="24" fill="#78ebc5" font-weight="600">03</text>
+    <text y="61" font-size="17" fill="#f4fffc" font-weight="600">Personal</text>
+    <text y="82" font-size="13" fill="#c6deda">Dev, Design, README</text>
+  </g>
+  <g transform="translate(195 15)">
+    <path d="M12 8L0 20L12 32 M28 8L40 20L28 32 M24 2L16 38" transform="scale(0.76)" fill="none" stroke="#9ed0ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="148" y="27" text-anchor="end" font-size="24" fill="#9ed0ff" font-weight="600">16</text>
+    <text y="61" font-size="17" fill="#f4fffc" font-weight="600">Engineering</text>
+    <text y="82" font-size="13" fill="#c6deda">Build, test, debug</text>
+  </g>
+  <g transform="translate(15 134)">
+    <path d="M2 4H38V30H19L8 39V30H2Z M11 13H29 M11 21H23" transform="scale(0.76)" fill="none" stroke="#ffcf88" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="148" y="27" text-anchor="end" font-size="24" fill="#ffcf88" font-weight="600">11</text>
+    <text y="61" font-size="17" fill="#f4fffc" font-weight="600">Situational</text>
+    <text y="82" font-size="13" fill="#c6deda">Reviews, briefs, careers</text>
+  </g>
+  <g transform="translate(195 134)">
+    <path d="M1 34L5 22L26 1L38 13L17 34L1 38Z M19 8L31 20 M5 22L17 34 M26 38H40" transform="scale(0.76)" fill="none" stroke="#d4bafe" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="148" y="27" text-anchor="end" font-size="24" fill="#d4bafe" font-weight="600">02</text>
+    <text y="61" font-size="17" fill="#f4fffc" font-weight="600">Human</text>
+    <text y="82" font-size="13" fill="#c6deda">Writing and diagrams</text>
+  </g>
+  <path d="M180 14V224M16 119H344" stroke="#376064"/>
+</svg>

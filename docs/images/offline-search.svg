@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 314" role="img" aria-labelledby="title desc">
   <title id="title">Add offline search</title>
-  <desc id="desc">Example feature. Approve the spec and plan, test and build, then request shipping for independent review before opening a pull request.</desc>
+  <desc id="desc">Local notes only. Plan an offline test, build the feature and obtain independent review before opening the requested pull request.</desc>
   <style>
     text { font-family: "Helvetica Neue", Arial, sans-serif; fill:#f2fcfa }
     .note { font-size:20px; fill:#acccc9 }
@@ -22,8 +22,8 @@
   </g>
   <path d="M692 0h25q70 0 70 52 0 14 16 14h97" class="line" stroke="#54e0b6" stroke-width="3"/>
   <circle cx="828" cy="66" r="7" fill="#54e0b6"/>
-  <text x="45" y="54" class="note">Example feature</text>
-  <text x="43" y="107" font-size="48" font-weight="700" letter-spacing="-1.8">“Add offline search.”</text>
+  <text x="45" y="54" class="note">Example request</text>
+  <text x="43" y="107" font-size="38" font-weight="700" letter-spacing="-1.8">“Add offline search and open a PR.”</text>
   <defs>
     <path id="rail" d="M55 177H309C352 177 346 211 391 211H505C549 211 547 177 591 177H847"/>
     <g id="node"><circle r="12" fill="#0c292d" stroke="#6ee7c4" stroke-width="4"/><circle r="4.5" fill="#6ee7c4"/></g>
@@ -39,17 +39,17 @@
   <use href="#node" x="624" y="177" class="mark" style="animation-delay:2.9s"/>
   <use href="#node" x="847" y="177" class="mark" style="animation-delay:4.15s"/>
   <g class="step">
-    <text x="44" y="257">Spec</text>
+    <text x="44" y="257">Scope</text>
     <text x="281" y="257" text-anchor="middle">Plan</text>
     <text x="454" y="257" text-anchor="middle">Build</text>
     <text x="624" y="257" text-anchor="middle">Review</text>
     <text x="858" y="257" text-anchor="end">Pull request</text>
   </g>
   <g class="note">
-    <text x="44" y="286">You approve</text>
-    <text x="281" y="286" text-anchor="middle">You approve</text>
+    <text x="44" y="286">Local notes</text>
+    <text x="281" y="286" text-anchor="middle">Offline test</text>
     <text x="454" y="286" text-anchor="middle">Tests first</text>
     <text x="624" y="286" text-anchor="middle">Independent</text>
-    <text x="858" y="286" text-anchor="end">Open on ship</text>
+    <text x="858" y="286" text-anchor="end">After checks</text>
   </g>
 </svg>

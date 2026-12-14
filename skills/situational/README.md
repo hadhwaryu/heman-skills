@@ -2,7 +2,13 @@
 
 [All skills](../../README.md#catalog)
 
-Choose a standalone review, planning or writing task.
+## Choose the deliverable
+
+- **A decision** · Use [architecture review](architecture-review/README.md) for tradeoffs or an [executive summary](exec-summary/README.md) for a concise recommendation.
+- **A record of events** · Use [meeting follow-up](meeting-followup/README.md) for commitments or [incident analysis](incident-rca/README.md) for causes and prevention.
+- **A career story** · Use a [STAR story](star-story-bank/README.md) for an interview or a [LinkedIn profile](linkedin-profile-writer/README.md) for a public introduction.
+
+## All situational skills
 
 | Skill | What it does |
 |---|---|
