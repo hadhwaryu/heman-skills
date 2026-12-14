@@ -244,3 +244,37 @@ The operator and queue consume GitHub comparison and recursive tree responses th
 - Check branch and worktree HEAD history before removing a workspace.
   Preserve unverifiable history and unexpected work on retry. Exercise
   detached commits in disposable Git worktrees in tests/test_v3_cleanup.py.
+
+## Local release watcher
+
+The installer copies only two reviewed Python files into a private release
+directory. Its writes include the user LaunchAgent plist, previous job
+backup and lock. Reject foreign configurations and unsafe paths. Only the
+operator installs a new watcher. Run it in isolated Python mode with the
+existing gh credential helper and a temporary bare Git repository. The
+watcher does not run fetched scripts, publish checks or merge PRs.
+Treat GitHub metadata, review bodies, version fields and Git objects as
+untrusted. Use bounded commands, explicit repository and main, compare
+trees across squash rewrites and recheck the tip before switching. Store
+local status and activation metadata without API payloads or credentials.
+
+Owner sign-off means a merged PR attributed to the hadhwaryu user with
+no reported auto_merge. GitHub attribution cannot distinguish an interactive
+click from credentials acting as that user. Never grant a merger the owner's
+identity. Any returned change request blocks polling pending investigation.
+
+The default installation has no automatic merger or receipt source. For
+intervening eligible automated squashes only, a separate trusted operator
+must provide HEMAN_OPERATOR_RECEIPTS and a read-only <merge_sha>.json in
+a root-owned directory with protected ancestors. Its exact fields are
+repository, number, base_ref, base_sha, head_sha, merge_sha, tree, method
+(SQUASH), eligible, server_enforced, counted_approval (all true), and
+reviewer_id. See watch_release.automatic. Require an independent GitHub
+approval of that head with a matching Heman-Base line and restrict actual
+changes to eligible root docs. A receipt is external evidence after merge,
+never authorization to merge. Version changes remain human-only. No
+publisher, permissions or production enforcement are provisioned here.
+
+Run test_install_watcher.py, test_watch_release.py and test_activation_flow.py
+under pytest for migration, failure handling, evidence rejection and a
+local Git queue simulation through verified release and session cleanup.

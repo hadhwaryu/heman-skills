@@ -110,3 +110,47 @@ the checkout and inspect the affected paths. Use a full, clean checkout
 for verification. Never clear flags or discard user changes automatically.
 If the open PR base has moved, refresh the target and repeat verification
 and independent review before recording the PR. Do not republish blindly.
+
+## Install or upgrade automatic activation on macOS
+
+Use a trusted, reviewed checkout after human merge. This is a separate
+operator installation. A release cannot replace the running watcher.
+Requires the managed stable links above, Git, signed-in GitHub CLI and
+Python 3.10+ under /opt/homebrew/bin. While the old agent is idle, run
+
+```sh
+python3 -IBS automation/install_watcher.py
+launchctl print gui/$(id -u)/local.heman.skills-activation
+python3 -B ~/.agents/skills/heman-dev/scripts/install.py doctor
+```
+
+The installer prints the versioned script path. Inspect status.json next to
+that script after its first run. The previous legacy status may be stale.
+Check active, main, version and checked (Unix time). The watcher runs at
+login and every 300 seconds during the login session. New errors request a
+macOS notification. Inspect errors locally and retry after correcting the
+cause. A matching version skips activation even when main advances.
+A numeric X.Y.Z increase triggers verification of up to 100 intervening
+first-parent commits. Each must have a unique merged PR, matching submitted
+tree, passing checks and acceptable review and merger evidence. Long or
+ambiguous histories, unresolved review evidence, missing links or catalog
+removals need operator inspection. For manual activation of a newer
+reviewed release supply --expected-version X.Y.Z to activate_release.py
+in addition to the commit, tree and previous path above.
+
+Check ~/.agents/heman-last-activation.json after a switch and verify each
+host's active path, version and doctor output. Confirm pickup in a project
+turn separately. The watcher never edits projects or retires branches.
+After provider confirmation use the session reconciliation procedure from
+a surviving checkout. Check the submitted head, integrated tree, remote
+deletion, workspace ownership, local branch and completed journal.
+
+For installer rollback, stop the idle service with
+`launchctl bootout gui/$(id -u)/local.heman.skills-activation`. Inspect
+~/.agents/heman-activation/previous.plist and its preserved modules before
+restoring that file to ~/Library/LaunchAgents/local.heman.skills-activation.plist.
+Run `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.heman.skills-activation.plist`
+and check the job again. After a scheduler timeout inspect the registered job
+and plist before retrying. Clear a stale empty .install-lock only after
+confirming no installer runs. Roll back the active skills separately as above
+with polling stopped to avoid immediate reactivation.

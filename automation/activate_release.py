@@ -33,7 +33,7 @@ def manifest(commit):
     return files
 
 
-def verify(snapshot, files, *, allow_rebuild=False):
+def verify(snapshot, files, *, expected_version, allow_rebuild=False):
     rebuild = False
     if snapshot.is_symlink() or not snapshot.is_dir():
         raise ValueError("invalid release directory")
@@ -60,7 +60,10 @@ def verify(snapshot, files, *, allow_rebuild=False):
         if hashlib.sha1(f"blob {len(data)}\0".encode() + data, usedforsecurity=False).hexdigest() != oid:
             raise ValueError("release content mismatch")
     skill = (snapshot / "skills/heman-dev/SKILL.md").read_text()
-    if '  version: "4.0.3"' not in skill.split("---\n")[1].splitlines():
+    header = skill.split("\n---\n", 1)
+    if (len(header) != 2 or not skill.startswith("---\nname: heman-dev\n")
+            or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", expected_version)
+            or re.findall(r"^  version: (.*)$", header[0], re.M) != [f'"{expected_version}"']):
         raise ValueError("unexpected release version")
     return rebuild
 
@@ -69,6 +72,10 @@ def check_links(home, active, paths):
     catalog = [p.parent for p in paths if p.name == "SKILL.md" and p.parts[0] == "skills"
                and (len(p.parts) == 3 or (len(p.parts) == 4 and p.parts[1] in {"extras", "human", "situational"}))]
     for adapter in (".agents", ".claude", ".cursor"):
+        for link in (home / adapter / "skills").iterdir():
+            if link.is_symlink() and link.readlink().is_relative_to(active):
+                if link.readlink().relative_to(active) not in catalog:
+                    raise ValueError(f"removed managed skill: {link}")
         for path in catalog:
             link = home / adapter / "skills" / path.name
             if not link.is_symlink() or link.readlink() != active / path:
@@ -76,7 +83,7 @@ def check_links(home, active, paths):
     return len(catalog) * 3
 
 
-def activate(home, previous, commit, tree):
+def activate(home, previous, commit, tree, *, expected_version="4.0.3", last_check=None):
     if not all(re.fullmatch("[0-9a-f]{40}", oid) for oid in (commit, tree)):
         raise ValueError("expected full commit and reviewed tree IDs")
     confirm(commit, tree)
@@ -99,7 +106,7 @@ def activate(home, previous, commit, tree):
         with tempfile.TemporaryDirectory(dir=root) as directory:
             stage = Path(directory) / "snapshot"
             if target.exists() or target.is_symlink():
-                if verify(target, files, allow_rebuild=True):
+                if verify(target, files, expected_version=expected_version, allow_rebuild=True):
                     target = root / f"heman-skills-{commit}-{uuid4().hex}"
             if not target.exists() and not target.is_symlink():
                 for relative, (oid, mode) in files.items():
@@ -108,10 +115,12 @@ def activate(home, previous, commit, tree):
                     with path.open("xb") as stream:
                         stream.write(git("cat-file", "blob", oid))
                     path.chmod(mode)
-                verify(stage, files)
+                verify(stage, files, expected_version=expected_version)
                 stage.rename(target)
-            verify(target, files)
+            verify(target, files, expected_version=expected_version)
             confirm(commit, tree)
+            if last_check is not None:
+                last_check()
             if active.readlink() != original:
                 raise ValueError("active snapshot changed")
             switch = Path(directory) / "switch"
@@ -135,10 +144,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("commit")
     parser.add_argument("tree")
+    parser.add_argument("--expected-version", default="4.0.3")
     parser.add_argument("--previous", type=Path, required=True)
     parser.add_argument("--home", type=Path, default=Path.home())
     args = parser.parse_args()
     try:
-        activate(args.home.resolve(), args.previous, args.commit, args.tree)
+        activate(args.home.resolve(), args.previous, args.commit, args.tree, expected_version=args.expected_version)
     except (OSError, ValueError, IndexError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"Activation halted: {exc}\n")
