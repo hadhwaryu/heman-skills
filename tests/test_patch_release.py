@@ -1,5 +1,6 @@
 """Future patch-only releases must still satisfy the complete trusted gate."""
 import base64
+import subprocess
 from copy import deepcopy
 
 import pytest
@@ -17,6 +18,13 @@ OLD = {CORE: '---\nmetadata:\n  version: "4.0.9"\n---\n# Heman Dev 4.0.9\nKeep r
        TEST: """    assert '  version: "4.0.9"' in text.splitlines()
     assert "# Heman Dev 4.0.9" in text.splitlines()
 """}
+
+
+def store_blob(data, row, raw):
+    sha = subprocess.check_output(["git", "hash-object", "--stdin"], input=raw, timeout=5).decode().strip()
+    row["sha"] = sha
+    data[ROOT+"/git/blobs/"+sha] = dict(sha=sha, encoding="base64",
+                                        content=base64.b64encode(raw).decode())
 
 
 @pytest.fixture
@@ -45,8 +53,7 @@ def release():
             rows.append(dict(path=name, mode="100644", type="blob", sha=blob))
             if name in OLD:
                 text = OLD[name] if sha == BASE else OLD[name].replace("4.0.9", "4.0.10")
-                data[ROOT+"/git/blobs/"+blob] = dict(sha=blob, encoding="base64",
-                    content=base64.b64encode(text.encode()).decode())
+                store_blob(data, rows[-1], text.encode())
     return data, review
 
 
@@ -71,13 +78,13 @@ def test_denies_ambiguous_or_sensitive_release(release, change):
     rows = data[ROOT+"/git/trees/"+HEAD+"?recursive=1"]["tree"]
     blob = data[ROOT+"/git/blobs/"+rows[change == "test"]["sha"]]
     if change in ("instructions", "test"):
-        blob["content"] = base64.b64encode(base64.b64decode(blob["content"]) + b"skip review").decode()
+        store_blob(data, rows[change == "test"], base64.b64decode(blob["content"]) + b"skip review")
     elif change in ("skip", "downgrade"):
         review["heman_patch"] = "4.0.11" if change == "skip" else "4.0.8"
         for row in rows[:2]:
             item = data[ROOT+"/git/blobs/"+row["sha"]]
-            item["content"] = base64.b64encode(base64.b64decode(item["content"]).replace(
-                b"4.0.10", review["heman_patch"].encode())).decode()
+            store_blob(data, row, base64.b64decode(item["content"]).replace(
+                b"4.0.10", review["heman_patch"].encode()))
     elif change == "mode":
         rows[0]["mode"] = "100755"
     elif change == "hidden":
@@ -124,3 +131,12 @@ def test_no_cross_repo_or_offline_exception(release):
     pull["base"]["ref"] = "other"
     assert not attested(REPO, pull, files, review | {"base_ref": "other"}, [22],
                         api=lambda path: pytest.fail(path))
+
+
+def test_rejects_mislabeled_blob_even_when_content_looks_eligible(release):
+    data, review = release
+    entry = data[ROOT+"/git/trees/"+HEAD+"?recursive=1"]["tree"][0]
+    blob = data.pop(ROOT+"/git/blobs/"+entry["sha"])
+    entry["sha"] = blob["sha"] = "f" * 40
+    data[ROOT+"/git/blobs/"+entry["sha"]] = blob
+    assert gate(data, review) != "eligible"

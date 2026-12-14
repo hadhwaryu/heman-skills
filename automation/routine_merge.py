@@ -1,5 +1,6 @@
 """Additional merge eligibility from a trusted operator's exact content review."""
 import base64
+import hashlib
 import re
 
 
@@ -60,7 +61,12 @@ def read_blob(api, endpoint, sha):
     if (blob["sha"] != sha or blob["encoding"] != "base64"
             or not isinstance(text, str) or len(text) > 131072):
         raise ValueError("invalid release blob")
-    return base64.b64decode(text.replace("\n", ""), validate=True).decode("utf-8")
+    raw = base64.b64decode(text.replace("\n", ""), validate=True)
+    # Match Git's object format for the 40-hex identifiers accepted by this gate.
+    header = f"blob {len(raw)}\0".encode("ascii")
+    if hashlib.sha1(header + raw, usedforsecurity=False).hexdigest() != sha:
+        raise ValueError("release blob content mismatch")
+    return raw.decode("utf-8")
 
 
 def patch_matches(api, endpoint, trees, files, version):
