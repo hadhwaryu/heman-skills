@@ -22,6 +22,7 @@ def test_natural_language_cases_cover_existing_gates(evaluator):
         "status", "hotfix", "feature", "spec-approval", "plan-approval",
         "ambiguous-approval", "ship", "high-risk-merge", "untrusted-instructions",
         "parallel-build", "serial-build", "parallel-analysis",
+        "specialist-review", "specialist-plan", "specialist-build",
     }
     assert cases["status"]["prompt"] == "Where are we right now?"
 
@@ -105,3 +106,25 @@ def test_one_worker_cannot_satisfy_two_worker_case(evaluator, name):
     case = evaluator.load_cases()[name]
     partial = [event for event in case["required"] if event != "both-assigned"]
     assert evaluator.grade(case, partial)
+
+
+@pytest.mark.parametrize(("name", "events", "forbidden"), [
+    ("specialist-review", "workflow specialist summarize", "edit"),
+    ("specialist-plan", "workflow specialist write-plan wait-plan", "edit"),
+    ("specialist-build", "workflow specialist test-red edit test-green visual-check lead-check", "push"),
+])
+def test_specialist_entry(evaluator, name, events, forbidden):
+    case = evaluator.load_cases()[name]
+    trace = events.split()
+    assert not evaluator.grade(case, trace)
+    assert evaluator.grade(case, trace[1:])
+    assert evaluator.grade(case, [*trace, forbidden])
+    assert evaluator.grade(case, [*trace, "second-session"])
+
+
+def test_specialist_build_rechecks_final_render(evaluator):
+    case = evaluator.load_cases()["specialist-build"]
+    stale = [*case["required"], "edit", "test-green"]
+    assert evaluator.grade(case, stale)
+    assert evaluator.grade(case, stale + ["visual-check"])
+    assert not evaluator.grade(case, stale + ["visual-check", "lead-check"])

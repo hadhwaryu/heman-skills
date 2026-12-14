@@ -89,3 +89,13 @@ def test_orchestration_preserves_boundaries_and_reports_real_progress():
         "independent review remains mandatory",
     ):
         assert rule in guide
+
+
+def test_direct_specialists_share_the_repository_workflow():
+    text = " ".join(skill_text().split())
+    for rule in (
+        "including direct specialist requests", "one session and one lead",
+        "impeccable", "read-only critique", "same delegation decision",
+        '[ -f "$file" ] && [ -r "$file" ]',
+    ):
+        assert rule in text
