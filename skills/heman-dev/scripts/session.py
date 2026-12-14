@@ -1,5 +1,6 @@
 """Heman Dev session operations for trusted local Git repositories."""
 import argparse
+from contextlib import contextmanager
 import json
 import os
 import re
@@ -82,6 +83,19 @@ def base_ref(repo, explicit):
     raise ValueError("default branch is unknown; supply --base with a local branch")
 
 
+@contextmanager
+def writer_lock(path):
+    lock = path.with_name("writer.lock")
+    try:
+        lock.mkdir()
+    except FileExistsError as error:
+        raise ValueError("session is locked; verify the previous writer has stopped before recovery") from error
+    try:
+        yield
+    finally:
+        lock.rmdir()
+
+
 def start(repo, root, args):
     if args.manual_attachment and not args.host_workspace:
         raise ValueError("manual attachment requires --host-workspace")
@@ -127,17 +141,18 @@ def start(repo, root, args):
     root.mkdir(mode=0o700, exist_ok=True)
     directory.mkdir(mode=0o700)
     path = directory / "state.json"
-    fence_legacy_writer(path)
-    save(path, state)
-    try:
-        if args.host_workspace:
-            git(repo, "switch", "-c", branch)
-        else:
-            git(repo, "worktree", "add", "-b", branch, str(workspace), commit)
-    except (ValueError, subprocess.TimeoutExpired) as error:
-        raise ValueError(f"session {identifier} provisioning interrupted: {error}") from error
-    state["phase"] = initial_phase(state["lane"])
-    save(path, state)
+    with writer_lock(path):
+        fence_legacy_writer(path)
+        save(path, state)
+        try:
+            if args.host_workspace:
+                git(repo, "switch", "-c", branch)
+            else:
+                git(repo, "worktree", "add", "-b", branch, str(workspace), commit)
+        except (ValueError, subprocess.TimeoutExpired) as error:
+            raise ValueError(f"session {identifier} provisioning interrupted: {error}") from error
+        state["phase"] = initial_phase(state["lane"])
+        save(path, state)
     return state
 
 
@@ -368,6 +383,8 @@ def check_delivery(state, workspace, identifier, operation):
         raise ValueError("delivery operation is not authorized or restricted")
     if state["phase"] not in DELIVERY_PHASES[operation]:
         raise ValueError("delivery operation is unavailable in the current phase")
+    if operation == "publish" and state["pr"] and "remediate" not in approval["operations"]:
+        raise ValueError("replacement publication requires remediation authority")
     if operation != "publish":
         pr = state["pr"]
         if (
@@ -393,7 +410,8 @@ def next_checkpoint(state, workspace, identifier):
         operations = approval["operations"]
         result.update(scope=approval["scope"], operations=operations)
     if phase == "verify":
-        result["next"] = ("review-for-publication" if "publish" in operations
+        can_publish = "publish" in operations and (not state["pr"] or "remediate" in operations)
+        result["next"] = ("review-for-publication" if can_publish
                           else "check-direct-instructions")
     elif phase == "shipped":
         from cleanup import github_repository
@@ -449,12 +467,7 @@ def mutate(path, args, root):
         return read_journal(path)
     if path.parent.is_symlink():
         raise ValueError("unexpected journal link")
-    lock = path.with_name("writer.lock")
-    try:
-        lock.mkdir()
-    except FileExistsError as error:
-        raise ValueError("session is locked; verify the previous writer has stopped before recovery") from error
-    try:
+    with writer_lock(path):
         state = read_journal(path)
         if state.get("id") != path.parent.name or state.get("repo") != str(root.parent):
             raise ValueError("session identity mismatch")
@@ -580,8 +593,6 @@ def mutate(path, args, root):
                 state["verified"] = True
         save(path, state)
         return state
-    finally:
-        lock.rmdir()
 
 
 def main():

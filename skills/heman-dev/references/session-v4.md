@@ -12,6 +12,9 @@ Inspect `status ID` for the current revision, starting at 1. A stale revision
 rejects a decision. Stop affected work immediately on receiving a hold,
 including work already dispatched. Reconcile external actions already in
 flight before any retry. A lock conflict does not cancel the user's hold.
+Suspend work immediately, then retry the decision after the writer releases
+the lock and confirm it persisted. Check the current revision first. A
+replacement push requires both publish and remediate through verification.
 
 ```sh
 session.py decide ID hold --revision 1 --reason 'Pause requested during CI'

@@ -126,3 +126,41 @@ def test_abort_cannot_retire_workspace_during_assignment(repo):
     call(repo, "coordinate", sid, "1", "assign", "mobile", "filters")
     assert "active" in call(repo, "abort", sid, success=False)
     assert Path(state["workspace"]).exists()
+
+
+def test_provisioning_cannot_overwrite_accepted_hold(repo, monkeypatch):
+    import argparse
+    from test_v3_workspace import CLI
+    monkeypatch.syspath_prepend(str(CLI.parent))
+    import session
+
+    real_git = session.git
+    root = repo / ".git/heman-dev"
+
+    def intercept(path, *args, **kwargs):
+        if args[:2] == ("worktree", "add"):
+            pending, = call(repo, "list")
+            assert "locked" in decide(repo, pending, "hold", success=False)
+        return real_git(path, *args, **kwargs)
+
+    monkeypatch.setattr(session, "git", intercept)
+    args = argparse.Namespace(lane="hotfix", slug="provision", scope=None, hours=None,
+                              operation=[], eligible_merge=False, base="trunk",
+                              host_workspace=False, manual_attachment=False)
+    started = session.start(repo, root, args)
+    assert decide(repo, started, "hold")["held"]
+
+
+def test_restrict_remediation_prevents_replacement_publication(repo):
+    git(repo, "remote", "add", "origin", "https://github.com/example/project.git")
+    state = call(repo, "start", "hotfix", "filters", "--base", "trunk", "--scope", "filters",
+                 "--operation", "publish", "--operation", "remediate")
+    sid = state["id"]
+    state.update(phase="shipped", pr=dict(number=3, head=state["base_commit"], repository="example/project"))
+    journal(state).write_text(json.dumps(state))
+    call(repo, "check-delivery", sid, "remediate")
+    call(repo, "transition", sid, "build")
+    decide(repo, state, "restrict", "--operation", "remediate")
+    call(repo, "transition", sid, "verify")
+    assert "replacement" in call(repo, "check-delivery", sid, "publish", success=False)
+    assert call(repo, "next", sid)["next"] == "check-direct-instructions"
