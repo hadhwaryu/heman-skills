@@ -2,7 +2,16 @@
 
 [All skills](../../README.md#catalog)
 
-Use these skills for one part of a coding task. `heman-dev` coordinates the work.
+## Find the right specialist
+
+- **Before building** · [Clarify the idea](idea-refine/README.md), [name the concepts](domain-modeling/README.md) or [define an interface](api-and-interface-design/README.md).
+- **When something breaks** · [Reproduce the failure](debugging-and-error-recovery/README.md) or [check the browser](browser-testing-with-devtools/README.md).
+- **When presenting the work** · [Write a README](heman-readme/README.md) or [build a local showcase](project-showcase/README.md).
+
+## All engineering tools
+
+This directory includes two personal tools, Heman Design and Heman README.
+The [main catalog](../../README.md#mine) groups them with Heman Dev.
 
 | Skill | What it does |
 |---|---|

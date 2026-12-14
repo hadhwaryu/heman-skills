@@ -1,16 +1,35 @@
-# domain-modeling
+# Domain Modeling
 
 [All skills](../../../README.md#catalog) / [Extras](../README.md)
 
-Build a shared glossary so humans and agents use the same concise domain language.
+Resolve ambiguous business terms with examples that hold up across the codebase and the conversations around it.
+
+## When is an order complete?
+
+> Support calls an order complete after delivery. Fulfillment uses the word after dispatch. Propose glossary entries we can test against returns.
+
+Bring existing definitions, the modules that own each event and a real disagreement. A draft can stay in the conversation until you choose to save it.
+
+**Example glossary**
+
+| Term | Meaning | Counterexample | Owner |
+|---|---|---|---|
+| Dispatched | Carrier accepted the parcel | Label printed | Fulfillment |
+| Delivered | Carrier confirmed arrival | Parcel in transit | Delivery tracking |
+
+A returned parcel can have both events in its history. A split order can have one delivered parcel and another still in transit. These examples expose a separate decision about when the order as a whole closes.
+
+[Use the agreed terms in an API](../api-and-interface-design/README.md)
+
+## When to use this skill
 
 **Use when**<br>
-Jargon is fuzzy, agents are verbose, or a large feature hits a messy domain.
+Two teams use the same word for different events, or several words for one event.
 
 **Not for**<br>
-Replacing `heman-dev`, or product ideation alone (`idea-refine`).
+Product strategy or a repository-wide rename.
 
 **Invoke**<br>
-Name this skill, or ask to sharpen the glossary / ubiquitous language.
+Ask to clarify a term and supply two cases where its meaning differs.
 
 [Skill instructions](SKILL.md)

@@ -117,7 +117,7 @@ def test_silent_skill_freshness_contract():
 def test_freshness_tracks_selected_skill_and_referenced_guidance():
     for path, marker in (
         (CORE / "SKILL.md", "## Silent freshness"),
-        (ROOT / "README.md", "For automatic checks"),
+        (CORE / "README.md", "For automatic checks"),
     ):
         section = path.read_text().split(marker, 1)[1].split("\n## ", 1)[0]
         instructions = " ".join(section.replace("\n> ", " ").lower().split())
@@ -130,7 +130,7 @@ def test_freshness_tracks_selected_skill_and_referenced_guidance():
 
 def test_parent_change_does_not_trigger_unchanged_reference_reread():
     skill = (CORE / "SKILL.md").read_text().split("## Silent freshness\n", 1)[1]
-    readme = (ROOT / "README.md").read_text().split("For automatic checks", 1)[1]
+    readme = (CORE / "README.md").read_text().split("For automatic checks", 1)[1]
     for source in (skill, readme):
         rules = " ".join(source.split("\n## ", 1)[0].replace("\n> ", " ").split())
         assert "compare before displaying content" in rules

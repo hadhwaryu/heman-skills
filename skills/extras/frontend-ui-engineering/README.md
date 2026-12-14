@@ -1,16 +1,37 @@
-# frontend-ui-engineering
+# Frontend UI Engineering
 
 [All skills](../../../README.md#catalog) / [Extras](../README.md)
 
-Build production-quality, accessible, responsive UI.
+Build an interface that handles loading, failure and recovery as carefully as the populated screen.
+
+## Design for the second attempt
+
+> Build a file picker that lets someone retry a failed upload without choosing the file again. Use our existing components.
+
+Include the current component, the upload contract, supported screen widths and any design references.
+
+**Example state table**
+
+| State | What the user sees | Available action |
+|---|---|---|
+| Ready | Filename and size | Upload or remove |
+| Uploading | Progress with a readable label | Wait without submitting twice |
+| Failed | Filename and a specific error | Retry or choose another file |
+| Complete | Confirmation and file link | Open the file |
+
+Verify with a long filename at a narrow width. On a keyboard, check that Retry is reachable and the result is announced. Record which states were actually exercised.
+
+[Explore visual direction](../heman-design/README.md) · [Verify interactions](../browser-testing-with-devtools/README.md)
+
+## When to use this skill
 
 **Use when**<br>
-Interfaces, layouts, components, or “make this production-quality” is the job.
+A page or component needs responsive layout, accessible interaction or clearer state management.
 
 **Not for**<br>
-Replacing `heman-dev`; one-shot branded desk pass (use `/heman-design`).
+A broad visual direction review before implementation.
 
 **Invoke**<br>
-Name this skill when production UI is the named job.
+Name this skill and describe the user action the screen must support.
 
 [Skill instructions](SKILL.md)

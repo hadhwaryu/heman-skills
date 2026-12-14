@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 296" role="img" aria-labelledby="title">
-  <title id="title">An offline search feature from spec to pull request</title>
+  <title id="title">Offline search for local notes, independently reviewed before the requested pull request</title>
   <style>
     text { font-family:Helvetica Neue,Arial,sans-serif;fill:#f2fcfa;font-size:17px;font-weight:600 }
     .note { fill:#b5d7d3;font-size:15px;font-weight:400 }
@@ -9,8 +9,8 @@
     }
   </style>
   <rect width="360" height="296" rx="16" fill="#0c292d"/>
-  <text class="note" x="22" y="28">Example feature</text>
-  <text x="20" y="62" style="font-size:29px;letter-spacing:-1px">“Add offline search.”</text>
+  <text class="note" x="22" y="28">Example request</text>
+  <text x="20" y="62" style="font-size:19px;letter-spacing:-0.5px">“Add offline search and open a PR.”</text>
   <g stroke-width="3" fill="none">
     <path d="M32 97V261" stroke="#426d70"/>
     <path d="M32 97V261" pathLength="1" class="trace" stroke="#6ee7c4" stroke-dasharray="1 1"/>
@@ -19,11 +19,11 @@
     <circle cx="32" cy="97" r="6"/><circle cx="32" cy="138" r="6"/><circle cx="32" cy="179" r="6"/>
     <circle cx="32" cy="220" r="6"/><circle cx="32" cy="261" r="6"/>
   </g>
-  <text x="53" y="103">Spec</text><text x="53" y="144">Plan</text>
+  <text x="53" y="103">Scope</text><text x="53" y="144">Plan</text>
   <text x="53" y="185">Build</text><text x="53" y="226">Review</text><text x="53" y="267">Pull request</text>
   <g text-anchor="end">
-    <text x="337" y="103" class="note">You approve</text><text x="337" y="144" class="note">You approve</text>
+    <text x="337" y="103" class="note">Local notes</text><text x="337" y="144" class="note">Offline test</text>
     <text x="337" y="185" class="note">Tests first</text><text x="337" y="226" class="note">Independent</text>
-    <text x="337" y="267" class="note">Open on ship</text>
+    <text x="337" y="267" class="note">After checks</text>
   </g>
 </svg>

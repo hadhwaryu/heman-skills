@@ -1,16 +1,40 @@
-# code-simplification
+# Code Simplification
 
 [All skills](../../../README.md#catalog) / [Extras](../README.md)
 
-Make a correct change smaller and clearer without changing behaviour.
+Remove unnecessary branches and duplication from a working change while keeping its behavior intact.
+
+## Keep the meaning of zero
+
+> Simplify the page size logic. Zero means show all rows. Only a missing value should use the default.
+
+Start with the existing tests and a sample of the accepted inputs. Pin uncovered cases before editing.
+
+**Example in JavaScript**
+
+```js
+// Before
+if (size === undefined) return 25
+if (size === null) return 25
+return size
+
+// After
+return size ?? 25
+```
+
+Check that `undefined` and `null` still produce 25, while 0 and 10 pass through unchanged. The shorter-looking `size || 25` would break the zero case. Keep unrelated renames out of this pass.
+
+[Design a regression test](../test-driven-development/README.md)
+
+## When to use this skill
 
 **Use when**<br>
-The diff sprawled, review asked to simplify, or the same idea is written three ways.
+A passing change is hard to follow or repeats the same rule.
 
 **Not for**<br>
-Behaviour changes, or replacing `heman-dev` / full redesigns.
+Changing the rule itself or redesigning a public API.
 
 **Invoke**<br>
-Name this skill, or ask to simplify / shrink the diff.
+Ask to simplify a specific diff or function.
 
 [Skill instructions](SKILL.md)

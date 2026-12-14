@@ -2,23 +2,35 @@
 
 [All skills](../../../README.md#catalog) / [Extras](../README.md)
 
-**Use when**<br>
-Improve an interface, design a new one or redesign a README.
+Start with the screen that gives people trouble. Name what they’re trying to do and where they get stuck.
 
-**Not for**<br>
-Unrelated CSS edits or backend tasks.
+> Heman Design, review only the mobile settings panel. Can someone recover from a failed save without retyping everything?
 
-**Invoke**<br>
-`/heman-design`
+## What a review looks like
 
-Say “Heman Design” to inspect, improve and verify the active interface.
-Name a screen to limit the changes. Say “review only” for findings without edits.
+An illustrative finding for a settings form might read like this.
 
-- “Heman Design this README, review only” checks the opening, examples, visuals and navigation.
-- “Heman Design this README with README Engineering” starts with a result readers can reproduce.
-- “Heman Design the settings panel” uses Impeccable for product usability.
-- “Heman Design a new launch site” combines Hallmark and Impeccable.
-- “Heman Design the Trade Researcher board” keeps the desk profile.
+| Observation | Why it matters | Suggested change |
+|---|---|---|
+| A failed save resets the form. | People lose their edits and can’t see what failed. | Keep the draft and put **Retry** beside the error. |
+| The error vanishes after three seconds. | Keyboard users may miss the explanation. | Keep it visible and announce the failure to assistive technology. |
+
+For a fix, name the same panel and ask for the changes. The agent checks the result at relevant sizes, exercises the interaction and reports what it could verify. In this example, a useful check is to fail a save, retry from the keyboard and confirm the draft survives.
+
+## Pick the surface
+
+| What you’re designing | What gets attention |
+|---|---|
+| Settings, dashboards and native apps | Impeccable checks controls, state and recovery. The Trade Researcher board has its own [desk profile](SKILL.md#trade-researcher-desk-only). |
+| A new launch site or portfolio | Hallmark sets the visual direction. Impeccable checks how visitors find and use the main action. |
+| An existing interface | Refinement preserves the current identity unless you request a redesign. |
+| A repository landing page | [README Engineering](../readme-engineering/README.md) checks the examples and evidence. Impeccable checks the reading experience. |
+
+**Use when** you want a design review or changes to a specific surface.
+
+**Not for** unrelated backend work or publication.
+
+**Invoke** `/heman-design` for a full pass on the active surface. Add “review only” for findings without edits. Name a screen or section to limit the work.
 
 For a project-wide pass, say “Heman Design this project.” The skill traces
 the main journey, compares directions and checks the result with a fresh

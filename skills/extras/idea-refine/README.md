@@ -1,16 +1,36 @@
-# idea-refine
+# Idea Refine
 
 [All skills](../../../README.md#catalog) / [Extras](../README.md)
 
-Sharpen a vague idea into a sharp, actionable concept before the spec interview.
+Turn a rough proposal into a one-page brief with a concrete first experiment.
+
+## Do we need a dashboard?
+
+> People keep asking which documents need review. We could build a dashboard, but we have one week. Help me choose a first experiment.
+
+Describe who feels the problem, what they do today and which constraint matters most. Compare options before narrowing the scope.
+
+**Example brief excerpt**
+
+- **Problem** — reviewers hunt through chat for their assignments.
+- **Options** — a daily digest, a saved filter or a shared dashboard.
+- **First experiment** — test a saved “Assigned to me” filter with five reviewers.
+- **Assumption** — current document ownership is accurate. Check ten recent assignments first.
+- **Deferred** — team analytics can wait until reviewers can reliably find their own work.
+
+The full brief also captures open questions. It can stay in chat or, with confirmation, be saved under `docs/ideas/`.
+
+[Prototype the riskiest assumption](../../situational/prototype/README.md)
+
+## When to use this skill
 
 **Use when**<br>
-The ask is still a vibe; you want options stress-tested before committing.
+You know the problem but several solutions still seem plausible.
 
 **Not for**<br>
-Replacing `heman-dev`, writing the feature spec, or shipping code.
+Writing a full implementation spec or starting a build.
 
 **Invoke**<br>
-“ideate”, “refine this idea”, “stress-test my plan”, or name this skill.
+Ask to refine an idea. Say “grill me” for a focused interview.
 
 [Skill instructions](SKILL.md)
