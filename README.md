@@ -8,7 +8,7 @@ explains when to use it and links to the instructions the agent follows.
 
 The former `heman-agent-skills` collection has been consolidated here; this is the single active skills pack.
 
-[Catalog](#catalog) · [Engineering workflow](#engineering-workflow) · [Install](#install) · [CI](https://github.com/hadhwaryu/heman-skills/actions/workflows/ci.yml)
+[Catalog](#catalog) · [Engineering workflow](#engineering-workflow) · [V3.1 delivery](#heman-dev-v31-delivery) · [Install](#install) · [CI](https://github.com/hadhwaryu/heman-skills/actions/workflows/ci.yml)
 
 ## Catalog
 
@@ -125,6 +125,24 @@ Use `status` for the current phase, `ship` to verify and open a PR, and
 `sync main` to refresh remote refs. See the [workspace guide](skills/heman-dev/references/workspace.md)
 for session operations and the [migration guide](docs/migration-v3.md) for v2 sessions.
 Use the [behavior cases](skills/heman-dev/evals/README.md) to check that the workflow follows its gates.
+
+## Heman Dev V3.1 delivery
+
+Interactive delivery is the default. Explicit, time-limited session grants can
+authorize publishing, remediation and merge requests for a specific repository
+and task. Sensitive or unknown-risk changes go through strict mode and human
+review. The live remediation adapter can publish a vetted documentation fix to
+the recorded feature branch. Each replacement commit needs fresh CI and review,
+and the retry budget is capped at three attempts per pull request.
+
+| Verified in the disposable GitHub pilot | Production requirements |
+| --- | --- |
+| A qualifying reviewer approved the exact commit. GitHub rejected retargeting to an alternate branch at the same base SHA. | Configure independent review and a dedicated check-publishing GitHub App. An App-submitted review in the pilot did not satisfy the required review rule. |
+| The dedicated App and CI passed on the queue commit, and GitHub merged it into the authorized branch after enqueueing. | Use an eligible organization repository with a native merge queue, branch rules and CI for `merge_group` events. The current personal repository uses human-controlled merges. |
+
+See the [V3.1 pilot results](docs/features/autonomous-delivery-v31.md#native-organization-pilot),
+[delivery modes](skills/heman-dev/references/autonomous-delivery.md), and
+[repository automation and migration](automation/README.md) for setup details.
 
 ## Install
 
