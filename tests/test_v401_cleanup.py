@@ -87,7 +87,7 @@ def test_rebase_fallback_cannot_hide_deleted_target_work(repo):
     (repo / "upstream").write_text("keep")
     git(repo, "add", "upstream")
     git(repo, *IDENTITY, "commit", "-m", "unrelated upstream change")
-    git(repo, "merge", "--squash", head)
+    git(repo, *IDENTITY, "merge", "--squash", head)
     git(repo, "rm", "upstream")
     git(repo, *IDENTITY, "commit", "-m", "incorrect squash")
     result = git(repo, "rev-parse", "HEAD")
