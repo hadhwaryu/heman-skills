@@ -7,10 +7,10 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "4.0.3"
+  version: "4.0.4"
 ---
 
-# Heman Dev 4.0.3
+# Heman Dev 4.0.4
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -185,6 +185,13 @@ confidence, delegate automatically and show confirmed assignments and results.
 Keep small or coupled work local. Follow the [coordination guide](references/agent-orchestration.md)
 when splitting work or recovering a stalled assignment. Investigation can run
 in parallel within read-only scope. Preserve every approval and review gate.
+
+If a phase runs for five minutes, reassess at the next natural checkpoint
+and sooner if progress stalls. Split independent remaining work when useful.
+Keep small or coupled work local. Avoid extra polling or a new planning step.
+Use the latest applicable result until evidence changes or a required recheck
+is due. In verify, read `local_status` from `next` for direct instructions.
+Report verified local work once unless further authorized steps remain.
 
 With host support, delegate independent build slices after approval only,
 at most four concurrently, with disjoint files and no dependency between slices.

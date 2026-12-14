@@ -1,5 +1,11 @@
 # Changelog
 
+## Heman Dev 4.0.4 — unreleased
+
+- Reassess parallel work during long phases and flag idle or stale assignments without releasing ownership.
+- Show local verification alongside delivery guidance and avoid repeated status work.
+- Check conversation efficiency while allowing optional advice and independent completion order.
+
 ## 3.2.0 — unreleased
 
 - Italicize the full progress line with a bold phase label. Use the theme color when soft mint is unavailable or hard to read.

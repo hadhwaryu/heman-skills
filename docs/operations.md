@@ -54,7 +54,7 @@ preserve all 4.0 journals and use a compatible helper to finish them. See the
 See [security](security.md) for credential handling and [the backlog](backlog.md)
 for outstanding host checks.
 
-## Activate the reviewed 4.0.3 release
+## Activate the reviewed 4.0.4 release
 
 Merge, activation and host pickup have distinct evidence. For the shared
 heman-skills-active installation only, confirm the PR merged into main,
@@ -63,11 +63,11 @@ and independently compare its commit and tree with the provider's merge result
 and reviewed tree. Stop on newer unreviewed content. Use a trusted checkout.
 
 ```sh
-python3 automation/activate_release.py MERGED_COMMIT REVIEWED_TREE --previous /absolute/path/to/previous-snapshot
+python3 automation/activate_release.py MERGED_COMMIT REVIEWED_TREE --expected-version 4.0.4 --previous /absolute/path/to/previous-snapshot
 python3 ~/.agents/skills/heman-dev/scripts/install.py doctor
 ```
 
-Require 32 ok links per host and metadata 4.0.3 from each resolved core.
+Require 32 ok links per host and metadata 4.0.4 from each resolved core.
 A conflicting or missing link needs inspection. Never overwrite unmanaged
 paths. The helper stages ordinary Git blobs, checks all links through one
 stable pointer and replaces that pointer atomically. If activation is

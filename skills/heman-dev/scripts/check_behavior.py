@@ -44,7 +44,10 @@ def grade(case, events):
             if not isinstance(observed, list):
                 return "expected an event array per turn"
             count += len(observed)
-            if count > MAX_EVENTS or observed != case["turns"][turn - 1]["events"]:
+            expected = case["turns"][turn - 1]
+            if count > MAX_EVENTS or (
+                observed != expected["events"] and observed not in expected.get("alternatives", [])
+            ):
                 return f"unexpected or missing workflow evidence at turn {turn}"
         return None
     if any(not isinstance(event, str) or event not in case["allowed"] for event in events):
@@ -52,6 +55,8 @@ def grade(case, events):
     if any(events.count(event) > 1 for event in SINGLE_USE):
         return "duplicate decision or initialization in one job"
     for index, event in enumerate(events):
+        if event == "read-status" and index and events[index - 1] == event:
+            return "repeated status read without progress"
         if event in {"wait-plan", "wait-spec", "clarify-approval", "report-human-review"}:
             if any(item not in {"read-status", "report"} for item in events[index + 1:]):
                 return "unexpected action after a human checkpoint"
