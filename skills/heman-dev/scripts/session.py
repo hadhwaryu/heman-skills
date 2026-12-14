@@ -242,9 +242,22 @@ def cleanup_pr(repo, path, state, *, automatic=False):
     if state["cleanup"] != "local-complete":
         cleanup_local(repo, state, evidence, lambda: save(path, state), finish=False,
                       retire_remote=lambda: delete_remote_branch(repo, state["branch"], pr["head"]))
-    elif (not evidence["merged"] or evidence["head"] != pr["head"]
-          or not evidence.get("result") or evidence["result"] != state.get("retirement", {}).get("result")):
-        raise ValueError("merged PR head no longer matches recorded evidence")
+    else:
+        # 4.0.0 could retire local resources before a failed refresh without
+        # storing the result SHA. Reconstruct evidence, never repeat deletion.
+        from cleanup import verified_result
+
+        retirement = state.setdefault("retirement", {})
+        result = evidence.get("result")
+        if (not evidence["merged"] or evidence["head"] != pr["head"] or not result
+                or retirement.get("merged_head", pr["head"]) != pr["head"]
+                or retirement.get("result", result) != result):
+            raise ValueError("merged PR head no longer matches recorded evidence")
+        tree = verified_result(repo, state["base_branch"], pr["head"], result)
+        if retirement.get("tree", tree) != tree:
+            raise ValueError("merged tree no longer matches recorded evidence")
+        retirement.update(merged_head=pr["head"], result=result, tree=tree)
+        save(path, state)
     refresh_origin(repo)
     state.update(phase="complete", cleanup="complete", cleanup_blocked=False)
     save(path, state)

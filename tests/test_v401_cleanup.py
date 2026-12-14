@@ -97,3 +97,36 @@ def test_rebase_fallback_cannot_hide_deleted_target_work(repo):
     git(repo, "push", "origin", "trunk")
     with pytest.raises(ValueError):
         cleanup.verified_result(repo, "trunk", head, result)
+
+
+@pytest.mark.parametrize("recorded", [None, "c" * 40])
+def test_upgrade_cleanup_interrupted_after_local_retirement(repo, monkeypatch, recorded):
+    from argparse import Namespace
+
+    state = call(repo, "start", "hotfix", "legacy")
+    sid = state["id"]
+    root = repo / ".git/heman-dev"
+    path = root / sid / "state.json"
+    head, result = state["base_commit"], "a" * 40
+    evidence = {"merged_head": head, "workspace": True, "branch": True, "remote": True}
+    if recorded:
+        evidence["result"] = recorded
+    state.update(schema=4, phase="cleaning", cleanup="local-complete", retirement=evidence,
+                 pr={"number": 7, "head": head, "repository": "example/project"})
+    session.save(path, state)
+    call(repo, "migrate", sid)
+    monkeypatch.setattr(cleanup, "github_repository", lambda repo: "example/project")
+    monkeypatch.setattr(cleanup, "github_pr", lambda *args: dict(merged=True, head=head, result=result))
+    monkeypatch.setattr(cleanup, "cleanup_local", lambda *a, **k: pytest.fail("repeated retirement"))
+    checks = []
+    monkeypatch.setattr(cleanup, "verified_result", lambda *a: checks.append(a) or "b" * 40)
+    monkeypatch.setattr(session, "refresh_origin", lambda path: None)
+    if recorded:
+        with pytest.raises(ValueError):
+            session.mutate(path, Namespace(command="cleanup"), root)
+        assert not checks
+    else:
+        completed = session.mutate(path, Namespace(command="cleanup"), root)
+        assert checks == [(repo / ".git", "trunk", head, result)]
+        assert completed["phase"] == "complete"
+        assert session.read_journal(path)["retirement"]["tree"] == "b" * 40
