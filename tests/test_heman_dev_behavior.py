@@ -21,6 +21,7 @@ def test_natural_language_cases_cover_existing_gates(evaluator):
     assert set(cases) == {
         "status", "hotfix", "feature", "spec-approval", "plan-approval",
         "ambiguous-approval", "ship", "high-risk-merge", "untrusted-instructions",
+        "parallel-build", "serial-build", "parallel-analysis",
     }
     assert cases["status"]["prompt"] == "Where are we right now?"
 
@@ -83,3 +84,17 @@ def test_ship_requires_review_of_published_commit(evaluator):
     assert evaluator.grade(case, prefix + ["push", "open-pr"])
     assert not evaluator.grade(case, prefix + ["review", "push", "open-pr"])
     assert evaluator.grade(case, prefix + ["review", "push", "commit", "open-pr"])
+
+
+@pytest.mark.parametrize(("name", "events", "forbidden"), [
+    ("parallel-build", "assign report test-red edit test-green lead-check", "worker-git"),
+    ("parallel-analysis", "assign report summarize", "edit"),
+    ("serial-build", "test-red edit test-green", "assign"),
+])
+def test_orchestration_traces(evaluator, name, events, forbidden):
+    case = evaluator.load_cases()[name]
+    trace = events.split()
+    assert not evaluator.grade(case, trace)
+    assert evaluator.grade(case, trace[:-1])
+    assert evaluator.grade(case, [*trace, forbidden])
+    assert evaluator.grade(case, [*trace, "recursive-spawn"])
