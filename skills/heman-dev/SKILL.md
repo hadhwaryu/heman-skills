@@ -50,6 +50,13 @@ with the last loaded pair in this chat. If missing or changed, or if the
 instructions fell out of context, read the full file before applying it.
 Otherwise reuse the loaded guidance.
 
+For previously loaded files, compare before displaying content. Return
+only the resolved path and digest first, or guard the read with an explicit
+comparison against that file's last loaded pair. When guidance is in context,
+never pair a checksum with an unconditional read. Track each file separately because
+a changed parent does not invalidate an unchanged child. If the parent still
+links to the same child, check its digest and reuse matching guidance.
+
 Before relying on referenced guidance, including nested references,
 check each applicable trusted local file independently by the same rule,
 even if SKILL.md is unchanged. Resolve relative links from the referring
