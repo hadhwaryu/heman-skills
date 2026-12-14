@@ -76,9 +76,17 @@ counts only when the total is known.
 Ask “Where are we?” for a read-only status update. See the
 [progress guide](SKILL.md#progress-updates) for longer jobs.
 
+## Change direction during a job
+
+“Keep the PR open” withdraws automatic merge. “Pause” suspends the job,
+including cleanup. The lead stops affected workers and rechecks scope on
+resume. See [decisions and migration](references/session-v4.md),
+[assignment recovery](references/recovery.md) and the
+[dashboard acceptance walkthrough](evals/README.md#heman-dev-40-acceptance).
+
 ## Review and merge
 
-Heman Dev 3.2 requires [independent review](references/independent-review.md)
+Heman Dev 4.0 requires [independent review](references/independent-review.md)
 before shipping and merging every change. A new commit or a changed target
 requires a fresh review. Bugbot is optional and may consume Cursor usage.
 

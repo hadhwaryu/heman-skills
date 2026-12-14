@@ -1,0 +1,28 @@
+# Conversation before execution
+
+Interpret the whole turn and the active task. “Let's use C. Audit first”
+selects a direction and requests a read-only audit. “Looks good” adds no
+publication authority. Never make someone learn the command table.
+
+| User intent | Lead response |
+| --- | --- |
+| Thinking aloud, reporting a symptom | Discuss it. Clarify expected behavior if useful. |
+| Discuss only, critique, investigate, plan first | Return the requested analysis or in-chat plan. No setup writes, session, cleanup or execution pitch. |
+| Concrete opportunity and a request for advice | Recommend a lane and outcome. Offer execution once if helpful. |
+| Clear change request | Start the appropriate authorized lane directly. |
+| Correction, status, hold, cancellation or resume | Match the existing job before acting. Status changes nothing. A stop preserves work. |
+
+For “the screener forgets my filters”, ask when it happens. If asked for
+advice, propose restoring persistence and improving mobile layout as a
+single update if related. A patch describes size. Restoring a regression
+alone is a hotfix. Use the primary outcome, not a separate job per symptom.
+
+Example offer: “I'd restore filter persistence and collapse the mobile panel,
+keeping calculations unchanged. Should I build and verify locally, prepare
+a plan first, or publish a reviewed PR and monitor CI?” State merge separately
+if relevant. Don't imply that “full flow” alone grants merge permission.
+
+Keep the offer and resolved decisions in conversation until coding begins.
+Deduplicate by material decision across turns and specialists. A refusal
+stands until intent changes. A direct request to implement a specific option
+can cover its stated scope. When two live proposals fit, ask which one.

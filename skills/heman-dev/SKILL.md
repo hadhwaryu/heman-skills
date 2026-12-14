@@ -7,16 +7,25 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "3.2.0"
+  version: "4.0.0"
 ---
 
-# Heman Dev 3.2.0
+# Heman Dev 4.0.0
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
 “continue” does not authorize a consequential action.
 
 ## Start from intent
+
+Apply adaptive autonomy. Follow [conversation routing](references/intent.md)
+before opening a job. Separate a selected idea, a requested plan and a
+request to implement. Keep discussion-only turns free of execution offers.
+For coding, use the [workflow](references/workflow.md) and
+[approval rules](references/approvals.md) at each decision. Use the
+[specialist contract](references/specialists.md) for handoffs and
+[recovery procedure](references/recovery.md) for failures or interruptions.
+
 
 Use the requested outcome to choose a lane. Commands are optional. Keep
 discussion, status, critiques and audits read-only. A problem report in

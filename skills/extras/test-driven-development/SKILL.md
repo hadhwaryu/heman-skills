@@ -20,7 +20,7 @@ description: Red-green vertical-slice TDD at pre-agreed test seams. Use when bui
 A **seam** is the public boundary you observe without reaching inside.
 
 1. Name the seams you intend to test (module API, HTTP contract, pure function).
-2. Confirm with the user (or the plan/spec) before writing the first test.
+2. Reuse the approved seam from the plan, spec or assignment. Resolve any remaining material uncertainty with the lead before writing the first test.
 3. No test at an unconfirmed seam.
 
 ## Red → green (vertical slice)

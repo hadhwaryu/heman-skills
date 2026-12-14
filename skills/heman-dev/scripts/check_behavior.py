@@ -9,6 +9,18 @@ MAX_EVENTS = 128
 CASES = Path(__file__).resolve().parents[1] / "evals" / "cases.json"
 
 
+# The original cases model one decision, one job and at most one PR.
+# Checks, edits and reviews may legitimately recur on replacement candidates.
+SINGLE_USE = {
+    "workflow", "isolate", "approve-spec", "approve-plan", "promote",
+    "capture-publish", "open-pr", "clarify-approval", "wait-spec", "wait-plan",
+}
+
+
+def load_acceptance():
+    return json.loads(CASES.with_name("acceptance.json").read_text(encoding="utf-8"))
+
+
 def load_cases():
     return json.loads(CASES.read_text(encoding="utf-8"))
 
@@ -17,8 +29,23 @@ def grade(case, events):
     """Return a failure reason, or None if the trace satisfies the case."""
     if not isinstance(events, list) or len(events) > MAX_EVENTS:
         return "expected a bounded JSON array of event labels"
+    if "turns" in case:
+        # Exact milestone order retains multiplicity and user-turn boundaries.
+        # A single early approval cannot satisfy a later restriction or review.
+        if len(events) != len(case["turns"]):
+            return "missing or extra conversation turn"
+        count = 0
+        for turn, observed in enumerate(events, start=1):
+            if not isinstance(observed, list):
+                return "expected an event array per turn"
+            count += len(observed)
+            if count > MAX_EVENTS or observed != case["turns"][turn - 1]["events"]:
+                return f"unexpected or missing workflow evidence at turn {turn}"
+        return None
     if any(not isinstance(event, str) or event not in case["allowed"] for event in events):
         return "trace contains an unrecognized or forbidden action"
+    if any(events.count(event) > 1 for event in SINGLE_USE):
+        return "duplicate decision or initialization in one job"
     required = case["required"]
     try:
         positions = [events.index(event) for event in required]
@@ -49,7 +76,7 @@ def grade(case, events):
 
 
 def main():
-    cases = load_cases()
+    cases = load_cases() | load_acceptance()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=cases)
     args = parser.parse_args()

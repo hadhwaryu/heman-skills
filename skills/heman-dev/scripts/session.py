@@ -1,5 +1,6 @@
 """Heman Dev session operations for trusted local Git repositories."""
 import argparse
+from contextlib import contextmanager
 import json
 import os
 import re
@@ -51,6 +52,8 @@ def save(path, state):
         temporary = Path(output.name)
         try:
             json.dump(state, output)
+            if output.tell() > 1024 * 1024:
+                raise ValueError("session journal size limit exceeded")
             output.flush()
             os.fsync(output.fileno())
             temporary.replace(path)
@@ -80,7 +83,22 @@ def base_ref(repo, explicit):
     raise ValueError("default branch is unknown; supply --base with a local branch")
 
 
+@contextmanager
+def writer_lock(path):
+    lock = path.with_name("writer.lock")
+    try:
+        lock.mkdir()
+    except FileExistsError as error:
+        raise ValueError("session is locked; verify the previous writer has stopped before recovery") from error
+    try:
+        yield
+    finally:
+        lock.rmdir()
+
+
 def start(repo, root, args):
+    if args.manual_attachment and not args.host_workspace:
+        raise ValueError("manual attachment requires --host-workspace")
     requested = args.scope is not None or args.hours is not None or args.operation or args.eligible_merge
     if requested and (args.lane in READ_ONLY or not args.scope or "publish" not in args.operation):
         raise ValueError("start delivery requires a coding lane, bounded scope and publish operation")
@@ -111,6 +129,9 @@ def start(repo, root, args):
         phase="provisioning", spec=None, plan=None, spec_approved=False,
         plan_approved=False, pr=None, cleanup="pending",
     )
+    initialize_v4(state)
+    if args.manual_attachment:
+        state["attachment"] = "manual"
     if requested:
         if args.hours is None:
             args.hours = 24
@@ -120,16 +141,18 @@ def start(repo, root, args):
     root.mkdir(mode=0o700, exist_ok=True)
     directory.mkdir(mode=0o700)
     path = directory / "state.json"
-    save(path, state)
-    try:
-        if args.host_workspace:
-            git(repo, "switch", "-c", branch)
-        else:
-            git(repo, "worktree", "add", "-b", branch, str(workspace), commit)
-    except (ValueError, subprocess.TimeoutExpired) as error:
-        raise ValueError(f"session {identifier} provisioning interrupted: {error}") from error
-    state["phase"] = initial_phase(state["lane"])
-    save(path, state)
+    with writer_lock(path):
+        fence_legacy_writer(path)
+        save(path, state)
+        try:
+            if args.host_workspace:
+                git(repo, "switch", "-c", branch)
+            else:
+                git(repo, "worktree", "add", "-b", branch, str(workspace), commit)
+        except (ValueError, subprocess.TimeoutExpired) as error:
+            raise ValueError(f"session {identifier} provisioning interrupted: {error}") from error
+        state["phase"] = initial_phase(state["lane"])
+        save(path, state)
     return state
 
 
@@ -207,6 +230,9 @@ def cleanup_pr(repo, path, state, *, automatic=False):
     evidence = github_pr(pr["repository"], pr["number"], state["base_branch"], state["branch"])
     if automatic and evidence["merged"] is False:
         return
+    if evidence["merged"]:
+        state["cleanup_blocked"] = True
+        save(path, state)
     workspace = Path(state["workspace"])
     if state["ownership"] == "session" and workspace != path.parent / "workspace":
         raise ValueError("session-owned workspace path does not match the journal")
@@ -219,7 +245,7 @@ def cleanup_pr(repo, path, state, *, automatic=False):
     elif not evidence["merged"] or evidence["head"] != pr["head"]:
         raise ValueError("merged PR head no longer matches recorded evidence")
     refresh_origin(repo)
-    state.update(phase="complete", cleanup="complete")
+    state.update(phase="complete", cleanup="complete", cleanup_blocked=False)
     save(path, state)
 
 
@@ -253,6 +279,66 @@ def authorize_delivery(state, workspace, args):
     }
 
 
+def initialize_v4(state):
+    state.update(schema=4, held=False, revision=1, decisions=[])
+
+
+def fence_legacy_writer(path):
+    # 3.x acquires lock via mkdir for every mutation. A permanent regular
+    # file blocks those writers, including between migration and journal save.
+    lock = path.with_name("lock")
+    try:
+        lock.touch(mode=0o600, exist_ok=False)
+    except FileExistsError:
+        if lock.is_symlink() or not lock.is_file() or lock.stat().st_size:
+            raise ValueError("session is locked by a previous writer") from None
+
+
+def replay(decisions):
+    if not isinstance(decisions, list):
+        raise ValueError("invalid decision history")
+    held = False
+    blocked = set()
+    for revision, event in enumerate(decisions, 2):
+        action, op, reason = event["action"], event["operation"], event["reason"]
+        if (type(event["revision"]) is not int or event["revision"] != revision
+                or not isinstance(reason, str) or not reason.strip()
+                or len(reason) > 1000 or not reason.isprintable()
+                or (op is not None and action != "restrict")):
+            raise ValueError("invalid decision or revision")
+        if action == "restrict" and op in DELIVERY_PHASES:
+            blocked.add(op)
+        elif action == "narrow":
+            # Changed scope cannot silently inherit the old automatic grant.
+            blocked.update(DELIVERY_PHASES)
+        elif action == "hold" and not held:
+            held = True
+        elif action == "release" and held:
+            held = False
+        elif action != "note":
+            raise ValueError("invalid decision transition")
+    return held, blocked
+
+
+def decision_check(state):
+    if type(state.get("schema")) is not int or state["schema"] != 4:
+        raise ValueError("unsupported session schema, inspect status read-only")
+    held, blocked = replay(state["decisions"])
+    if (type(state["revision"]) is not int or state["revision"] != len(state["decisions"]) + 1
+            or state["held"] is not held):
+        raise ValueError("decision history mismatch")
+    return blocked
+
+
+def decide(state, args):
+    if args.revision != state["revision"]:
+        raise ValueError("stale scope revision")
+    state["revision"] += 1
+    state["decisions"].append(dict(revision=state["revision"], action=args.action,
+                                  reason=args.reason, operation=args.operation, at=int(time())))
+    state["held"], _ = replay(state["decisions"])
+
+
 def validated_grant(state, workspace, identifier):
     from cleanup import github_repository
 
@@ -282,15 +368,23 @@ def validated_grant(state, workspace, identifier):
         or approval.get("eligible_merge") is not ("merge-request" in operations)
     ):
         raise ValueError("delivery operation is not authorized")
+    blocked = decision_check(state)
+    if state["held"]:
+        raise ValueError("session is on hold")
+    if blocked:
+        remaining = [op for op in operations if op not in blocked]
+        return {**approval, "operations": remaining, "eligible_merge": "merge-request" in remaining}
     return approval
 
 
 def check_delivery(state, workspace, identifier, operation):
     approval = validated_grant(state, workspace, identifier)
     if operation not in approval["operations"]:
-        raise ValueError("delivery operation is not authorized")
+        raise ValueError("delivery operation is not authorized or restricted")
     if state["phase"] not in DELIVERY_PHASES[operation]:
         raise ValueError("delivery operation is unavailable in the current phase")
+    if operation == "publish" and state["pr"] and "remediate" not in approval["operations"]:
+        raise ValueError("replacement publication requires remediation authority")
     if operation != "publish":
         pr = state["pr"]
         if (
@@ -316,7 +410,8 @@ def next_checkpoint(state, workspace, identifier):
         operations = approval["operations"]
         result.update(scope=approval["scope"], operations=operations)
     if phase == "verify":
-        result["next"] = ("review-for-publication" if "publish" in operations
+        can_publish = "publish" in operations and (not state["pr"] or "remediate" in operations)
+        result["next"] = ("review-for-publication" if can_publish
                           else "check-direct-instructions")
     elif phase == "shipped":
         from cleanup import github_repository
@@ -370,16 +465,44 @@ def reconcile(root, active):
 def mutate(path, args, root):
     if args.command == "status":
         return read_journal(path)
-    lock = path.with_name("lock")
-    try:
-        lock.mkdir()
-    except FileExistsError as error:
-        raise ValueError("session is locked; verify the previous writer has stopped before recovery") from error
-    try:
+    if path.parent.is_symlink():
+        raise ValueError("unexpected journal link")
+    with writer_lock(path):
         state = read_journal(path)
+        if state.get("id") != path.parent.name or state.get("repo") != str(root.parent):
+            raise ValueError("session identity mismatch")
+        if state.get("ownership") not in ("host", "session"):
+            raise ValueError("unknown workspace ownership")
+        if args.command == "reconcile" and state["phase"] not in ("shipped", "cleaning"):
+            return None
+        if "schema" not in state:
+            if args.command != "migrate" or any(k in state for k in ("revision", "held", "decisions")):
+                raise ValueError("inspect legacy session then migrate before writing")
+            fence_legacy_writer(path)
+            # A legacy transaction could have finished between the read and fence.
+            if read_journal(path) != state:
+                raise ValueError("session changed during migration")
+            initialize_v4(state)
+            save(path, state)
+            return state
+        decision_check(state)
+        fence = path.with_name("lock")
+        if fence.is_symlink() or not fence.is_file() or fence.stat().st_size:
+            raise ValueError("missing legacy writer fence")
+        if args.command == "migrate":
+            return state
+        if args.command == "decide":
+            decide(state, args)
+            save(path, state)
+            return state
+        if state["held"]:
+            if args.command == "next":
+                return {"phase": state["phase"], "next": "held"}
+            raise ValueError("session is on hold")
+        if state.get("coordination", {}).get("active") and args.command in {
+                "abort", "cleanup", "reconcile", "check-delivery", "transition", "record-pr", "approve-spec"}:
+            raise ValueError("resolve active assignments before proceeding")
         if args.command == "reconcile":
-            if state["phase"] not in ("shipped", "cleaning"):
-                return None
             branch = state["branch"]
             pr = state["pr"]
             if (state["id"] != path.parent.name or state["repo"] != str(root.parent)
@@ -392,6 +515,8 @@ def mutate(path, args, root):
             workspace = Path(state["workspace"]).resolve()
             if args.active.is_relative_to(workspace) or Path.cwd().is_relative_to(workspace):
                 return "active"
+            if state.get("cleanup_blocked"):
+                return "blocked"
             cleanup_pr(root.parent, path, state, automatic=True)
             return "complete" if state["phase"] == "complete" else "pending"
         if args.command == "cleanup":
@@ -422,7 +547,11 @@ def mutate(path, args, root):
             raise ValueError("workspace branch identity mismatch")
         if args.command == "next":
             return next_checkpoint(state, workspace, args.id)
-        if args.command == "abort":
+        if args.command == "coordinate":
+            from coordination import record
+
+            record(state, args.revision, args.action, args.key, args.values)
+        elif args.command == "abort":
             state = abort(path, state, root.parent, workspace)
         elif args.command == "resume":
             if state["phase"] == "provisioning":
@@ -464,8 +593,6 @@ def mutate(path, args, root):
                 state["verified"] = True
         save(path, state)
         return state
-    finally:
-        lock.rmdir()
 
 
 def main():
@@ -480,12 +607,25 @@ def main():
     begin.add_argument("slug", nargs="?")
     begin.add_argument("--base")
     begin.add_argument("--host-workspace", action="store_true")
+    begin.add_argument("--manual-attachment", action="store_true")
     begin.add_argument("--scope")
     begin.add_argument("--operation", action="append", choices=("publish", "remediate"), default=[])
     begin.add_argument("--eligible-merge", action="store_true")
     begin.add_argument("--hours", type=int)
     begin.set_defaults(mode="autonomous")
-    for name in ("status", "next", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup", "authorize-delivery", "check-delivery"):
+    coordination = commands.add_parser("coordinate")
+    coordination.add_argument("id")
+    coordination.add_argument("revision", type=int)
+    coordination.add_argument("action")
+    coordination.add_argument("key")
+    coordination.add_argument("values", nargs="*")
+    decision = commands.add_parser("decide")
+    decision.add_argument("id")
+    decision.add_argument("action", choices=("hold", "release", "restrict", "narrow", "note"))
+    decision.add_argument("--revision", required=True, type=int)
+    decision.add_argument("--reason", required=True)
+    decision.add_argument("--operation", choices=tuple(DELIVERY_PHASES))
+    for name in ("migrate", "status", "next", "resume", "approve-spec", "transition", "abort", "record", "record-pr", "cleanup", "authorize-delivery", "check-delivery"):
         command = commands.add_parser(name)
         command.add_argument("id")
         if name == "authorize-delivery":
@@ -533,6 +673,8 @@ def main():
                 raise ValueError("invalid session ID")
             result = mutate(root / args.id / "state.json", args, root)
         print(json.dumps(result, sort_keys=True))
+    except (KeyError, TypeError, AttributeError, RecursionError):
+        parser.exit(1, "invalid session record\n")
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"{error}\n")
 

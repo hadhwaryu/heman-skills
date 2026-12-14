@@ -32,6 +32,8 @@ def test_cleanup_uses_verified_pr_head_even_when_squashed(repo, strategy):
     cleanup_local(repo, state, merged, lambda: None)
     cleanup_local(repo, state, merged, lambda: None)
     assert state["phase"] == "complete"
+    assert state["retirement"]["merged_head"] == head
+    assert state["retirement"]["workspace"] and state["retirement"]["branch"]
     assert not workspace.exists()
     assert git(repo, "branch", "--list") == "* trunk"
 
@@ -146,6 +148,8 @@ def test_host_cleanup_resumes_after_host_workspace_retirement(repo):
     git(repo, "worktree", "remove", str(workspace))
     cleanup_local(repo, state, merged, lambda: None)
     assert state["phase"] == "complete"
+    assert state["retirement"]["merged_head"] == tip
+    assert state["retirement"]["workspace"] and state["retirement"]["branch"]
     assert git(repo, "branch", "--list") == "* trunk"
 
 

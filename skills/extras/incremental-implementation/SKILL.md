@@ -23,26 +23,11 @@ Build in thin vertical slices — implement one piece, test it, verify it, then 
 
 ## The Increment Cycle
 
-```
-┌──────────────────────────────────────┐
-│                                      │
-│   Implement ──→ Test ──→ Verify ──┐  │
-│       ▲                           │  │
-│       └───── Commit ◄─────────────┘  │
-│              │                       │
-│              ▼                       │
-│          Next slice                  │
-│                                      │
-└──────────────────────────────────────┘
-```
-
-For each slice:
-
-1. **Implement** the smallest complete piece of functionality
-2. **Test** — run the test suite (or write a test if none exists)
-3. **Verify** — confirm the slice works as expected (tests pass, build succeeds, manual check)
-4. **Commit** -- save your progress with a descriptive message (see `git-workflow-and-versioning` for atomic commit guidance)
-5. **Move to the next slice** — carry forward, don't restart
+1. Write a failing test for a behavior change or passing characterization tests before refactoring.
+2. Implement the smallest complete slice within the assigned boundary.
+3. Verify the slice with the assigned tests, build and applicable manual checks.
+4. Return changed files, evidence and unresolved risks. Workers never commit. The lead integrates and commits when authorized.
+5. Carry the verified result forward to the next approved slice.
 
 ## Slicing Strategies
 
@@ -209,9 +194,9 @@ After each increment, verify with the repository's own commands (see the test-dr
 - [ ] Type checking passes, where the stack has one (`npx tsc --noEmit`, `mypy`, ...)
 - [ ] Linting passes (the repository's lint command)
 - [ ] The new functionality works as expected
-- [ ] The change is committed with a descriptive message
+- [ ] The lead received the change and evidence for an authorized commit
 
-**Note:** Run each verification command after a change that could affect it. After a successful run, don't repeat the same command unless the code has changed since — re-running on unchanged code adds no information.
+**Note:** Run each verification command after a change that could affect it. Reuse successful checks only when inputs and environment match and policy permits. Preserve mandatory lead reruns.
 
 ## Common Rationalizations
 
@@ -235,17 +220,17 @@ After each increment, verify with the repository's own commands (see the test-dr
 - Building abstractions before the third use case demands it
 - Touching files outside the task scope "while I'm here"
 - Creating new utility files for one-time operations
-- Running the same build/test command twice in a row without any intervening code change
+- Repeating optional checks on unchanged inputs without a reason
 
 ## Verification
 
 After completing all increments for a task:
 
-- [ ] Each increment was individually tested and committed
+- [ ] Each increment was individually tested and returned for integration
 - [ ] The full test suite passes
 - [ ] The build is clean
 - [ ] The feature works end-to-end as specified
-- [ ] No uncommitted changes remain
+- [ ] The lead accounted for uncommitted work and preserved unrelated edits
 
 ## See Also
 

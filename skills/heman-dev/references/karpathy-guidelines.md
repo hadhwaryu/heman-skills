@@ -20,4 +20,4 @@ Behavioral floor for every coding turn under `heman-dev`. Biases caution over sp
 
 ## 4. Goal-driven execution
 - Define verifiable success before implementing (test, command, or concrete check).
-- For multi-step work: brief plan with a **Done when** check per step; loop until the check passes.
+- For multi-step work: brief plan with a **Done when** check per step; recheck within the [recovery limits](recovery.md).

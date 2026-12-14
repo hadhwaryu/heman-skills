@@ -20,7 +20,14 @@ flowchart TD
   Merge --> Cleanup[Retire eligible session resources]
 ```
 
-## Heman Dev v3 runtime
+## Heman Dev 4.0 runtime
+
+The [lead workflow](../skills/heman-dev/references/workflow.md) separates
+conversation, operation authority and provider eligibility. The host performs
+delegation. The lead records assignments, retries and verification in the
+versioned journal through coordination.py. Restrictions are replayed against
+the original grant. Worker evidence cannot authorize operations or replace
+independent review. A checkpoint is advisory. No daemon runs between sessions.
 
 The agent interprets the request and checks approvals.
 `session.py` owns Git workspace setup, the session journal and state

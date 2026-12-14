@@ -39,3 +39,9 @@ stop delivery. Preserve required GitHub checks, trusted reviewer identities,
 human approvals and merge authorization. A local report cannot replace
 provider evidence. For the GitHubReview adapter the trusted reviewer includes
 a standalone `Heman-Base: <full base SHA>` line in the submitted GitHub review.
+
+Keep lead verification, independent verdict and provider eligibility separate.
+Check that the provider actually counts the required review for the current
+submission. A raw App approval can coexist with REVIEW_REQUIRED. A changed
+base at the same head still requires fresh checks and review. Reserve each
+correction under the [shared recovery limits](recovery.md).

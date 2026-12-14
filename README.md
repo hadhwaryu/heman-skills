@@ -5,6 +5,10 @@ A personal collection for building software, explaining decisions and writing in
 
 <p align="center"><a href="#mine">Personal</a> · <a href="skills/extras/README.md">Engineering</a> · <a href="skills/situational/README.md">Situational</a> · <a href="skills/human/README.md">Human</a> · <a href="#install">Install</a></p>
 
+[Heman Dev 4.0](docs/features/heman-dev-v4.md) keeps exploratory conversations
+read-only and carries a bounded request through the authorized engineering steps.
+Ask for a plan first or specify a stopping point such as “open a PR and leave it open”.
+
 After [installation](#install), try this in a notes app repository.
 
 ```text

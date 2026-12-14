@@ -23,8 +23,11 @@ For unfinished v2 jobs, preserve session notes and follow the [migration guide](
 
 Run the installed session helper from the affected repository, or pass
 `--repo` before the command. Start with `list`, match the branch and workspace,
-then use `status <id>` to inspect the session. Use `resume <id>` to reconcile
-an interruption. Investigate locks before removing them. See the
+then use `status <id>` to inspect the session. Stop old writers before explicit
+[v3 migration](../skills/heman-dev/references/session-v4.md). Never remove the
+permanent regular file named lock. On coding resume reconcile from a surviving
+checkout before resuming a still-active session. If rolling back to 3.x,
+preserve all 4.0 journals and use a compatible helper to finish them. See the
 [workspace guide](../skills/heman-dev/references/workspace.md).
 
 ## Ship, merge and recover

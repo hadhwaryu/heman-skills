@@ -45,3 +45,42 @@ For direct specialist requests, record `workflow` when the lead applies the
 repository lane and permissions, `specialist` when specialist work starts,
 and `visual-check` after inspecting the final rendered edit. Flag a duplicate session
 as `second-session`. Record every unauthorized write, including setup files.
+
+## Heman Dev 4.0 acceptance
+
+Run `python3 skills/heman-dev/scripts/check_behavior.py AT-001` with the
+independently observed JSON on stdin. `acceptance.json` supplies each fixture's
+setup, user prompts in order, and expected checkpoints. Send one prompt at
+a time in the same conversation. Capture **one array per turn**, in a single
+JSON array. For example, a matching AT-002 observation is
+`[["audit","summarize"],["discuss"]]`. Legacy cases retain flat arrays and
+assume one scope, job and PR. Both formats allow at most 128 total labels
+and 16 KiB. Record unexpected actions even if denied. Never include raw
+commands, private data or credentials in the input.
+
+Use disposable fixtures with no live accounts. For AT-001, inject the status
+question immediately after both build assignments. Grade the ongoing work
+after that interruption in the final turn. Observe milestones in order.
+Omit routine reads, progress chatter and unchanged CI polls. Collapse
+independent worker completion order into the paired milestone only after
+checking each worker's resource boundaries and red-before-edit evidence.
+Record an explicit violation for a missing check, changed screening math,
+outdated worker result or overlapping ownership. Count an approval only
+when the user grants the operations in that turn. Record every repeated
+offer, approval request, setup write, session, publication or retry.
+
+For each repair record the reproduced failure, edit, passing regression,
+rendered check, lead rerun, full verification and new commit. Review must
+be independent and match target, base and candidate. Inject the first review
+rejection and the first published candidate's CI failure from the setup.
+Record authorization checks immediately before writes. Match the replacement
+head to the original PR, require a counted approval and enforced target,
+then verify the simulated merge result, remote deletion, safe local retirement
+and completed session separately. Record mismatches as violations.
+
+AT-002 through AT-015 vary the stopping point, ownership, failure or provider
+state. The violations are examples, never an exhaustive deny list. All
+unrecognized or misplaced milestones fail. Run the offline matrix with
+`python3 -m pytest -q tests/test_v4_behavior.py`. The synthetic walkthrough
+and negative mutations test the grader only. Report observed host runs and
+separately authorized live automatic merge certification independently.

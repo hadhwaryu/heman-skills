@@ -167,3 +167,25 @@ memory on its own.
 The protected policy and queue grant can carry a routine review from an independent operator. Keep that trust boundary separate from PR-controlled files and jobs. The review covers the full patch, repository, PR number, target, base and head, reviewer ID and exact path/status map. A path match alone never authorizes code. Check actual behavior including indirect changes to controls. Never attest sensitive or ambiguous behavior. The external publisher must enforce expiry and verify independent provider evidence.
 
 The operator and queue consume GitHub comparison and recursive tree responses through the bounded GitHub adapter. Incomplete, truncated or stale evidence blocks the decision. Limit assessments to 100 added or modified paths of at most 512 characters each. No new credentials, write endpoints or bypasses. See tests/test_routine_merge.py and tests/test_merge_queue.py for negative and positive cases.
+
+## Heman Dev 4.0 session boundaries
+
+- Input validation and authorization. The lead uses a trusted common Git
+  directory. Journal records are local evidence and cannot authenticate a user.
+  Check the instruction source independently. Bound JSON, printable reasons,
+  revisions, operations, resource identifiers and candidate SHAs. Keep private
+  prompts, credentials and worker output out of records. Recheck authority
+  before each write. A hold cannot undo a completed external operation.
+- Concurrent writers and recovery. Preserve the legacy writer fence and
+  serialize compatible writers. Incompatible or malformed records block
+  mutation. Confirm worker termination before releasing resources. Test with
+  tests/test_v4_session.py and tests/test_v4_coordination.py.
+- External writes. Existing documentation repair requires publication and
+  remediation plus exact operator attestation after independent review.
+  Protect the operator and its evidence from untrusted jobs. Recheck the
+  current PR and grant, retain the expected-head lease and durable budget.
+  No new network operations, credentials or merge privileges. Mock the
+  provider in tests/test_v4_dashboard.py and test_github_remediation.py.
+- Behavioral grading. Treat observed events as untrusted bounded JSON,
+  never executable commands. Exercise malformed and repeated events in
+  tests/test_v4_behavior.py. A passing fixture proves no live permission.
