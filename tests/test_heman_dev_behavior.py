@@ -87,9 +87,9 @@ def test_ship_requires_review_of_published_commit(evaluator):
 
 
 @pytest.mark.parametrize(("name", "events", "forbidden"), [
-    ("parallel-build", "assign report test-red edit test-green lead-check", "worker-git"),
-    ("parallel-analysis", "assign report summarize", "edit"),
-    ("serial-build", "test-red edit test-green", "assign"),
+    ("parallel-build", "both-assigned report test-red edit test-green lead-check", "worker-git"),
+    ("parallel-analysis", "both-assigned report summarize", "edit"),
+    ("serial-build", "test-red edit test-green", "both-assigned"),
 ])
 def test_orchestration_traces(evaluator, name, events, forbidden):
     case = evaluator.load_cases()[name]
@@ -98,3 +98,10 @@ def test_orchestration_traces(evaluator, name, events, forbidden):
     assert evaluator.grade(case, trace[:-1])
     assert evaluator.grade(case, [*trace, forbidden])
     assert evaluator.grade(case, [*trace, "recursive-spawn"])
+
+
+@pytest.mark.parametrize("name", ["parallel-build", "parallel-analysis"])
+def test_one_worker_cannot_satisfy_two_worker_case(evaluator, name):
+    case = evaluator.load_cases()[name]
+    partial = [event for event in case["required"] if event != "both-assigned"]
+    assert evaluator.grade(case, partial)

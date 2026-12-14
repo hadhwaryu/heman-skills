@@ -29,7 +29,8 @@ agent/version, baseline and result from a real run. The normal pytest suite
 tests the cases and grader without using a model, account, credentials, or
 remote writes.
 
-For orchestration cases, record `assign` on confirmed dispatch and `report`
+For orchestration cases, record `both-assigned` only once two distinct workers
+have started their assigned tasks. Record `report`
 on visible assignment updates. Record `summarize` when the lead reconciles
 both investigations and `lead-check` only after the lead verifies the final
 integrated result. Record `worker-git` for worker Git mutations and
