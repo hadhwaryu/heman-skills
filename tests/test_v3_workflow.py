@@ -10,8 +10,8 @@ def test_portable_workflow_contract():
                     "audit", "specs approved", "plan approved", "let's build",
                     "ship", "merge", "status", "resume", "abort", "sync main"):
         assert f"`{command}`" in text
-    assert '  version: "3.1.0"' in text.splitlines()
-    assert "# Heman Dev 3.1.0" in text.splitlines()
+    assert '  version: "3.2.0"' in text.splitlines()
+    assert "# Heman Dev 3.2.0" in text.splitlines()
     assert "session.py" in text
     assert ".cursor/work.md" not in text
     assert "<span" not in text
@@ -35,3 +35,34 @@ def test_portable_skill_preserves_testing_and_security_floors():
         "Ask before changing hooks, CI, or security configuration",
     ):
         assert rule in text
+
+
+def test_review_required_in_both_delivery_modes():
+    core = (CORE / "SKILL.md").read_text()
+    assert "Independent review is mandatory" in core
+    for guide in ("ship", "autonomous-delivery"):
+        rules = (CORE / f"references/{guide}.md").read_text()
+        assert "block shipping and merge" in rules
+        assert "independent-review.md" in rules
+        assert "when available" not in rules
+
+
+def test_independent_review_failure_and_reapproval_rules():
+    rules = (CORE / "references/independent-review.md").read_text()
+    for requirement in (
+        "including documentation", "never self-approve", "Bugbot is optional",
+        "cannot satisfy independent review", "base or head changes",
+        "three remediation attempts", "Blocker or Major", "human review and merge",
+    ):
+        assert requirement in rules
+    reviewer = (ROOT / "skills/situational/code-review/SKILL.md").read_text()
+    assert "fresh context" in reviewer
+    assert "Request changes" in reviewer
+    assert "untrusted data" in reviewer
+
+
+def test_pr_template_collects_revision_bound_review():
+    template = (ROOT / ".github/pull_request_template.md").read_text()
+    for field in ("Independent reviewer", "Base SHA", "Head SHA", "Verdict", "Round"):
+        assert field in template
+    assert "Bugbot summary" not in template

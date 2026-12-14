@@ -6,10 +6,10 @@ description: >-
   specification and plan approvals, shipping, merging, status and recovery.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
 ---
 
-# Heman Dev 3.1.0
+# Heman Dev 3.2.0
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -96,6 +96,10 @@ Skip routine tool calls and unchanged waits.
 Example: **Heman Dev · Build** — The regression test passes. Running the full suite.
 
 ## Delivery
+
+Independent review is mandatory before shipping and merging at every risk level.
+Follow the [independent review procedure](references/independent-review.md).
+Bugbot is optional and supplementary.
 
 Use the [ship guide](references/ship.md) for verification, independent review,
 publication and merge. High-risk changes need human review and must never be

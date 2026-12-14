@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.0 — unreleased
+
+- Require independent approval for the current base and head before shipment and merge.
+- Keep Bugbot supplementary and record review evidence in the PR template.
+
 ## 3.0.0 — unreleased
 
 - Add portable engineering lanes, approval gates and compact status.
