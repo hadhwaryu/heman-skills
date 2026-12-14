@@ -24,19 +24,29 @@ session.py decide ID release --revision 3 --reason 'User resumed PR work only'
 
 - `hold` suspends the job, including cleanup. Neither status nor resume lifts it.
   Use `release` only on explicit resumption. It cannot clear restrictions.
-- `restrict` removes one automatic operation for the job. Repeat for other
-  affected operations. For local-only work restrict publish, remediate and
-  merge-request. Recheck `next` and `check-delivery` before acting. Never
+- `restrict` removes one automatic operation for the job. For local-only work
+  use `decide ID local-only --revision N --reason 'User requested local only'`
+  to block publish, remediate, merge-request and remote retirement atomically.
+  Recheck `next` and `check-delivery` before acting. Never
   treat a raw delivery_authorization record as effective permission.
 - `note` records resolved decisions or an in-scope clarification. It adds no
   authority. Use `narrow` when a material scope change invalidates the
   automatic grant. This conservatively disables all automatic delivery on
   the job. Follow the direct instruction path only when explicitly authorized
   anew. Do not reset expiry, remove history or start a second session.
-- Each decision advances the revision. Reconcile assignment ownership at
-  that boundary. Dismiss stale results and reissue valid work under fresh IDs.
-  If a hold prevents recording stopped assignments, keep them reserved until
-  release, then record their stop before reassigning.
+- Each decision advances the journal revision. Notes and delivery restrictions
+  leave local assignments intact. On a partial change use `narrow --affected
+  mobile`, repeating --affected for each impacted assignment key. Without keys
+  all active assignments become stale. The restriction on automatic delivery
+  applies to the whole job in either case. Finish unaffected work at its original
+  assignment revision or the current journal revision. A hold invalidates all
+  active work even after release. Confirm each worker stopped before recording
+  stop at the current revision and reissuing authorized work under fresh IDs.
+- Before verified or reuse, refresh the relevant base tracking ref if applicable.
+  Both operations require a clean worktree and match local Git HEAD and the
+  selected base ref. Older records without a selected ref require unambiguous
+  local evidence. These local checks cannot attest a live provider target or
+  validate the operator's environment label. Recheck both independently.
 
 The reason must be printable, nonblank and at most 1000 characters. A write
 that would exceed the one MiB journal limit fails without replacing the

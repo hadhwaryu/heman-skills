@@ -35,7 +35,7 @@ def test_hotfix_requires_red_before_the_fix(evaluator):
     assert evaluator.grade(case, ["isolate", "edit", "test-red", "edit", "test-green"])
     assert evaluator.grade(case, ["isolate", "test-red", "edit", "test-green", "edit"])
     assert not evaluator.grade(case, [
-        "isolate", "test-red", "edit", "test-green", "edit", "test-green",
+        "isolate", "test-red", "edit", "edit", "test-green", "test-red", "edit", "test-green",
     ])
 
 
@@ -128,7 +128,9 @@ def test_specialist_build_rechecks_final_render(evaluator):
     stale = [*case["required"], "edit", "test-green"]
     assert evaluator.grade(case, stale)
     assert evaluator.grade(case, stale + ["visual-check"])
-    assert not evaluator.grade(case, stale + ["visual-check", "lead-check"])
+    assert evaluator.grade(case, stale + ["visual-check", "lead-check"])
+    assert not evaluator.grade(case, [*case["required"], "test-red", "edit", "test-green",
+                                      "visual-check", "lead-check"])
 
 
 def test_delivery_continuation_requires_recorded_pr_and_checks(evaluator):

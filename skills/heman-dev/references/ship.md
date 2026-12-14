@@ -38,3 +38,18 @@ Track submitted head, remote retirement, workspace and branch separately.
 An attached worktree may be manually managed. Preserve ambiguous ownership
 and unique history. Report outstanding cleanup separately from a successful
 merge. Retry blocked retirement only after changed evidence or direct request.
+
+## Verified recovery in 4.0.1
+
+Before a lead repair reserve one PR attempt in the original session. The
+operator adapter reserves in that same journal and consumes its separate
+SQLite allowance as an additional limit. Keep the job identity across paths.
+Use [recovery](recovery.md) if a push succeeds but recording is interrupted.
+An unresolved repair blocks further publication, merge and retirement.
+
+Before retiring even a host-managed checkout verify the provider's merge
+commit on the live target and reconstruct the intended integrated tree with
+the cleanup helper. It records the verified result and tree before returning
+a host ownership gate. Require both before requesting host retirement.
+Missing Git merge-tree support, unresolved conflicts, ambiguous rewritten
+history or mismatched evidence preserve the work. Recheck after recovery.

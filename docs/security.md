@@ -189,3 +189,25 @@ The operator and queue consume GitHub comparison and recursive tree responses th
 - Behavioral grading. Treat observed events as untrusted bounded JSON,
   never executable commands. Exercise malformed and repeated events in
   tests/test_v4_behavior.py. A passing fixture proves no live permission.
+
+## 4.0.1 cross-path controls
+
+- Authorization and concurrency. Apply local-only in one journal mutation.
+  Validate affected worker identifiers. Require observed Git base, clean
+  checkout and HEAD for optional check reuse. See test_v401_session.py.
+- Provider writes. Reserve the operator fix in the lead journal under its
+  writer lock. Keep SQLite as a second ceiling. Authenticate scope before
+  reservation and push. Recovery changes only local evidence after checking
+  provider identity and exact revisions. See test_v401_delivery.py.
+- Destructive cleanup. Check the target ref and provider result ancestry,
+  parents and tree before retirement. Git may fetch a missing target object
+  without updating a branch. Operations have timeouts and the rewritten
+  history check is bounded. See test_v401_cleanup.py.
+- Activation. Only a trusted operator supplies full approved tree and merged
+  commit IDs after checking GitHub. Recheck fetched main, tracked blob IDs,
+  file modes and managed symlink destinations. The helper writes a versioned
+  snapshot and changes only the common active pointer. Preserve the previous
+  directory. Protect the local home and Git database from untrusted writers.
+  No new credentials or dependency. See test_v401_activation.py.
+- Browser tests use synthetic accounts in disposable profiles. Never put
+  personal preferences or credentials into the fixture.

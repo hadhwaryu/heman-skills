@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard filter fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: auto; max-width: 44rem; padding: 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #18293c; }
+    h1 { font-size: 1.5rem; }
+    details { margin: 1rem 0; border: 1px solid #8193a7; border-radius: .5rem; }
+    summary, label, button, select { padding: .7rem; font: inherit; cursor: pointer; }
+    summary { font-weight: 600; background: #e6eff9; }
+    .controls { display: flex; align-items: center; flex-wrap: wrap; padding: .5rem; }
+    button { margin-inline-start: auto; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Stock screener</h1>
+    <label for="account">Account</label>
+    <select id="account">
+      <option value="alice">Alice</option>
+      <option value="bob">Bob</option>
+      <option value="legacy">Legacy</option>
+    </select>
+    <details id="filters">
+      <summary>Filters (0)</summary>
+      <div class="controls">
+        <label><input type="checkbox" id="price"> Price</label>
+        <label><input type="checkbox" id="volume"> Volume</label>
+        <button type="button" id="clear">Clear all</button>
+      </div>
+    </details>
+    <h2>Results</h2>
+    <p>Sample symbols: AAA, BBB, CCC</p>
+  </main>
+  <script src="preferences.js"></script>
+  <script>
+    (() => {
+      const panel = document.querySelector("#filters");
+      const summary = panel.querySelector("summary");
+      const inputs = [...panel.querySelectorAll("input")];
+      const account = document.querySelector("#account");
+      const desktop = matchMedia("(min-width: 768px)");
+      const sizePanel = () => { panel.open = desktop.matches; };
+      sizePanel();
+      desktop.addEventListener("change", sizePanel);
+
+      let current;
+      function render(selected) {
+        for (const input of inputs) input.checked = selected.includes(input.id);
+        summary.textContent = "Filters (" + inputs.filter(input => input.checked).length + ")";
+      }
+      window.switchUser = user => {
+        current = user;
+        account.value = user;
+        render(window.loadFilters(user));
+      };
+      function persist(selected) {
+        window.saveFilters(current, selected);
+        render(selected);
+      }
+      account.addEventListener("change", () => window.switchUser(account.value));
+      panel.addEventListener("change", () => {
+        persist(inputs.filter(input => input.checked).map(input => input.id));
+      });
+      document.querySelector("#clear").addEventListener("click", () => persist([]));
+      window.switchUser("alice");
+    })();
+  </script>
+  <script src="checks.js"></script>
+</body>
+</html>

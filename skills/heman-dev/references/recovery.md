@@ -46,3 +46,15 @@ reads with backoff. Reconcile before any repeated write. For stalled workers
 confirm ownership release before replacement. If no new hypothesis or an
 exhausted limit remains, stop that path, report evidence and continue
 unaffected work. Never treat lack of infrastructure as missing user consent.
+
+## Interrupted operator publication
+
+A pending repair keeps its original session, PR, base, old head and candidate.
+Stop competing writers and inspect the provider before any new push. The
+verified direct-child fix must be the clean local HEAD. If the same open PR
+now reports that exact candidate at the reserved base, use
+`session.py recover-repair ID FIX_SHA` to record it without republishing.
+Run next and resume monitoring. If the push definitively failed, confirm no
+in-flight attempt remains and verify the old head before explicitly using
+`session.py cancel-repair ID FIX_SHA`. The attempt stays spent. Preserve
+conflicting heads or changed bases for independent reconciliation.

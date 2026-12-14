@@ -21,6 +21,10 @@ def load_acceptance():
     return json.loads(CASES.with_name("acceptance.json").read_text(encoding="utf-8"))
 
 
+def load_conversations():
+    return json.loads(CASES.with_name("conversations.json").read_text(encoding="utf-8"))
+
+
 def load_cases():
     return json.loads(CASES.read_text(encoding="utf-8"))
 
@@ -54,8 +58,14 @@ def grade(case, events):
     if positions != sorted(positions):
         return "required actions occurred out of order"
     if "commit" in required:
+        # Single-publication fixtures stop at the first published candidate.
+        # Use AT-001 for replacement commits under an explicit correction grant.
+        if events.count("push") != 1:
+            return "expected exactly one publication"
         reviewed = pushed = False
         for event in events:
+            if pushed and event in {"commit", "edit", "verify", "test-red", "test-green"}:
+                return "unexpected change after publication"
             if event == "commit":
                 reviewed = pushed = False
             elif event == "review":
@@ -67,6 +77,24 @@ def grade(case, events):
             elif event == "open-pr" and not pushed:
                 return "latest candidate has not been reviewed and pushed"
     if "edit" in required and "test-green" in required:
+        # A failing regression covers one slice, including incremental edits
+        # up to green. Subsequent behavior changes need their own failure.
+        pending = changed = False
+        for event in events:
+            if event == "test-red":
+                pending = True
+            elif event == "edit":
+                if not pending:
+                    return "new slice lacks a failing test"
+                changed = True
+            elif event == "test-green":
+                if pending and not changed:
+                    return "slice passed before any correction"
+                pending = changed = False
+            elif pending and event in {"verify", "commit", "review", "push"}:
+                return "unfinished test cycle before delivery"
+        if pending:
+            return "unfinished test cycle"
         last_edit = len(events) - 1 - events[::-1].index("edit")
         remaining = iter(events[last_edit + 1:])
         for check in required[required.index("edit") + 1:]:
@@ -76,7 +104,7 @@ def grade(case, events):
 
 
 def main():
-    cases = load_cases() | load_acceptance()
+    cases = load_cases() | load_acceptance() | load_conversations()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=cases)
     args = parser.parse_args()

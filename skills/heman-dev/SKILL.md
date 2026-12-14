@@ -7,10 +7,10 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "4.0.0"
+  version: "4.0.1"
 ---
 
-# Heman Dev 4.0.0
+# Heman Dev 4.0.1
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -147,6 +147,9 @@ remaining authorized steps now. Verify the grant with `check-delivery` before
 each automated operation. If the user gives a direct ship request after
 verification without an advance grant, use the ship guide in the same session.
 Never backdate or reset a grant. Honor any new hold immediately.
+Use [session decisions](references/session-v4.md) for atomic local-only
+withdrawal and selective worker invalidation. A note preserves assignments.
+Resolve a pending repair before publication or cleanup.
 
 For an authorized PR, continue through independent review, push, PR recording
 and CI monitoring. Resolve in-scope failures within the remediation budget.
