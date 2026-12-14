@@ -1,20 +1,18 @@
 # Heman Skills
 
-![Project banner](docs/portfolio-banner.svg)
+![Heman Skills, from problem framing to shipping](docs/portfolio-banner.svg)
 
-A unified agent-assisted engineering toolkit for Codex, Claude Code, and Cursor, covering software delivery workflows, architecture review, security, testing, and technical communication. Start with
-[Heman Dev](skills/heman-dev/README.md) for repository work. Each skill card
-explains when to use it and links to the instructions the agent follows.
+[Heman Dev](skills/heman-dev/README.md) takes a repository change from a request
+to a reviewed pull request in Codex, Claude Code or Cursor. It keeps each coding
+job in its own Git worktree. Ask “Where are we?” to check progress without
+changing files.
 
-Heman Dev 3.2 requires [independent review](skills/heman-dev/references/independent-review.md)
-before shipping and merging every change. Bugbot is optional. Automatic Cursor
-runs are configured separately and may still consume usage.
-
-The former `heman-agent-skills` collection has been consolidated here; this is the single active skills pack.
-
-[Catalog](#catalog) · [Engineering workflow](#engineering-workflow) · [V3.1 delivery](#heman-dev-v31-delivery) · [Install](#install) · [CI](https://github.com/hadhwaryu/heman-skills/actions/workflows/ci.yml)
+[Install](#install) · [Workflow](#engineering-workflow) · [Catalog](#catalog) · [Review and merge](#review-and-merge) · [CI](https://github.com/hadhwaryu/heman-skills/actions/workflows/ci.yml)
 
 ## Catalog
+
+This unified pack includes the former `heman-agent-skills` collection. Open a
+skill card for examples and a link to the instructions the agent follows.
 
 ### Core
 
@@ -83,15 +81,6 @@ Section index: [skills/human/README.md](skills/human/README.md).
 | `references/` | Shared Craft checklists (DoD, testing, security, perf, a11y) |
 | `archive/plan-and-loop/` | Not installed; forbidden beside `heman-dev` on onboarded repos |
 
-## Sections
-
-| Section | Path | Role |
-|---|---|---|
-| Core | `skills/heman-dev/` | Only coding orchestrator |
-| Extras | `skills/extras/<name>/` | Deepen one coding phase |
-| Situational | `skills/situational/<name>/` | Reviews, RCA, career, office-style jobs |
-| Human | `skills/human/<name>/` | Explicit specialist commands such as `/humanizer` and `/archify` |
-
 ## Engineering workflow
 
 Start with a request in your own words. Heman Dev uses the request and any
@@ -125,32 +114,37 @@ isolated host workspace or create a session-owned Git worktree.
 | Resume | “Resume offline search.” Recover the recorded session and continue at its current gate. |
 | Merge | “Merge PR 42 after required checks.” Confirm authorization and eligibility, then verify the merge and clean up. |
 
-Use `status` for the current phase, `ship` to verify and open a PR, and
-`sync main` to refresh remote refs. See the [workspace guide](skills/heman-dev/references/workspace.md)
-for session operations and the [migration guide](docs/migration-v3.md) for v2 sessions.
-Use the [behavior cases](skills/heman-dev/evals/README.md) to check that the workflow follows its gates.
+### Progress updates
 
-## Heman Dev V3.1 delivery
+Examples from the [progress guide](skills/heman-dev/SKILL.md#progress-updates)
 
-Interactive delivery is the default. Explicit, time-limited session grants can
-authorize publishing, remediation and merge requests for a specific repository
-and task. Sensitive or unknown-risk changes go through strict mode and human
-review. The live remediation adapter can publish a vetted documentation fix to
-the recorded feature branch. Each replacement commit needs fresh CI and review,
-and the retry budget is capped at three attempts per pull request.
+_**Heman Dev · Build** — Implementing the changes._
 
-| Verified in the disposable GitHub pilot | Production requirements |
-| --- | --- |
-| A qualifying reviewer approved the exact commit. GitHub rejected retargeting to an alternate branch at the same base SHA. | Configure independent review and a dedicated check-publishing GitHub App. An App-submitted review in the pilot did not satisfy the required review rule. |
-| The dedicated App and CI passed on the queue commit, and GitHub merged it into the authorized branch after enqueueing. | Use an eligible organization repository with a native merge queue, branch rules and CI for `merge_group` events. The current personal repository uses human-controlled merges. |
+_**Heman Dev · Verify** — Running the tests._
 
-See the [V3.1 pilot results](docs/features/autonomous-delivery-v31.md#native-organization-pilot),
-[delivery modes](skills/heman-dev/references/autonomous-delivery.md), and
-[repository automation and migration](automation/README.md) for setup details.
+The whole line is italic. The phase label stays bold. Clients that support
+inline color can use soft mint when contrast is sufficient.
+
+Use `sync main` to refresh remote refs. See the [workspace guide](skills/heman-dev/references/workspace.md)
+for session commands and [operations](docs/operations.md) for recovery.
+
+## Review and merge
+
+Heman Dev 3.2 requires [independent review](skills/heman-dev/references/independent-review.md)
+before shipping and merging every change. A new commit or a changed target
+requires a fresh review. Bugbot is optional and may consume Cursor usage.
+
+Interactive delivery is the default. This repository uses human-controlled
+merges. The [delivery policy](skills/heman-dev/references/autonomous-delivery.md)
+explains which actions a bounded grant can cover. See the
+[V3.1 pilot results](docs/features/autonomous-delivery-v31.md#native-organization-pilot)
+and [automation guide](automation/README.md) for merge queues and remediation.
 
 ## Install
 
-Run from a stable checkout:
+Use Python 3.10+ and Git. If you have an unfinished v2 job, follow the
+[migration guide](docs/migration-v3.md) before switching checkouts.
+Run these commands from a stable checkout you trust.
 
 ```bash
 python3 skills/heman-dev/scripts/install.py install
@@ -166,6 +160,11 @@ in your user-level `~/.codex/AGENTS.md`. Use a repository’s `AGENTS.md` for
 a project-specific default. Say what you want in plain language or invoke
 `$heman-dev` explicitly. Install from a checkout you keep updated so the
 linked skill follows that checkout.
+
+Use the [behavior cases](skills/heman-dev/evals/README.md)
+to check how your client handles approvals.
+
+### Codex freshness checks
 
 For automatic checks in existing Codex conversations, add this instruction
 to `~/.codex/AGENTS.md` alongside your existing workflow rules. The installer
@@ -202,6 +201,6 @@ leaves that file alone. Replace any previous freshness block.
 This checks local files only. It depends on the client loading the global
 instructions and may show a command in the activity log.
 
-## Still ahead
+## Maintainer guides
 
-Tracked in [docs/backlog.md](docs/backlog.md).
+[Architecture](docs/architecture.md) · [Security](docs/security.md) · [Operations](docs/operations.md) · [Backlog](docs/backlog.md)

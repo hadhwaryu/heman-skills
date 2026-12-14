@@ -1,12 +1,12 @@
 # Heman Dev v3 upgrade
 
-Status: implemented on the upgrade branch, pending release review and host validation.
+The v3 workflow is implemented. See [current operations](../operations.md) and [outstanding validation](../backlog.md#v3-release-verification).
 
-## Findings
+## Historical findings from v2
 
-- The core skill and its regression suite explicitly require the current checkout, Cursor session notes and HTML status. The spec, ship guide, README and Cursor workflow rule repeat these instructions. Migrate them together when activating v3.
+- The v2 core skill and its regression suite required the current checkout, Cursor session notes and HTML status. The v3 workspace guide replaces those instructions for new sessions.
 - The Cursor worktree adapter copies a local environment file into new worktrees. Review that migration separately from the portable runtime. The runtime does not copy it.
-- The core defines shipping and review around Bugbot. A provider-independent review is needed before the portable workflow replaces that guidance.
+- The v2 core defined shipping and review around Bugbot. V3.2 requires independent review and makes Bugbot optional.
 - Archived plans capture earlier worktree policy decisions. Preserve those as history.
 
 ## Foundation
@@ -20,7 +20,3 @@ The installer links the existing skill directories from a stable checkout. Docto
 - [Codex installation paths](https://developers.openai.com/api/reference/cli)
 - [Claude Code skill discovery](https://code.claude.com/docs/en/skills)
 - [Cursor skill discovery](https://cursor.com/docs/skills)
-
-## Remaining release work
-
-Same-repository GitHub attestation, local cleanup and lease-protected remote retirement are implemented. Live discovery on all three clients, a live merged-PR cleanup smoke test and Heman Whisper validation remain pending.

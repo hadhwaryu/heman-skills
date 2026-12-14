@@ -1,55 +1,52 @@
 # Operations
 
-**Not deployed.** This repo is a local coding pack (markdown skills, Cursor rules, optional shell helpers). It is not hosted as an application. No staging/production environments, no `scripts/deploy.sh`, no `/health`.
+## Install and verify
 
-## Environments
+Follow the [installation guide](../README.md#install) from a stable checkout.
+The links follow that checkout, so a merge on GitHub alone does not update a
+pinned installation. Check for pending edits before updating the source.
 
-| Environment | URL | Deploys when | Secrets live in |
-|---|---|---|---|
-| local checkout | n/a | you `git pull` / merge PRs | none required for the pack |
-| GitHub | https://github.com/hadhwaryu/heman-skills | merge to `main` via PR | GitHub account / `gh` auth (user machine) |
+```bash
+python3 skills/heman-dev/scripts/install.py doctor
+```
 
-## Merging changes
+| Result | What to do |
+| --- | --- |
+| `ok` | The link resolves to this checkout. Confirm the client can invoke the skill in a fresh conversation. |
+| `missing` | Run the installer from the intended checkout. Use `--agent codex`, `--agent claude` or `--agent cursor` to limit the target. |
+| `conflict` | Inspect the destination and its source for local edits. A skill pinned to another checkout can work and still report a conflict. The installer preserves it. |
 
-Open a pull request against `main`. The `solo-main-v1` ruleset requires an up-to-date branch, resolved review threads, and passing `tests`, `security`, and `secret-scan` checks. No reviewer approval is required. GitHub uses squash merges and automatically deletes eligible merged branches.
+The core loads its own Karpathy guidelines. Keep them out of Cursor’s global rules.
+For unfinished v2 jobs, preserve session notes and follow the [migration guide](migration-v3.md).
 
-## Install (local)
+## Recover a coding session
 
-Symlink skills and the Karpathy rule per `README.md` (both `~/.cursor/skills` and `~/.claude/skills`). After pull, re-run or rely on existing `ln -sfn` targets (they point at this checkout).
+Run the installed session helper from the affected repository, or pass
+`--repo` before the command. Start with `list`, match the branch and workspace,
+then use `status <id>` to inspect the session. Use `resume <id>` to reconcile
+an interruption. Investigate locks before removing them. See the
+[workspace guide](../skills/heman-dev/references/workspace.md).
 
-Once per clone (after onboard gates land): `pip install pre-commit && pre-commit install` (see hand-off).
+## Ship, merge and recover
 
-## Optional scripts
+1. Run the repository checks and obtain [independent review](../skills/heman-dev/references/independent-review.md)
+   for the current target, base and head before opening a PR against `main`.
+2. Check GitHub’s `tests`, `security` and `secret-scan` results, resolve review
+   threads and revalidate approvals. High-risk paths listed in [AGENTS.md](../AGENTS.md)
+   require human review and merge. Bugbot is optional.
+3. Confirm GitHub reports the recorded PR merged at the submitted head.
+   For a host-owned workspace, check for local work and retire it through
+   the host. Run cleanup from a surviving checkout. If interrupted, verify
+   the recorded session and retry cleanup. Preserve changed workspaces.
+4. To undo a released change, open a revert PR. Verify the stable checkout
+   and run doctor again after updating it.
 
-| Script | Purpose | Requires |
-|---|---|---|
-| `skills/accessibility-engineering/scripts/audit-a11y.sh` | axe + pa11y audit | `bash`, `npx`, network for first fetch of pinned packages |
-| `skills/idea-refine/scripts/idea-refine.sh` | ensure `docs/ideas/` exists | `bash` |
+## Optional tools
 
-## Roll back
+| Script | Requirements |
+| --- | --- |
+| [Accessibility audit](../skills/extras/accessibility-engineering/scripts/audit-a11y.sh) | Bash and `npx`. The first run needs network access for pinned axe and pa11y packages. |
+| [Idea setup](../skills/extras/idea-refine/scripts/idea-refine.sh) | Bash and write access to create `docs/ideas/` in the working directory. |
 
-Revert or revert-PR on `main` for bad skill text. Relink if you moved the checkout path.
-
-## Config and data changes
-
-No app env vars. Do not add real secrets to this repo. Kit templates may add `.env.example` only if a future script needs named vars.
-
-## Health and monitoring
-
-N/A (not deployed). Watch GitHub PR checks once CI exists (E9).
-
-## When it breaks
-
-1. Confirm symlinks still resolve (`ls -l ~/.cursor/skills/heman-dev`).
-2. `git status` / `git pull` on this checkout.
-3. Fix via Plan → Build → `/ship` (or Tiny Agent → `/ship`).
-4. Log ops gaps in `docs/backlog.md` (tag `ops`).
-
-## Heman Dev v3 operations
-
-Install from a stable checkout, then run doctor. For recovery, use the CLI from
-a surviving checkout. Run `list`, identify the session and use `resume` with
-its ID. Inspect any stale lock before removing it. After a verified merge,
-retry cleanup if a network or permission error interrupts it. Use the host
-controls for a host-owned worktree after checking its state. See the
-[migration guide](migration-v3.md).
+See [security](security.md) for credential handling and [the backlog](backlog.md)
+for outstanding host checks.

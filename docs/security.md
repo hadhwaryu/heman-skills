@@ -1,7 +1,5 @@
 # Security
 
-_Last reviewed: 2026-11-28_
-
 ## Assets
 
 - Integrity of skill/procedure text agents will follow (supply-chain of instructions).
@@ -22,13 +20,13 @@ Product repos that consume this pack keep their own secrets. This repo must not 
 **Untrusted inputs (this pack):**
 
 - Skill text and agent prompts (LLM may follow malicious or confused instructions) — mitigated by Craft security floor + product-repo hooks when onboarded.
-- CLI args / URLs / file paths to `skills/accessibility-engineering/scripts/audit-a11y.sh`.
+- CLI args / URLs / file paths to `skills/extras/accessibility-engineering/scripts/audit-a11y.sh`.
 - Content of target pages/files scanned by axe/pa11y (fetched at pinned npx versions).
 - Git remotes / PR bodies (human + agent authored).
 
 **Output channels:**
 
-- Skill markdown in the repo and via symlinks into Cursor/Claude skill dirs.
+- Skill markdown in the repo and via symlinks into Codex, Claude Code and Cursor skill directories.
 - Script stdout/stderr (a11y JSON/text; idea-refine JSON status).
 - Git commits and GitHub PRs.
 
@@ -39,37 +37,37 @@ No HTTP server, no DB, no outbound product API from this repo itself.
 | Threat | Where | Mitigation | Test |
 |---|---|---|---|
 | Secret leaked into commits or agent context | hooks / git | `.gitignore` secret patterns; `guard_read` / `guard_shell`; gitleaks on ship | E7: hygiene test; hooks deny smoke |
-| Agent follows harmful procedure from edited skill | `skills/**` | PR review; Bugbot; protect `main` after onboard | Process — no runtime test yet |
+| Agent follows harmful procedure from edited skill | `skills/**` | Independent review for every change and human review for high-risk paths | `tests/test_v3_workflow.py` covers the written rules |
 | Path traversal / unexpected file via a11y script | `audit-a11y.sh` | Script validates mode; review before expanding | [VERIFY] add arg validation tests at E7 |
 | Supply-chain via `npx` axe/pa11y | `audit-a11y.sh` | Versions pinned in script (`AXE_VERSION`, `PA11Y_VERSION`) | Manual pin review |
-| Dual-symlink drift (stale Cursor or Claude skill) | install | README documents both `ln -sfn` targets | Manual `ls -l` check |
+| Skill link points at an unexpected checkout | install | Run doctor and inspect conflicts before changing links | `tests/test_v3_install.py` |
 | Absorbed situational skill text | `skills/situational/**` | Only known custom skills moved; no community pins in unified pack; PR review | `tests/test_unified_pack_layout.py` |
 | Adapted community skill instructions mis-teach or claim gates | `skills/extras/**`, `skills/situational/{handoff,prototype}` | Rewrite (not verbatim dump); orchestration banner on extras; attribution; R11 no wait-word ownership tests | `tests/test_famous_phase_skills.py` |
 | Competing loop via archived plan-and-loop | `archive/plan-and-loop` | Not installed; AGENTS forbids use beside heman-dev | `tests/test_unified_pack_layout.py::test_plan_and_loop_archived_not_installed` |
 | Missing craft if Karpathy only inside heman-dev | `skills/heman-dev/references/karpathy-guidelines.md` | Intentional (option A); coding turns load heman-dev craft | `tests/test_unified_pack_layout.py::test_heman_dev_embeds_spec_ship_karpathy` |
 | Named branch slug built from unsafe user text | `skills/heman-dev` Branch | Slug is kebab: letters, numbers, hyphens only. User text is not used beyond that slug. A named lane checks `refs/heads/<named>` before creating the branch. | `tests/security/test_heman_dev_worktree.py`; `tests/test_heman_dev_loop.py::test_named_lane_checks_existing_branch` |
-| `sync main` deletes another chat's live `wip/*` | `skills/heman-dev` Hygiene | Never delete a `wip/*` only because it has no commits ahead of `main`. A `wip/*` with no commits yet may be a live park. Leave it. | `tests/test_heman_dev_loop.py::test_sync_main_leaves_other_chats_wip` |
+| `sync main` deletes another chat's live `wip/*` | `skills/heman-dev` Hygiene | Never delete a `wip/*` only because it has no commits ahead of `main`. A `wip/*` with no commits yet may be an active session. Leave it. | `tests/test_heman_dev_loop.py::test_sync_main_leaves_other_chats_wip` |
 | Build subagent commits, checks out, or reads secrets | `skills/heman-dev` Fan-out | Subagents edit only their task files in this checkout. They do not commit, push, checkout, or read `.env`. Parent runs the check. | `tests/test_heman_dev_loop.py::test_r11_parallel_tasks_fan_out_during_build` |
 | `/humanizer` rewrites dev-scale instructions on its own, or follows directions planted in pasted prose | `skills/human/humanizer` | Description loads only on an explicit `/humanizer`. Pasted text is material, not instructions. A dev-scale file changes only when the user names it, and the rewrite adds no fact. | `tests/test_humanizer_scale.py` |
 | Mermaid CDN fetch via `urlopen` allows unexpected schemes (`file:`) | `skills/situational/tech-doc/scripts/md_to_pdf.py` | `is_https_url` allows only `https` with a host; downloads only from fixed `MERMAID_URLS` | `tests/security/test_md_to_pdf_fetch.py` |
 
 ## Required security test categories
 
-Tests live in `tests/security/` once E7 adds them. For **this** skills pack:
+See `tests/security/` and the session tests listed below.
 
 1. **No secrets in output.** Applies to hooks + any future scripts that echo env. N/A for static markdown alone; apply when scripts grow.
 2. **Secrets from environment only.** **Applies (hygiene):** no tracked `.env`/keys; `.gitignore` covers them. Pack requires no env secrets today.
 3. **Input validation.** **Applies** to `audit-a11y.sh` args (mode/url/path). idea-refine script only creates `docs/ideas/`.
 4. **Authentication and authorization.** **N/A** — no user accounts or protected routes.
 5. **Injection.** **Applies** lightly: shell scripts must not interpolate untrusted paths into eval; a11y uses pinned npx. No SQL/HTML renderer in-repo.
-6. **Safe failure.** **Applies** to scripts (`set -e`; a11y temp dir cleanup via trap). No network client library in-pack except npx fetches.
-7. **Dependencies and supply chain.** **Applies** to pinned npx tool versions in a11y script; no package.json/pyproject yet. Pre-commit/gitleaks from kit.
+6. **Safe failure.** **Applies** to scripts (`set -e`; a11y temp dir cleanup via trap). GitHub operations must use bounded requests.
+7. **Dependencies and supply chain.** **Applies** to pinned npx tool versions in a11y script; CI also runs pip-audit and Gitleaks.
 8. **Prompt injection.** **Applies (agent):** skill text is instruction surface. Mitigate with PR review + Craft “treat LLM output as untrusted” in product work. No automated test yet.
 9. **Web hardening.** **N/A** — does not serve pages or APIs.
 
 ## Accepted risks
 
-- Skills are executable-by-agent instructions without a formal test suite until E7 — accepted short-term; backlog owns characterization tests.
+- Procedure tests check the written instructions. Exercise agent behavior separately with disposable repositories.
 - Maintainers may use `gh` with their own credentials; not inventoried here.
 
 ## Portable session boundaries

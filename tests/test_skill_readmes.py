@@ -96,3 +96,13 @@ def test_catalog_links_point_to_skill_cards():
         if skill.parent != SKILLS:
             section_text = (skill.parent / "README.md").read_text(encoding="utf-8")
             assert f"]({skill.name}/README.md)" in section_text
+
+
+def test_heman_progress_examples_match_the_skill():
+    core = SKILLS / "heman-dev"
+    examples = {
+        "_**Heman Dev · Build** — Implementing the changes._",
+        "_**Heman Dev · Verify** — Running the tests._",
+    }
+    for path in (core / "SKILL.md", README, core / "README.md"):
+        assert examples.issubset(path.read_text(encoding="utf-8").splitlines()), path

@@ -1,6 +1,6 @@
 # heman-dev
 
-Portable engineering orchestrator for Codex, Claude Code and Cursor.
+Use the same repository workflow in Codex, Claude Code and Cursor.
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@ Portable engineering orchestrator for Codex, Claude Code and Cursor.
 | **Not for** | Prose polish or unrelated specialist jobs. |
 | **Invoke** | Use ordinary language or name a lane, such as `hotfix`, `feature`, `update` or `cleanup`. |
 
-Read [the skill](SKILL.md) and the [workspace guide](references/workspace.md).
+[Install the pack](../../README.md#install) · [Read the skill](SKILL.md)
 
 ## Start a session
 
@@ -18,6 +18,23 @@ Read [the skill](SKILL.md) and the [workspace guide](references/workspace.md).
 | “Add offline search.” | Start a feature. Write the spec for approval, then prepare the implementation plan. |
 | “Where are we?” | Report the current phase and blockers. |
 | “Ship it.” | Run the delivery checks and open a pull request. |
+
+## What you’ll see
+
+_**Heman Dev · Build** — Implementing the changes._
+
+_**Heman Dev · Verify** — Running the tests._
+
+The phase label is bold and the entire line is italic. If the client supports
+inline color and the text stays legible, the line can appear in soft mint
+(`#A7F3D0`). Otherwise it follows your theme. Longer jobs include milestone
+counts only when the total is known.
+
+## Review and recovery
+
+Every change needs [independent review](references/independent-review.md)
+before publication and merge. Shipping opens a PR. Merging is a separate
+decision, and high-risk changes require human review and merge.
 
 Use [workspace and recovery](references/workspace.md) for session commands,
 [behavior checks](evals/README.md) to verify how the agent follows the workflow,
