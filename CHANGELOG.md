@@ -2,6 +2,7 @@
 
 ## 3.2.0 — unreleased
 
+- Italicize the full progress line with a bold phase label. Use the theme color when soft mint is unavailable or hard to read.
 - Require independent approval for the current base and head before shipment and merge.
 - Keep Bugbot supplementary and record review evidence in the PR template.
 
