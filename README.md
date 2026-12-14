@@ -6,6 +6,12 @@ Codex, Claude Code and Cursor</p>
 
 <p align="center"><a href="#install">Install</a> &nbsp; / &nbsp; <a href="#catalog">Skills</a> &nbsp; / &nbsp; <a href="#engineering-workflow">Workflow</a> &nbsp; / &nbsp; <a href="#review-and-merge">Review</a></p>
 
+After [installation](#install), try this in a notes app repository.
+
+```text
+Heman Dev, add offline search.
+```
+
 <picture>
   <source media="(max-width: 640px)" srcset="docs/images/offline-search-mobile.svg">
   <img width="100%" src="docs/images/offline-search.svg" alt="Example feature. Add offline search, approve the spec and plan, build with tests, then request independent review and a pull request.">
@@ -14,8 +20,7 @@ Codex, Claude Code and Cursor</p>
 <details>
 <summary><strong>Walk through the example</strong> — what to say and when the agent pauses</summary>
 
-In a repository with [Heman Dev](skills/heman-dev/README.md) installed, try
-**“Feature: add offline search for saved notes.”** This is an illustrative conversation.
+In this example, [Heman Dev](skills/heman-dev/README.md) helps you add search for saved notes.
 
 1. **Decide what counts as offline.** Should search include unsynced notes? Answer the open questions and read the proposed spec before saying `specs approved`.
 2. **Check the plan.** Look for a test that finds a saved note with the network disabled. Say `plan approved` when the scope is right.
@@ -33,7 +38,7 @@ Try one of these prompts after installation.
 | Skill | Example request |
 |---|---|
 | [heman-dev](skills/heman-dev/README.md) | “Feature: add offline search for saved notes.” |
-| [heman-design](skills/extras/heman-design/README.md) | “He-Man Design, review the search results on mobile.” |
+| [heman-design](skills/extras/heman-design/README.md) | “Heman Design, review the search results on mobile.” |
 | [heman-readme](skills/extras/heman-readme/README.md) | “Heman README, show how to search offline.” |
 
 <details>
