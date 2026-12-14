@@ -18,6 +18,7 @@ Phase deepeners for coding work. They never replace `heman-dev`.
 | [browser-testing-with-devtools](browser-testing-with-devtools/README.md) | Live browser confirmation of UI paths |
 | [accessibility-engineering](accessibility-engineering/README.md) | WCAG 2.2 AA audit and fix |
 | [performance-optimization](performance-optimization/README.md) | Speed, CWV, query bottlenecks |
-| [heman-design](heman-design/README.md) | One-shot desk/product design (`/heman-design` only) |
+| [heman-design](heman-design/README.md) | Surface-specific design and verification |
+| [heman-readme-engineering](heman-readme-engineering/README.md) | Personal README Engineering v2 command |
 | [readme-engineering](readme-engineering/README.md) | Evidence-based README generation, visuals and validation |
 | [project-showcase](project-showcase/README.md) | Interactive local project sites from verified repository examples |
