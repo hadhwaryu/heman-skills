@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -288,6 +289,23 @@ def check_delivery(state, workspace, identifier, operation):
     return approval
 
 
+def read_journal(path):
+    limit = 1024 * 1024
+    if not path.is_file() or path.is_symlink():
+        raise ValueError("expected regular session journal")
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError("expected regular session journal")
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("session journal exceeds size limit")
+    state = json.loads(data.decode("utf-8"))
+    if not isinstance(state, dict):
+        raise ValueError("invalid session journal")
+    return state
+
+
 def reconcile(root, active):
     """Recheck recorded GitHub PRs independently under their session locks."""
     results = {}
@@ -302,21 +320,21 @@ def reconcile(root, active):
             outcome = mutate(path, args, root)
             if outcome:
                 results[identifier] = outcome
-        except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.TimeoutExpired):
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError, subprocess.TimeoutExpired):
             results[identifier] = "blocked"
     return results
 
 
 def mutate(path, args, root):
     if args.command == "status":
-        return json.loads(path.read_text())
+        return read_journal(path)
     lock = path.with_name("lock")
     try:
         lock.mkdir()
     except FileExistsError as error:
         raise ValueError("session is locked; verify the previous writer has stopped before recovery") from error
     try:
-        state = json.loads(path.read_text())
+        state = read_journal(path)
         if args.command == "reconcile":
             if state["phase"] not in ("shipped", "cleaning"):
                 return None
@@ -455,7 +473,7 @@ def main():
             result = {"remote": "origin", "status": "fetched"}
         elif args.command == "list":
             result = [
-                json.loads(path.read_text())
+                read_journal(path)
                 for path in sorted(root.glob("*/state.json"))
                 if re.fullmatch(r"[0-9a-f]{32}", path.parent.name)
             ]

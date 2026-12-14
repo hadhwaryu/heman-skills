@@ -216,3 +216,23 @@ def test_reconcile_rejects_unrelated_records(repo, monkeypatch, field, value):
     monkeypatch.setattr(session, "cleanup_pr", lambda *a, **kw: pytest.fail("unsafe cleanup"))
     result = session.reconcile(root, repo)
     assert result == ({} if field == "phase" else {path.parent.name: "blocked"})
+
+
+@pytest.mark.parametrize("problem", ["nested", "oversize", "fifo"])
+def test_bad_journal_cannot_stall_coding_start(repo, problem):
+    import os
+    import subprocess
+
+    journal = repo / ".git" / "heman-dev" / ("b" * 32)
+    journal.mkdir(parents=True)
+    path = journal / "state.json"
+    if problem == "fifo":
+        os.mkfifo(path)
+    elif problem == "oversize":
+        path.write_text('{"phase":"build"}' + " " * (1024 * 1024))
+    else:
+        path.write_text("[" * 20000 + "]" * 20000)
+    result = subprocess.run([sys.executable, str(CLI), "start", "update", "safe"],
+                            cwd=repo, timeout=5, capture_output=True, text=True)
+    assert result.returncode == 0
+    assert "blocked" in result.stderr
