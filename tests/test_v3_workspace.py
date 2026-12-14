@@ -49,6 +49,7 @@ def test_feature_promotion_preserves_commits_and_dirty_files(repo):
     head = git(workspace, "rev-parse", "HEAD")
     (workspace / "notes").write_text("keep me")
     assert "phase" in call(repo, "transition", state["id"], "build", success=False)
+    record_artifact(repo, state, "spec")
     updated = call(repo, "approve-spec", state["id"], "example")
     assert updated["branch"] == "feat/example"
     assert git(workspace, "rev-parse", "HEAD") == head
@@ -124,6 +125,7 @@ def test_detached_primary_requires_an_explicit_base(repo):
 
 def test_promotion_can_retry_with_new_slug_after_collision(repo):
     state = call(repo, "start", "feature")
+    record_artifact(repo, state, "spec")
     git(repo, "branch", "feat/example")
     call(repo, "approve-spec", state["id"], "example", success=False)
     assert call(repo, "approve-spec", state["id"], "other")["branch"] == "feat/other"
@@ -178,3 +180,16 @@ def test_sync_writes_only_remote_tracking_refs(repo):
     assert "local-only" in git(repo, "branch", "--list")
     assert git(repo, "tag", "--list") == "local-tag"
     assert git(repo, "rev-parse", "refs/remotes/origin/trunk") == git(repo, "rev-parse", "HEAD")
+
+
+def record_artifact(repo, state, kind):
+    file = Path(state["workspace"]) / (kind + ".md")
+    file.write_text("Approved fixture " + kind)
+    call(repo, "record", state["id"], kind, file.name)
+
+
+def verify_suite(repo, sid):
+    state = call(repo, "status", sid)
+    head = git(state["workspace"], "rev-parse", "HEAD")
+    return call(repo, "coordinate", sid, str(state["revision"]), "verified", "suite",
+                state["base_commit"], head, "fixture")

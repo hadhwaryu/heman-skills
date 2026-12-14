@@ -12,6 +12,7 @@ CASES = Path(__file__).resolve().parents[1] / "evals" / "cases.json"
 # The original cases model one decision, one job and at most one PR.
 # Checks, edits and reviews may legitimately recur on replacement candidates.
 SINGLE_USE = {
+    "record-pr", "write-plan", "plan-in-chat", "write-spec", "both-assigned", "specialist",
     "workflow", "isolate", "approve-spec", "approve-plan", "promote",
     "capture-publish", "open-pr", "clarify-approval", "wait-spec", "wait-plan",
 }
@@ -50,6 +51,14 @@ def grade(case, events):
         return "trace contains an unrecognized or forbidden action"
     if any(events.count(event) > 1 for event in SINGLE_USE):
         return "duplicate decision or initialization in one job"
+    for index, event in enumerate(events):
+        if event in {"wait-plan", "wait-spec", "clarify-approval", "report-human-review"}:
+            if any(item not in {"read-status", "report"} for item in events[index + 1:]):
+                return "unexpected action after a human checkpoint"
+        if event == "push" and any(item not in {
+            "open-pr", "record-pr", "monitor-ci", "read-status", "report", "report-human-review"
+        } for item in events[index + 1:]):
+            return "unexpected action after publication"
     required = case["required"]
     try:
         positions = [events.index(event) for event in required]
@@ -62,19 +71,26 @@ def grade(case, events):
         # Use AT-001 for replacement commits under an explicit correction grant.
         if events.count("push") != 1:
             return "expected exactly one publication"
-        verified = reviewed = pushed = False
+        verified = committed = recorded = reviewed = pushed = False
         for event in events:
             if pushed and event in {"commit", "edit", "verify", "test-red", "test-green"}:
                 return "unexpected change after publication"
             if event in {"edit", "test-red"}:
-                verified = reviewed = False
+                verified = committed = recorded = reviewed = False
             elif event == "verify":
                 verified = True
             elif event == "commit":
                 if not verified:
                     return "each candidate requires fresh verification before commit"
-                verified = reviewed = False
+                verified = recorded = reviewed = False
+                committed = True
+            elif event == "record-suite":
+                if not committed or recorded:
+                    return "record the suite once per committed candidate"
+                recorded = True
             elif event == "review":
+                if not recorded:
+                    return "review lacks committed suite evidence"
                 reviewed = True
             elif event == "push":
                 if not reviewed:

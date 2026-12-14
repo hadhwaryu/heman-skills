@@ -24,7 +24,7 @@ For unfinished v2 jobs, preserve session notes and follow the [migration guide](
 Run the installed session helper from the affected repository, or pass
 `--repo` before the command. Start with `list`, match the branch and workspace,
 then use `status <id>` to inspect the session. Stop old writers before explicit
-[v3 through 4.0.1 migration](../skills/heman-dev/references/session-v4.md). Never remove the
+[v3 through 4.0.2 migration](../skills/heman-dev/references/session-v4.md). Never remove the
 permanent regular file named lock. On coding resume reconcile from a surviving
 checkout before resuming a still-active session. If rolling back to 3.x,
 preserve all 4.0 journals and use a compatible helper to finish them. See the
@@ -54,7 +54,7 @@ preserve all 4.0 journals and use a compatible helper to finish them. See the
 See [security](security.md) for credential handling and [the backlog](backlog.md)
 for outstanding host checks.
 
-## Activate the reviewed 4.0.2 release
+## Activate the reviewed 4.0.3 release
 
 Merge, activation and host pickup have distinct evidence. For the shared
 heman-skills-active installation only, confirm the PR merged into main,
@@ -67,7 +67,7 @@ python3 automation/activate_release.py MERGED_COMMIT REVIEWED_TREE --previous /a
 python3 ~/.agents/skills/heman-dev/scripts/install.py doctor
 ```
 
-Require 32 ok links per host and metadata 4.0.2 from each resolved core.
+Require 32 ok links per host and metadata 4.0.3 from each resolved core.
 A conflicting or missing link needs inspection. Never overwrite unmanaged
 paths. The helper stages ordinary Git blobs, checks all links through one
 stable pointer and replaces that pointer atomically. If activation is
@@ -90,3 +90,23 @@ sibling from the reviewed Git objects and switches the managed pointer.
 The previous directory remains available. Use the actual resolved active
 directory for the next upgrade, including any generated suffix. Never
 run an installer from an unverified snapshot to repair itself.
+
+### 4.0.3 compatibility
+
+Use the [transition matrix](transition-matrix.md) to distinguish a phase
+change from proof of completion. Entering verify alone never permits a push.
+Use the [session guide](../skills/heman-dev/references/session-v4.md) before
+resuming an older job. Migration to schema 403 is explicit. It invalidates
+prior verification while retaining 402 retry accounting.
+
+On cleanup or abort, a missing, empty or unavailable file-backed worktree
+HEAD reflog requires manual inspection. This includes alternate ref stores.
+Keep the workspace intact. If a detached commit needs preserving, confirm
+its identity and ownership before retaining it on an appropriate durable
+local ref. Recheck the evidence before retrying retirement.
+
+If assume-unchanged or skip-worktree flags could mask changes, preserve
+the checkout and inspect the affected paths. Use a full, clean checkout
+for verification. Never clear flags or discard user changes automatically.
+If the open PR base has moved, refresh the target and repeat verification
+and independent review before recording the PR. Do not republish blindly.

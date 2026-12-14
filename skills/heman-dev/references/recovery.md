@@ -54,7 +54,8 @@ Confirm the live PR and check remediation authority in shipped. Reserve
 review corrections. Return to build and run the affected tests and full
 verification. Commit the correction and transition to verify with a clean
 worktree. This binds one reservation to that exact descendant of the recorded
-PR head. An operator reservation supersedes an outstanding lead reservation.
+PR head. Record passing checks with `coordinate ID REV verified suite
+BASE_SHA HEAD_SHA ENV` in verify before any publication. An operator reservation supersedes an outstanding lead reservation.
 Neither path refunds attempts.
 
 - If verify began before commit, `bind-verified-candidate` requires fresh
@@ -87,8 +88,21 @@ local state only and grants no write authority. Never rewrite the reserved base 
 in-flight attempt remains and verify the old head before explicitly using
 `session.py cancel-repair ID FIX_SHA`. The attempt stays spent. Preserve
 conflicting heads or changed bases for independent reconciliation.
-After cancellation, `next` reports `replan-preserved-fix` while the
+After cancellation, `next` reports `retry-limit` when exhausted or
+`replan-preserved-fix` while capacity remains and the
 unpublished commit remains at HEAD. Keep the recorded PR unchanged.
 Inspect the preserved work and confirm the next authorized action. For a
 distinct correction follow the lead replacement procedure above. Avoid
 automatic merge or any repeat of the cancelled push.
+
+
+## Publication readiness
+
+- `resolve-workers` requires completion or confirmed termination of active
+  assignments before the lead records the suite.
+- `verify-candidate` requires fresh lead evidence on a clean checkout. Initial
+  publication and replacement both recheck base, HEAD, revision and the suite
+  at publication and PR recording. Optional check reuse cannot replace it.
+- A local-only restriction still permits local guidance after grant expiry.
+  It grants no remote authority. Exhausted remediation blocks new attempts.
+  A reserved operator may still recheck the exact pending clean fix.

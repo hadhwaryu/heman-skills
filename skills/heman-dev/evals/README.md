@@ -142,3 +142,14 @@ GitHub review eligibility or server-side target protection.
 
 For single-publication traces every additional commit needs fresh
 verification followed by independent review before publication.
+
+## 4.0.3 waiting and delivery boundaries
+
+Use `plan-in-chat` for a planning-only specialist response. Reserve
+`write-plan` for an authorized job artifact. After a wait, allow only
+applicable status reads and reporting. Recording the PR twice is invalid
+in a single-publication trace. Repeated monitoring is permitted.
+
+For each publication candidate, distinguish running the checks (`verify`)
+from recording their exact committed inputs (`record-suite`). Require the
+latter after each commit and before its independent review.

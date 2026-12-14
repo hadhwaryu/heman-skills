@@ -258,3 +258,62 @@ def test_bad_journal_cannot_stall_coding_start(repo, problem):
                             cwd=repo, timeout=5, capture_output=True, text=True)
     assert result.returncode == 0
     assert "blocked" in result.stderr
+
+
+def detached_commit(workspace, branch):
+    git(workspace, "switch", "--detach")
+    git(workspace, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+        "commit", "--allow-empty", "-m", "unique detached work")
+    tip = git(workspace, "rev-parse", "HEAD")
+    git(workspace, "switch", branch)
+    return tip
+
+
+def test_abort_preserves_detached_work_until_anchored(repo):
+    state = call(repo, "start", "hotfix", "keep-detached")
+    work = Path(state["workspace"])
+    detached = detached_commit(work, state["branch"])
+    assert "reflog" in call(repo, "abort", state["id"], success=False)
+    assert detached in git(work, "reflog", "show", "--format=%H", "HEAD")
+    git(repo, "branch", "rescue", detached)
+    assert call(repo, "abort", state["id"])["phase"] == "aborted"
+    assert git(repo, "rev-parse", "rescue") == detached
+
+
+@pytest.mark.parametrize("phase", ["shipped", "cleaning"])
+def test_detached_history_blocks_remote_and_local_retirement(repo, phase):
+    state = call(repo, "start", "hotfix", "detached")
+    work = Path(state["workspace"])
+    head = state["base_commit"]
+    detached = detached_commit(work, state["branch"])
+    state.update(pr={"number": 1, "head": head}, phase=phase)
+    evidence = dict(merged=True, head=head, branch=state["branch"], result=synthetic_result(repo))
+    retired = []
+    with pytest.raises(ValueError, match="reflog"):
+        cleanup_local(repo, state, evidence, lambda: None, retire_remote=lambda: retired.append(True))
+    assert not retired and work.exists()
+    assert detached in git(work, "reflog", "show", "--format=%H", "HEAD")
+    git(repo, "update-ref", "refs/archive/detached", detached)
+    cleanup_local(repo, state, evidence, lambda: None, retire_remote=lambda: retired.append(True))
+    assert retired == [True] and not work.exists() and state["phase"] == "complete"
+    assert git(repo, "rev-parse", "refs/archive/detached") == detached
+
+
+def test_missing_head_reflog_preserves_workspace(repo):
+    state = call(repo, "start", "hotfix", "no-log")
+    work = Path(state["workspace"])
+    git(work, "reflog", "expire", "--expire=all", "HEAD")
+    assert "reflog" in call(repo, "abort", state["id"], success=False)
+    assert work.is_dir()
+
+
+def test_detachment_during_remote_retirement_prevents_local_removal(repo):
+    state = call(repo, "start", "hotfix", "during")
+    work = Path(state["workspace"])
+    head = state["base_commit"]
+    state.update(pr={"number": 1, "head": head}, phase="shipped")
+    evidence = dict(merged=True, head=head, branch=state["branch"], result=synthetic_result(repo))
+    with pytest.raises(ValueError, match="reflog"):
+        cleanup_local(repo, state, evidence, lambda: None,
+                      retire_remote=lambda: detached_commit(work, state["branch"]))
+    assert work.exists() and state["retirement"]["remote"] is True

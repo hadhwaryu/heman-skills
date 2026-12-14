@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from test_delivery_authorization import authorize, journal, start
-from test_v3_workspace import call, git, repo
+from test_v3_workspace import call, git, repo, verify_suite
 from test_v4_session import decide
 from test_v401_delivery import job
 
@@ -60,6 +60,7 @@ def test_cancelled_repair_preserves_fix_and_replans(repo, job, monkeypatch):
     call(repo, "transition", sid, "build")
     git(state["workspace"], *IDENTITY, "commit", "--allow-empty", "-m", "adjust")
     call(repo, "transition", sid, "verify")
+    verify_suite(repo, sid)
     call(repo, "check-delivery", sid, "publish")
 
 
@@ -67,11 +68,12 @@ def test_lead_three_replacements_cannot_publish_a_fourth(repo, job, monkeypatch)
     sid, base, head, fix = job
     work = Path(call(repo, "status", sid)["workspace"])
     for n in range(4):
-        call(repo, "check-delivery", sid, "remediate")
+        call(repo, "check-delivery", sid, "remediate", success=n < 3)
         call(repo, "coordinate", sid, "1", "retry", "defect", f"change{n}", success=n < 3)
         call(repo, "transition", sid, "build")
         git(work, *IDENTITY, "commit", "--allow-empty", "-m", f"correction {n}")
         call(repo, "transition", sid, "verify")
+        verify_suite(repo, sid)
         provider(monkeypatch, base, git(work, "rev-parse", "HEAD"))
         call(repo, "check-delivery", sid, "publish", success=n < 3)
         call(repo, "record-pr", sid, "8", success=n < 3)
@@ -84,6 +86,7 @@ def test_head_change_after_verify_cannot_rebind_reservation(repo, job):
     call(repo, "transition", sid, "build")
     git(state["workspace"], *IDENTITY, "commit", "--allow-empty", "-m", "candidate")
     call(repo, "transition", sid, "verify")
+    verify_suite(repo, sid)
     call(repo, "check-delivery", sid, "publish")
     git(state["workspace"], *IDENTITY, "commit", "--allow-empty", "-m", "drift")
     call(repo, "check-delivery", sid, "publish", success=False)

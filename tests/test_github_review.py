@@ -28,7 +28,7 @@ def provider_data():
         }],
     }]
     reviews = [{
-        "id": 30, "user": {"id": 9}, "state": "APPROVED", "commit_id": HEAD,
+        "id": 30, "submitted_at": "2026-01-01T00:00:00Z", "user": {"id": 9}, "state": "APPROVED", "commit_id": HEAD,
         "body": f"Reviewed.\nHeman-Base: {BASE}",
     }]
 
@@ -130,8 +130,8 @@ def test_changes_requested_takes_precedence_over_approval():
     adapter, _, _, reviews = provider_data()
     reviews.append(reviews[0] | {"id": 31, "user": {"id": 10}, "state": "CHANGES_REQUESTED"})
     assert adapter.review(SNAPSHOT) == ReviewEvidence(SNAPSHOT, 10, "changes_requested")
-    reviews.append(reviews[0] | {"id": 32, "state": "DISMISSED"})
-    reviews.append(reviews[1] | {"id": 33, "state": "DISMISSED"})
+    reviews.append(reviews[0] | {"id": 32, "submitted_at": "2026-01-01T00:00:02Z", "state": "DISMISSED"})
+    reviews.append(reviews[1] | {"id": 33, "submitted_at": "2026-01-01T00:00:03Z", "state": "DISMISSED"})
     assert adapter.review(SNAPSHOT) is None
 
 
@@ -154,9 +154,9 @@ def test_select_attesting_reviewer_without_losing_veto(other_id):
 def test_unresolved_veto_blocks_both_queue_paths_until_resolved(attester, change):
     adapter, _, _, reviews = provider_data()
     veto = reviews[0] | {"id": 31, "user": {"id": 10}, "state": "CHANGES_REQUESTED"} | change
-    reviews.extend([veto, veto | {"id": 32, "state": "COMMENTED"}])
+    reviews.extend([veto, veto | {"id": 32, "submitted_at": "2026-01-01T00:00:02Z", "state": "COMMENTED"}])
     assert adapter.review(SNAPSHOT, attester=attester) is None
-    reviews.append(veto | {"id": 33, "state": "DISMISSED"})
+    reviews.append(veto | {"id": 33, "submitted_at": "2026-01-01T00:00:03Z", "state": "DISMISSED"})
     assert adapter.review(SNAPSHOT, attester=attester) == ReviewEvidence(SNAPSHOT, 9, "approved")
 
 
@@ -171,7 +171,33 @@ def test_queue_admission_tracks_review_changes_on_unchanged_green_head(monkeypat
     veto = reviews[0] | dict(id=32, user={"id": 10}, state="CHANGES_REQUESTED", body="Fix first")
     reviews.append(veto)
     assert not reviewed_head(grant, adapter.api, GitHubReview)
-    reviews.append(reviews[0] | {"id": 33})
+    reviews.append(reviews[0] | {"id": 33, "submitted_at": "2026-01-01T00:00:03Z"})
     assert not reviewed_head(grant, adapter.api, GitHubReview)
-    reviews.append(reviews[0] | {"id": 34, "user": {"id": 10}})
+    reviews.append(reviews[0] | {"id": 34, "submitted_at": "2026-01-01T00:00:04Z", "user": {"id": 10}})
     assert reviewed_head(grant, adapter.api, GitHubReview)
+
+
+@pytest.mark.parametrize("later", ["2026-01-02T00:00:00Z", "2026-01-01T00:00:00Z", None, "bad"])
+def test_lower_id_veto_and_uncertain_order_block_both_gates(later):
+    from test_merge_gate import decision, REVIEWS
+
+    adapter, _, _, reviews = provider_data()
+    for rows in (reviews, [REVIEWS[0].copy()]):
+        rows[0].update(id=30, submitted_at="2026-01-01T00:00:00Z")
+        rows.append(rows[0] | dict(id=29, state="CHANGES_REQUESTED", submitted_at=later))
+        for order in (rows, rows[::-1]):
+            if rows is reviews:
+                reviews[:] = order
+                for attester in (None, 9):
+                    result = adapter.review(SNAPSHOT, attester=attester)
+                    assert result is None or result.status == "changes_requested"
+            else:
+                assert decision(reviews=order) != "eligible"
+
+
+def test_later_approval_can_resolve_earlier_higher_id_veto():
+    adapter, _, _, reviews = provider_data()
+    reviews[0]["submitted_at"] = "2026-01-02T00:00:00Z"
+    reviews.append(reviews[0] | dict(id=80, state="CHANGES_REQUESTED",
+                                    submitted_at="2026-01-01T00:00:00Z"))
+    assert adapter.review(SNAPSHOT).status == "approved"

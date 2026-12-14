@@ -4,10 +4,11 @@ import re
 import cleanup
 from cleanup import github_pr, github_repository
 from coordination import record, reserved_fix
-from session import check_delivery, git
+from session import check_delivery, git, require_visible_index
 
 
 def operate(state, args, workspace):
+    require_visible_index(workspace)
     pr = state["pr"]
     fix = args.fix
     if (state["phase"] != "shipped" or not re.fullmatch("[0-9a-f]{40}", fix)

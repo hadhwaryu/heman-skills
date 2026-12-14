@@ -1,5 +1,6 @@
 """Heman Dev session operations for trusted local Git repositories."""
 import argparse
+import hashlib
 from contextlib import contextmanager
 import json
 import os
@@ -164,6 +165,13 @@ def workspace_branch(workspace):
     return git(workspace, "symbolic-ref", "-q", "HEAD", optional=True)
 
 
+def require_visible_index(workspace):
+    """Git status can hide edits to assume-unchanged and sparse entries."""
+    entries = git(workspace, "ls-files", "-v", "-z").split("\0")
+    if any(row and (row[0].islower() or row[0] == "S") for row in entries):
+        raise ValueError("index flags hide possible edits, preserve workspace for inspection")
+
+
 def abort(path, state, common, workspace):
     from cleanup import verify_reflog
 
@@ -175,16 +183,21 @@ def abort(path, state, common, workspace):
         raise ValueError("shipped session preserved; resolve the pull request first")
     branch = state["branch"]
     ref = f"refs/heads/{branch}"
-    if workspace.exists():
+    def preflight():
+        require_visible_index(workspace)
         if workspace_branch(workspace) != ref:
             raise ValueError("workspace branch moved; preserve workspace for review")
         if git(workspace, "status", "--porcelain", "--untracked-files=all", "--ignored"):
             raise ValueError("preserve workspace with uncommitted, untracked or ignored files")
         if git(workspace, "rev-parse", "HEAD") != state["base_commit"]:
             raise ValueError("preserve workspace with commits beyond its starting point")
-        verify_reflog(common, ref, state["base_commit"])
+        verify_reflog(common, ref, state["base_commit"], workspace=workspace)
+
+    if workspace.exists():
+        preflight()
         state["phase"] = "aborting"
         save(path, state)
+        preflight()
         git(common, "worktree", "remove", str(workspace))
     elif state["phase"] != "aborting":
         raise ValueError("workspace missing; preserve branch for review")
@@ -203,18 +216,50 @@ def refresh_origin(repo):
         "origin", "+refs/heads/*:refs/remotes/origin/*")
 
 
+def artifact_digest(workspace, name):
+    if not isinstance(name, str) or not name:
+        raise ValueError("record the required artifact before approval")
+    artifact = Path(name)
+    if artifact.is_absolute() or ".." in artifact.parts or artifact.suffix.lower() != ".md":
+        raise ValueError("artifact path must be relative Markdown within the workspace")
+    source = workspace / artifact
+    if source.resolve() != source or not source.is_file():
+        raise ValueError("artifact must be a regular file within the workspace")
+    with source.open("rb") as stream:
+        data = stream.read(1024 * 1024 + 1)
+    if len(data) > 1024 * 1024 or not data.decode("utf-8").strip() or b"\0" in data:
+        raise ValueError("expected nonempty UTF-8 Markdown up to one MiB")
+    return hashlib.sha256(data).hexdigest()
+
+
+def require_artifact(state, workspace, kind):
+    if artifact_digest(workspace, state[kind]) != state.get(kind + "_digest"):
+        raise ValueError("artifact changed, record and review it before approval")
+
+
+def require_verification(state, workspace):
+    check = state.get("coordination", {}).get("checks", {}).get("suite")
+    if (state.get("verified") is not True or not isinstance(check, list) or len(check) != 5
+            or check[:2] != [state["revision"], state["base_branch"]]):
+        raise ValueError("record current lead suite evidence in verify")
+    verify_evidence(workspace, state, check[2:])
+
+
 def record_pr(state, workspace, number):
     from cleanup import github_pr, github_repository
 
     previous = state["pr"]
     if state["phase"] != "verify" or number < 1:
         raise ValueError("a positive PR number and verify phase are required")
+    require_verification(state, workspace)
     repository = github_repository(workspace)
     if previous and (previous["number"] != number or previous["repository"] != repository):
         raise ValueError("only the original PR can be re-recorded")
     evidence = github_pr(repository, number, state["base_branch"], state["branch"])
     if evidence["state"] not in {"OPEN", "MERGED"} or evidence["head"] != git(workspace, "rev-parse", "HEAD"):
         raise ValueError("open or merged PR must match the local HEAD")
+    if evidence["state"] == "OPEN" and evidence["base_sha"] != state["coordination"]["checks"]["suite"][2]:
+        raise ValueError("open PR base differs from verified base, refresh and reverify")
     if previous and previous["head"] != evidence["head"]:
         require_candidate(state, workspace)
     state.pop("lead_retry", None)
@@ -276,7 +321,7 @@ def authorize_delivery(state, workspace, args):
 
     if "delivery_authorization" in state:
         raise ValueError("existing authorization cannot be overwritten")
-    if state["phase"] not in {"spec", "plan", "build"} or state["pr"] or state.get("verified"):
+    if state["phase"] not in {"spec", "plan", "build"} or state["pr"] or state.get("verification_started"):
         raise ValueError("authorization must be recorded before verification and publication")
     if not delivery_scope_valid(args.scope):
         raise ValueError("bounded scope is required")
@@ -298,7 +343,7 @@ def authorize_delivery(state, workspace, args):
 
 
 def initialize_v4(state):
-    state.update(schema=402, held=False, revision=1, decisions=[])
+    state.update(schema=403, held=False, revision=1, decisions=[])
 
 
 def fence_legacy_writer(path):
@@ -346,7 +391,7 @@ def replay(decisions):
 
 
 def decision_check(state):
-    if type(state.get("schema")) is not int or state["schema"] != 402:
+    if type(state.get("schema")) is not int or state["schema"] != 403:
         raise ValueError("unsupported session schema, inspect status read-only")
     held, blocked = replay(state["decisions"])
     if (type(state["revision"]) is not int or state["revision"] != len(state["decisions"]) + 1
@@ -456,8 +501,20 @@ def check_delivery(state, workspace, identifier, operation):
         raise ValueError("delivery operation is unavailable in the current phase")
     if operation == "publish" and state["pr"] and "remediate" not in approval["operations"]:
         raise ValueError("replacement publication requires remediation authority")
-    if operation == "publish" and state["pr"]:
-        require_candidate(state, workspace)
+    if operation == "publish":
+        if state["pr"]:
+            require_candidate(state, workspace)
+        require_verification(state, workspace)
+    if operation == "remediate":
+        pending = state.get("pending_repair")
+        if pending:
+            require_visible_index(workspace)
+            if (pending["previous"] != state["pr"]
+                    or pending["fix"] != git(workspace, "rev-parse", "HEAD")
+                    or git(workspace, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none")):
+                raise ValueError("pending repair must match clean candidate")
+        elif state.get("coordination", {}).get("limits", {}).get("pr", 0) >= 3:
+            raise ValueError("PR retry budget exhausted")
     if operation == "merge-request" and state.get("cancelled_fix"):
         raise ValueError("replan preserved fix before merge")
     if operation != "publish":
@@ -482,7 +539,11 @@ def next_checkpoint(state, workspace, identifier):
         raise ValueError("resume or reconcile the session before checking delivery")
     result = {"phase": phase, "next": phase}
     operations = []
-    if "delivery_authorization" in state:
+    if state.get("coordination", {}).get("active"):
+        return {"phase": phase, "next": "resolve-workers"}
+    if "delivery_authorization" in state and decision_check(state) == set(DELIVERY_PHASES):
+        result["operations"] = []
+    elif "delivery_authorization" in state:
         approval = validated_grant(state, workspace, identifier)
         operations = approval["operations"]
         result.update(scope=approval["scope"], operations=operations)
@@ -492,6 +553,11 @@ def next_checkpoint(state, workspace, identifier):
                           else "check-direct-instructions")
         if can_publish and state["pr"]:
             result["next"] = retry_checkpoint(state, workspace) or result["next"]
+        if result["next"] == "review-for-publication":
+            try:
+                require_verification(state, workspace)
+            except ValueError:
+                result["next"] = "verify-candidate"
     elif phase == "shipped":
         from cleanup import github_repository
 
@@ -505,7 +571,8 @@ def next_checkpoint(state, workspace, identifier):
         from coordination import reserved_fix
 
         if state.get("cancelled_fix") == head or (pr["head"] != head and reserved_fix(state, head)):
-            result["next"] = "replan-preserved-fix"
+            exhausted = state.get("coordination", {}).get("limits", {}).get("pr", 0) >= 3
+            result["next"] = "retry-limit" if exhausted else "replan-preserved-fix"
             return result
         if pr["head"] != head:
             raise ValueError("recorded pull request and local head must match")
@@ -552,6 +619,7 @@ def reconcile(root, active):
 
 def verify_evidence(workspace, state, values):
     """Re-read local Git facts before accepting or reusing a lead check."""
+    require_visible_index(workspace)
     base = state["base_branch"]
     git(workspace, "check-ref-format", f"refs/heads/{base}")
     refs = [f"refs/heads/{base}", f"refs/remotes/origin/{base}"]
@@ -580,6 +648,8 @@ def mutate(path, args, root):
             raise ValueError("unknown workspace ownership")
         if args.command == "reconcile" and state["phase"] not in ("shipped", "cleaning"):
             return None
+        if args.command == "migrate" and state.get("schema") != 403 and state.get("promotion"):
+            raise ValueError("reconcile pending promotion with the trusted prior helper before migration")
         legacy = "schema" not in state
         if legacy:
             if args.command != "migrate" or any(k in state for k in ("revision", "held", "decisions")):
@@ -589,9 +659,10 @@ def mutate(path, args, root):
             if read_journal(path) != state:
                 raise ValueError("session changed during migration")
             initialize_v4(state)
-        upgrade = args.command == "migrate" and type(state["schema"]) is int and state["schema"] in (4, 401)
+        upgrade = args.command == "migrate" and type(state["schema"]) is int and state["schema"] in (4, 401, 402)
         if upgrade:
-            state["schema"] = 402
+            prior_schema = state["schema"]
+            state["schema"] = 403
         decision_check(state)
         fence = path.with_name("lock")
         if fence.is_symlink() or not fence.is_file() or fence.stat().st_size:
@@ -600,7 +671,13 @@ def mutate(path, args, root):
             if legacy or upgrade:
                 from coordination import migrate_limits
 
-                migrate_limits(state, args)
+                if legacy or prior_schema != 402:
+                    migrate_limits(state, args)
+                elif args.pr_used is not None or args.review_used is not None:
+                    raise ValueError("402 already tracks usage, preserve its totals")
+                if state.get("verified") or state["phase"] == "verify":
+                    state["verification_started"] = True
+                    state["verified"] = False
                 save(path, state)
             elif args.pr_used is not None or args.review_used is not None:
                 raise ValueError("retry totals can only be supplied at migration")
@@ -667,9 +744,13 @@ def mutate(path, args, root):
             raise ValueError("workspace repository identity mismatch")
         current = workspace_branch(workspace)
         pending = state.get("promotion")
-        if pending and args.command == "next":
+        if pending and args.command != "resume":
             raise ValueError("resume the pending branch promotion first")
-        if pending and current == f"refs/heads/{pending}":
+        if pending and current == f'refs/heads/{state["branch"]}':
+            # Rename did not happen. Keep the proposal and retry from spec.
+            del state["promotion"]
+        elif pending and current == f"refs/heads/{pending}":
+            require_artifact(state, workspace, "spec")
             state.update(branch=pending, phase="plan", spec_approved=True)
             del state["promotion"]
             save(path, state)
@@ -680,7 +761,11 @@ def mutate(path, args, root):
         if args.command == "coordinate":
             from coordination import record
 
+            if args.action == "verified" and state.get("coordination", {}).get("active"):
+                raise ValueError("resolve active assignments before lead verification")
             record(state, args.revision, args.action, args.key, args.values)
+            if args.action in ("assign", "retry") and state["phase"] == "verify":
+                state["verified"] = False
             if args.action == "retry" and state["pr"]:
                 state["lead_retry"] = {
                     "previous": state["pr"].copy(),
@@ -689,7 +774,8 @@ def mutate(path, args, root):
                 }
             if args.action in ("verified", "reuse"):
                 verify_evidence(workspace, state, args.values)
-                if args.action == "verified" and state["phase"] == "verify":
+                if args.action == "verified" and args.key == "suite" and state["phase"] == "verify":
+                    state["verified"] = True
                     bind_candidate(state, workspace)
         elif args.command in ("reserve-repair", "recover-repair", "cancel-repair"):
             from repairs import operate
@@ -708,6 +794,7 @@ def mutate(path, args, root):
         elif args.command == "approve-spec":
             if state["phase"] != "spec":
                 raise ValueError("spec approval requires the spec phase")
+            require_artifact(state, workspace, "spec")
             branch = branch_name("feat", args.slug)
             if git(workspace, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}", optional=True) is not None:
                 raise ValueError(f"branch already exists: {branch}")
@@ -719,13 +806,12 @@ def mutate(path, args, root):
             del state["promotion"]
             state.update(branch=branch, phase="plan", spec_approved=True)
         elif args.command == "record":
-            artifact = Path(args.path)
-            if artifact.is_absolute() or ".." in artifact.parts or artifact.suffix.lower() != ".md":
-                raise ValueError("artifact path must be relative Markdown within the workspace")
-            source = (workspace / artifact).resolve()
-            if not source.is_relative_to(workspace) or not source.is_file():
-                raise ValueError("artifact must be a file within the workspace")
-            state[args.kind] = str(artifact)
+            digest = artifact_digest(workspace, args.path)
+            key = args.kind + "_digest"
+            if state[args.kind + "_approved"] and digest != state.get(key):
+                raise ValueError("cannot replace an approved artifact")
+            state[args.kind] = args.path
+            state[key] = digest
         elif args.command == "authorize-delivery":
             state["delivery_authorization"] = authorize_delivery(state, workspace, args)
         elif args.command == "check-delivery":
@@ -736,10 +822,12 @@ def mutate(path, args, root):
             if args.phase not in TRANSITIONS.get(state["phase"], ()):
                 raise ValueError(f'invalid transition from phase {state["phase"]}')
             if state["phase"] == "plan":
+                require_artifact(state, workspace, "plan")
                 state["plan_approved"] = True
             state["phase"] = args.phase
+            state["verified"] = False
             if args.phase == "verify":
-                state["verified"] = True
+                state["verification_started"] = True
                 bind_candidate(state, workspace)
         save(path, state)
         return state
