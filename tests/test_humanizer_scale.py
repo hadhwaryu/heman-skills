@@ -59,3 +59,17 @@ def test_pack_docs_keep_human_scale_separate():
     assert "`skills/human/humanizer/`" in architecture
     assert "humanizer" in agents
     assert "not a heman-dev extra" in agents
+
+
+def test_pasted_text_defaults_to_final_rewrite_only():
+    text = SKILL.read_text(encoding="utf-8")
+    pasted = text.split("**Pasted text (default).**", 1)[1].split("\n\n", 1)[0]
+    assert "Return only the final rewrite" in pasted
+    assert "only if the user asks" in pasted
+    assert "Return the first rewrite" not in pasted
+
+
+def test_specific_details_come_from_supplied_material():
+    text = SKILL.read_text(encoding="utf-8")
+    assert "use specific details from the material the user supplied" in text
+    assert "ask for it or write a simpler sentence" in text
