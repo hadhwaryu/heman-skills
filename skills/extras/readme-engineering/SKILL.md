@@ -4,11 +4,19 @@ description: >-
   Design, generate, audit or upgrade repository READMEs and supporting visuals
   using verified source evidence, project-specific layouts and publication checks.
   Invoke explicitly for README work; complements heman-dev, never replaces its gates.
+metadata:
+  version: "2.0.0"
 ---
 
 # README engineering
 
 Use with heman-dev for repository changes. Read [the playbook](references/playbook.md) before designing. Accept audit-only, generate, refresh, or portfolio-batch requests. Default to a reviewable change, not publication. Do not bypass approvals, change visibility, merge, or push to main.
+
+## Choose the outcome
+
+For an audit, stop at findings and recommendations without writing files. For a refresh, review changed behavior and the surfaces that depend on it before rewriting. For a new guide, start with the first result a reader can reproduce. Keep a standalone install separate from developer setup. Explain optional services only after the basic path works.
+
+When asked for a site, a handoff or a freshness check, use the [brief and impact guide](references/refresh.md). Share the verified facts with project-showcase in context when available. A README request alone does not create a site or publish anything.
 
 ## Workflow
 
