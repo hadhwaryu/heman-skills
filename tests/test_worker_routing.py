@@ -26,3 +26,12 @@ def test_selection_boundaries():
         "never reset", "reasoning effort",
     ):
         assert rule in guide
+
+
+@pytest.mark.parametrize("mode,preference", [
+    ("Economy", "the cheapest qualified option and low effort"),
+    ("Maximum", "the strongest qualified option at high effort"),
+])
+def test_mode_preference(mode, preference):
+    guide = " ".join(GUIDE.read_text().split())
+    assert f"{mode} favors {preference}" in guide
