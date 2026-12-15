@@ -174,8 +174,11 @@ def test_batch_expires_and_cannot_replay_head(repo, helper, monkeypatch):
 
 
 @pytest.mark.parametrize("field", ["repo", "branch", "revision", "base", "target", "session"])
-def test_batch_scope_must_match(helper, field):
+def test_batch_scope_must_match(helper, field, monkeypatch):
+    monkeypatch.setattr(helper, "time", lambda: 2)
+    monkeypatch.setattr(helper, "git", lambda *args: "a" * 40)
     scope = {field: "original"}
     log = {"review_batch": dict(scope=scope, first=4, started=1, last=4, last_head="a" * 40)}
+    helper.validate_batch(log, scope, 4, "b" * 40, None)
     with pytest.raises(ValueError, match="no current owner batch"):
         helper.validate_batch(log, {field: "changed"}, 4, "b" * 40, None)
