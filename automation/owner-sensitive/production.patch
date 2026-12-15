@@ -1,52 +1,64 @@
 --- a/routine.py
 +++ b/routine.py
-@@ -21,5 +21,7 @@
+@@ -21,5 +21,11 @@
 
 
 -def eligible(repo, name, docs):
 +def eligible(repo, name, docs, owner_paths=None):
 +    if owner_paths is not None and name not in owner_paths:
 +        return False
++    if owner_paths is not None and repo == "hadhwaryu/heman-whisper" and name in {
++            "src-tauri/src/shortcut/native_keys.rs", "src-tauri/src/shortcut/native_keys/finish.rs",
++            "src-tauri/src/transcription_coordinator.rs"}:
++        return True
      if name in docs:
          return True
-@@ -27,5 +29,5 @@
+@@ -27,5 +33,5 @@
      return bool(pattern and len(name) <= 220 and
                  re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*", name)
 -                and ".." not in name and not RISK.search(name)
 +                and ".." not in name and (owner_paths is not None or not RISK.search(name))
                  and re.fullmatch(pattern, name))
 
-@@ -55,10 +57,10 @@
+@@ -55,10 +61,17 @@
 
 
 -def validate(j, get, path, count, docs, oid):
++def check_companion(names):
++    if "src-tauri/src/transcription_coordinator.rs" in names:
++        require(names & {"src-tauri/src/shortcut/native_keys.rs",
++                         "src-tauri/src/shortcut/native_keys/finish.rs"}, "missing native hotkey change")
++
++
 +def validate(j, get, path, count, docs, oid, owner_paths=None):
      require(type(count) is int and 1 <= count <= LIMIT, "application change too large")
      rows = get(path + "/files?per_page=100")
      names = {r["filename"] for r in rows}
++    check_companion(names)
      require(len(rows) == len(names) == count and names - docs and
 -            all(eligible(j["repo"], n, docs) for n in names), "outside routine application scope")
 +            all(eligible(j["repo"], n, docs, owner_paths) for n in names), "outside routine application scope")
      base, head = j["base"], j["head"]
      require(get(f"/compare/{base}...{head}")["merge_base_commit"]["sha"] == base, "stale base")
-@@ -113,5 +115,5 @@
+@@ -113,5 +126,5 @@
 
 
 -def local_check(repo, base, head, tree, docs):
 +def local_check(repo, base, head, tree, docs, owner_paths=None):
      """Read committed objects only, with no diff drivers, hooks or external filters."""
      import os
-@@ -133,5 +135,5 @@
+@@ -133,5 +146,5 @@
      for meta,name in zip(rows[::2],rows[1::2]):
          old,new,prev,blob,status=meta.split()
 -        require(eligible(repo,name,docs) and name not in names and new=="100644" and
 +        require(eligible(repo,name,docs,owner_paths) and name not in names and new=="100644" and
                  ((old,status)==(":100644","M") or
                   ((old,status)==(":000000","A") and name not in docs)), "unsupported file or mode")
-@@ -154,4 +156,8 @@
+@@ -154,4 +167,9 @@
      require(0 < len(lines) <= 1200 and len(diff) <= 160000, "diff outside review budget")
      content = "\n".join(lines)
 +    if owner_paths is not None:
++        check_companion(names)
 +        require(not re.search(r"(?i)private.key|\.github/|\b(?:xfail|skip|ignore|only)\b", content),
 +                "manual review required")
 +        return

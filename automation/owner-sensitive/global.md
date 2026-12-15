@@ -41,3 +41,14 @@ with -IBS for each operator script.
    remote deletion before session cleanup and safe fast-forward. Stop on
    drift, withdrawal, missing evidence or expiry. Never substitute a routine
    grant or bypass a human gate.
+
+For new signed Whisper native hotkey work use the scope prefix
+`owner-sensitive-v1 native-hotkeys ` followed by the exact purpose.
+Sign only the required paths. The allowed native handlers are
+`src-tauri/src/shortcut/native_keys.rs` and
+`src-tauri/src/shortcut/native_keys/finish.rs`. Permit
+`src-tauri/src/transcription_coordinator.rs` only with a changed handler
+for that purpose. Require independent specialist review of active recording
+boundaries, event consumption, modifiers, secure input, repeats, cancellation
+and unintended paste or submission. Unrelated behavior, broader capture,
+unknown risk or any out-of-scope file requires the manual route.
