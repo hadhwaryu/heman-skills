@@ -122,3 +122,15 @@ def test_repeated_docs_tip_avoids_fetch(repo, catalog, monkeypatch, tmp_path):
     monkeypatch.setattr(watcher, "fetch", lambda: pytest.fail("redundant fetch"))
     assert watcher.poll(home, status) == 0
     assert active.resolve() == old
+
+
+@pytest.mark.parametrize("duplicate", ['metadata: {version: "1.0.0"}', '"metadata": {}',
+                                       "metadata : {}", "  'version': 1.0.0"])
+def test_ambiguous_metadata_cannot_activate(repo, catalog, duplicate):
+    home, active, old = catalog
+    entry = repo / "skills/extras/demo/SKILL.md"
+    entry.write_text(skill("demo", "1.0.10").replace("\n---\n", f"\n{duplicate}\n---\n"))
+    commit(repo)
+    with pytest.raises(ValueError):
+        watcher.run(home)
+    assert active.resolve() == old

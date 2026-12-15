@@ -16,11 +16,19 @@ def number(version):
     return tuple(map(int, version.split(".")))
 
 
+def release_fields(header):
+    """Recognize ambiguous keys too, then accept only the canonical pair."""
+    return [line for line in header.splitlines()
+            if re.match(r"""^\s*['"]?(?:metadata|version)['"]?\s*:""", line)]
+
+
 def version(text):
     header, end, _ = text.partition("\n---\n")
     matches = re.findall(r'^  version: "([^"]+)"$', header, re.M)
     if (not end or not header.startswith("---\nname: heman-dev\n")
             or len(matches) != 1 or not re.fullmatch(VERSION, matches[0])
+            or release_fields(header) != ["metadata:", f'  version: "{matches[0]}"']
+            or f'\nmetadata:\n  version: "{matches[0]}"' not in header
             or text.splitlines().count("# Heman Dev " + matches[0]) != 1):
         raise ValueError("invalid Heman Dev version or heading")
     return matches[0]
@@ -75,7 +83,7 @@ def specialist_version(text, name):
     if (not end or not header.startswith(f"---\nname: {name}\n")
             or re.findall(r"^name: (.*)$", header, re.M) != [name]):
         raise ValueError("invalid skill identity")
-    fields = [line for line in header.splitlines() if re.match(r"\s*(metadata|version)\s*:", line)]
+    fields = release_fields(header)
     if not fields:
         return None
     match = re.fullmatch(r'metadata:\n  version: "(' + VERSION + r')"', "\n".join(fields))

@@ -37,11 +37,20 @@ def oid(value):
     return value
 
 
+def release_fields(header):
+    """Recognize ambiguous keys too, then accept only the canonical pair."""
+    return [line for line in header.splitlines()
+            if re.match(r"""^\s*['"]?(?:metadata|version)['"]?\s*:""", line)]
+
+
 def read_version(text, name="heman-dev"):
     header = text.split("\n---\n", 1)
     require(len(header) == 2 and text.startswith(f"---\nname: {name}\n"), "invalid core")
     versions = re.findall(r'^  version: "([^"]+)"$', header[0], re.M)
-    require(len(versions) == 1 and re.fullmatch(
+    require(len(versions) == 1
+            and release_fields(header[0]) == ["metadata:", f'  version: "{versions[0]}"']
+            and f'\nmetadata:\n  version: "{versions[0]}"' in header[0]
+            and re.fullmatch(
         r"(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}", versions[0]),
         "invalid version")
     return versions[0]
@@ -204,11 +213,8 @@ def skill_version(files, folder):
     header, end, _ = text.partition("\n---\n")
     require(end and header.startswith("---\n")
             and re.findall(r"^name: (.*)$", header, re.M) == [folder.name], "invalid skill name")
-    if not re.search(r"^\s*(?:metadata|version)\s*:", header, re.M):
+    if not release_fields(header):
         return None
-    require(header.splitlines().count("metadata:") == 1
-            and len(re.findall(r"^\s*version\s*:", header, re.M)) == 1
-            and re.search(r'^metadata:\n  version: "', header, re.M), "invalid metadata")
     return read_version(text, folder.name)
 
 
