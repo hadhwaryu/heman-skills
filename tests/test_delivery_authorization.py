@@ -263,3 +263,26 @@ def test_start_checks_endpoint_before_creating_session(repo, expected, actual):
     else:
         assert grant["eligible_merge"] is (expected == "merge")
         assert set(grant["operations"]) == ({"publish", "merge-request"} if expected == "merge" else {"publish"})
+
+
+@pytest.mark.parametrize("expected,flags", [
+    ("local", ["--scope", "Widget", "--operation", "remediate"]),
+    ("merge", ["--scope", "Widget", "--eligible-merge"]),
+    ("merge", ["--scope", "Widget", "--operation", "publish"]),
+])
+def test_invalid_endpoint_stops_before_reconciliation(repo, monkeypatch, expected, flags):
+    import sys
+    from test_v3_workspace import CLI
+
+    monkeypatch.syspath_prepend(str(CLI.parent))
+    import session
+
+    def unexpected_cleanup(*args):
+        pytest.fail("attempted reconciliation before rejecting delivery flags")
+
+    monkeypatch.setattr(session, "reconcile", unexpected_cleanup)
+    monkeypatch.setattr(sys, "argv", ["session.py", "--repo", str(repo), "start", "update",
+                                      "widget", "--expect-endpoint", expected, *flags])
+    with pytest.raises(SystemExit) as failure:
+        session.main()
+    assert failure.value.code == 1

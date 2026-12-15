@@ -105,6 +105,9 @@ def start(repo, root, args):
         raise ValueError("start delivery requires a coding lane, bounded scope and publish operation")
     if args.lane in READ_ONLY:
         return {"lane": args.lane, "phase": "read-only"}
+    outcomes = reconcile(root, repo)
+    if outcomes:
+        print(json.dumps({"reconciliation": outcomes}), file=sys.stderr)
     identifier = uuid.uuid4().hex
     branch = (
         f"wip/{identifier}" if args.lane == "feature"
@@ -1015,10 +1018,6 @@ def main():
                 if args.expect_endpoint != endpoint:
                     raise ValueError(f"delivery endpoint mismatch: expected {args.expect_endpoint}, "
                                      f"flags select {endpoint}. Recheck trusted instructions.")
-            if args.lane not in READ_ONLY:
-                outcomes = reconcile(root, repo)
-                if outcomes:
-                    print(json.dumps({"reconciliation": outcomes}), file=sys.stderr)
             result = start(repo, root, args)
         elif args.command == "sync":
             refresh_origin(repo)
