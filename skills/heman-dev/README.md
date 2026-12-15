@@ -1,26 +1,28 @@
 # Heman Dev
 
-[![Personal](../../docs/images/nav/personal.svg)](../../README.md#mine) · [All skills](../../README.md#catalog) · [Install](../../README.md#install) / [Automatic routing](#automatic-routing) / [Skill instructions](SKILL.md)
+[![Personal](../../docs/images/nav/personal.svg)](../../README.md#mine) · [All skills](../../README.md#catalog) · [Install](../../README.md#install) · [Automatic routing](#automatic-routing) · [Skill instructions](SKILL.md)
 
-Describe a repository change once. Heman Dev keeps the context, tests and
-approvals together as the work moves from your request to the result.
+In Codex, start with `$heman-dev`. With [automatic routing](#automatic-routing), describe the task directly. For a local change, try this in a notes app repository you can edit.
 
-> Add offline search for saved notes and open a pull request. Include only notes already on this device.
+> Add offline search for saved notes. Include only notes already on this device. Build and verify locally. Leave the change unpublished.
+
+If you also want a pull request, use this version instead.
+
+> Add offline search for saved notes and open a pull request. Include only notes already on this device. Leave it open.
 
 <details open>
-<summary>Follow offline search from request to pull request</summary>
+<summary>See the same query fail and pass offline</summary>
 
 <picture>
   <source media="(max-width: 640px)" srcset="../../docs/images/offline-search-mobile.svg">
-  <img width="100%" src="../../docs/images/offline-search.svg" alt="Example workflow. Heman Dev scopes search to local notes, plans an offline test, builds the feature and obtains independent review before opening the requested pull request.">
+  <img width="100%" src="../../docs/images/offline-search.svg" alt="Illustration of an offline search. The same saved note goes from missing to found. Independent review precedes the requested pull request.">
 </picture>
 
 </details>
 
-In this example, the agent writes a test that saves a note, disconnects the
-network and searches for a phrase in that note. It implements the search,
-runs the checks and gets independent review before opening the PR.
-The agent monitors CI and reports the result. Without merge authorization, the PR stays open.
+**Illustrative test.** Save “Cedar trail” on the device. With the network offline, search for `cedar`. First the test fails with zero matches. After the local fix it returns the saved note. The test should also exclude notes stored only in the cloud.
+
+**Where it stops.** Without permission to publish, the verified change stays local. Here the request explicitly includes a PR. After checks and independent review, the agent opens it, monitors CI and reports the result. “Leave it open” rules out an automatic merge even if a standing instruction would normally allow one.
 
 **When does it pause?** Heman Dev continues within the scope you authorized.
 It asks when a decision affects the result or the repository requires an
@@ -58,9 +60,19 @@ For offline search, [test-driven development](../extras/test-driven-development/
 can help define the disconnected test. [Accessibility engineering](../extras/accessibility-engineering/README.md)
 can check whether a keyboard user can reach the results. Both work within the same approved plan.
 
-[![A developer asks Heman Dev for a feature. The session helper creates or uses an isolated Git worktree. Specialists help as needed and an independent reviewer checks the change before shipping.](../../docs/images/architecture.svg)](../../docs/workflow.zip)
+<details open>
+<summary>See who works on the change and who reviews it</summary>
 
-**[Download the interactive diagram (ZIP)](../../docs/workflow.zip)** — extract the archive and open `workflow.html` in your browser. Select a component to inspect its sources or choose Live to follow the connections.
+<picture>
+  <source media="(max-width: 640px)" srcset="../../docs/images/architecture-mobile.svg">
+  <img width="100%" src="../../docs/images/architecture.svg" alt="A developer asks Heman Dev for a feature. The session helper isolates the work. Specialists can help, and an independent reviewer checks the proposed change.">
+</picture>
+
+</details>
+
+Follow the request from the developer to Heman Dev. The session helper isolates the work, specialists can help with specific tasks, and a separate reviewer checks the proposed change before publication.
+
+[Download the interactive diagram (ZIP)](../../docs/workflow.zip), extract the archive and open `workflow.html` in your browser. Select a component to inspect its sources or choose **Live** to follow the connections.
 
 Discussion, reviews and status checks stay read-only. For a change, Heman Dev
 uses an isolated Git worktree and carries valid approvals forward if you resume.
@@ -98,7 +110,7 @@ resume. See [decisions and migration](references/session-v4.md),
 
 ## Review and merge
 
-Heman Dev 4.0.4 requires [independent review](references/independent-review.md)
+Heman Dev requires [independent review](references/independent-review.md)
 before shipping and merging every change. A new commit or a changed target
 requires a fresh review. Bugbot is optional and may consume Cursor usage.
 
@@ -107,8 +119,10 @@ both in one request or through a matching standing instruction. The lead
 records the scope and permitted operations at session start, checks the next
 step after handoffs and resumes, and follows CI through authorized corrections.
 Without that permission, a build request alone ends with local verification.
-Sensitive changes require human review and merge. The Heman Skills repository
-keeps merges under human control. The [delivery policy](references/autonomous-delivery.md)
+In Heman Skills, instruction and policy changes require human review and merge.
+Only eligible changes such as a [metadata-only patch release](../../automation/README.md#heman-dev-patch-releases)
+can use a matching automated route when its controls and authorization are in place.
+The [delivery policy](references/autonomous-delivery.md)
 explains which actions a bounded grant can cover. See the
 [V3.1 pilot results](../../docs/features/autonomous-delivery-v31.md#native-organization-pilot)
 and [automation guide](../../automation/README.md) for merge queues and remediation.

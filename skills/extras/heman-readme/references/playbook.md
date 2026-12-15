@@ -23,6 +23,8 @@ Review current examples if accessible; never copy branding or claim affiliation.
 | Research/data | Reproducible output | Method, sources, pipeline, reproduction, validation, limitations |
 | Infrastructure | Topology | Requirements, deploy locally, operations, failure modes, security |
 
+For substantial visual work, use the [design review](redesign.md) to select and test a direction. Apply the rubric below to the rendered result.
+
 ## Visual system
 Start with the project’s logo, interface or existing diagrams. Choose a primary color for the next step and add complementary colors only where they distinguish useful groups. Reuse each color for the same purpose across navigation and diagrams. Reserve status colors for verified states when readers could mistake them for health indicators. A quiet palette works well for a short guide.
 

@@ -1,29 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 296" role="img" aria-labelledby="title">
-  <title id="title">Offline search for local notes, independently reviewed before the requested pull request</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 570" role="img" aria-labelledby="title desc">
+  <title id="title">An offline search before and after the fix</title>
+  <desc id="desc">Searching for cedar offline first misses the saved note Cedar trail, then finds it locally. Only an authorized, independently reviewed change proceeds to a pull request.</desc>
   <style>
-    text { font-family:Helvetica Neue,Arial,sans-serif;fill:#f2fcfa;font-size:17px;font-weight:600 }
-    .note { fill:#b5d7d3;font-size:15px;font-weight:400 }
-    @media (prefers-reduced-motion:no-preference) {
-      .trace { animation:draw 4s ease-in-out }
-      @keyframes draw { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+    text { font-family: "Helvetica Neue", Arial, sans-serif }
+    .label { font-size: 14px; font-weight: 700; letter-spacing: 1.5px }
+    .step { font-size: 19px; font-weight: 650; fill: #f4faff }
+    .hint { font-size: 16px; fill: #bed2e4 }
+    @media (prefers-reduced-motion: no-preference) {
+      .trace { animation: draw 3.6s ease-in-out }
+      @keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
     }
   </style>
-  <rect width="360" height="296" rx="16" fill="#0c292d"/>
-  <text class="note" x="22" y="28">Example request</text>
-  <text x="20" y="62" style="font-size:19px;letter-spacing:-0.5px">“Add offline search and open a PR.”</text>
+  <rect width="360" height="570" rx="16" fill="#102334"/>
+  <text x="18" y="30" class="label" fill="#70efc2">ILLUSTRATED REQUEST</text>
+  <text x="17" y="60" class="step" letter-spacing="-.45">“Add offline search and open a PR.”</text>
+  <rect x="16" y="80" width="328" height="177" rx="13" fill="#1b354b"/>
+  <text x="32" y="111" class="label" fill="#94cfff">OFFLINE QUERY</text>
+  <text x="328" y="111" text-anchor="end" class="step">cedar</text>
+  <line x1="32" x2="328" y1="127" y2="127" stroke="#456076"/>
+  <text x="32" y="153" class="label" fill="#ffd180">BEFORE</text>
+  <text x="328" y="153" text-anchor="end" class="step">0 matches</text>
+  <text x="32" y="186" class="label" fill="#70efc2">AFTER</text>
+  <text x="328" y="186" text-anchor="end" class="step">1 match</text>
+  <rect x="32" y="201" width="296" height="40" rx="7" fill="#70efc2"/>
+  <text x="47" y="228" font-size="19" font-weight="700" fill="#102334">Cedar trail</text>
+  <polyline points="293,221 299,227 312,213" fill="none" stroke="#102334" stroke-width="3"/>
   <g stroke-width="3" fill="none">
-    <path d="M32 97V261" stroke="#426d70"/>
-    <path d="M32 97V261" pathLength="1" class="trace" stroke="#6ee7c4" stroke-dasharray="1 1"/>
+    <path d="M30 289V521" stroke="#395267"/>
+    <path d="M30 289V521" class="trace" pathLength="1" stroke="#70efc2" stroke-dasharray="1 1"/>
   </g>
-  <g fill="#0c292d" stroke="#6ee7c4" stroke-width="3">
-    <circle cx="32" cy="97" r="6"/><circle cx="32" cy="138" r="6"/><circle cx="32" cy="179" r="6"/>
-    <circle cx="32" cy="220" r="6"/><circle cx="32" cy="261" r="6"/>
+  <g stroke="#102334" stroke-width="4">
+    <circle cx="30" cy="289" r="10" fill="#94cfff"/>
+    <circle cx="30" cy="347" r="10" fill="#ffd180"/>
+    <circle cx="30" cy="405" r="10" fill="#70efc2"/>
+    <circle cx="30" cy="463" r="10" fill="#ccb7ff"/>
+    <circle cx="30" cy="521" r="10" fill="#94cfff"/>
   </g>
-  <text x="53" y="103">Scope</text><text x="53" y="144">Plan</text>
-  <text x="53" y="185">Build</text><text x="53" y="226">Review</text><text x="53" y="267">Pull request</text>
-  <g text-anchor="end">
-    <text x="337" y="103" class="note">Local notes</text><text x="337" y="144" class="note">Offline test</text>
-    <text x="337" y="185" class="note">Tests first</text><text x="337" y="226" class="note">Independent</text>
-    <text x="337" y="267" class="note">After checks</text>
+  <g class="step">
+    <text x="51" y="290">Scope</text>
+    <text x="51" y="348">Failing test</text>
+    <text x="51" y="406">Local fix</text>
+    <text x="51" y="464">Independent review</text>
+    <text x="51" y="522">Pull request</text>
+  </g>
+  <g class="hint">
+    <text x="51" y="312">Only notes on this device.</text>
+    <text x="51" y="370">Disconnect and look for the note.</text>
+    <text x="51" y="428">Search locally and rerun the test.</text>
+    <text x="51" y="486">Check the change and the test.</text>
+    <text x="51" y="544">Only if authorized and checks pass.</text>
   </g>
 </svg>

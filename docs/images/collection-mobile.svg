@@ -1,30 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" viewBox="0 0 360 238">
-  <title id="title">Heman Skills by purpose</title>
-  <style>text {font-family: "Helvetica Neue", Arial, sans-serif}</style>
-  <rect width="360" height="238" rx="18" fill="#0c292d"/>
-  <g transform="translate(15 15)">
-    <path d="M0 20L20 0L40 20L20 40Z M10 20L20 10L30 20L20 30Z" transform="scale(0.76)" fill="none" stroke="#78ebc5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="148" y="27" text-anchor="end" font-size="24" fill="#78ebc5" font-weight="600">03</text>
-    <text y="61" font-size="17" fill="#f4fffc" font-weight="600">Personal</text>
-    <text y="82" font-size="13" fill="#c6deda">Dev, Design, README</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 534" role="img" aria-labelledby="title desc">
+  <title id="title">Which skill fits the task?</title>
+  <desc id="desc">Personal (3). Add offline search → A tested change with Heman Dev. Engineering (15). Search takes 2 seconds → A profile of the slow path with Performance optimization. Situational (11). Explain a sync outage → A timeline with evidence with Incident RCA. Human (2). Trace a sync retry → A diagram linked to code with Archify.</desc>
+  <style>text {font-family:"Helvetica Neue",Arial,sans-serif}</style>
+  <rect width="360" height="534" rx="18" fill="#102334"/>
+  <g transform="translate(0 13)">
+    <rect x="18" y="16" width="5" height="96" rx="2" fill="#70efc2"/>
+    <text x="35" y="31" font-size="17" fill="#70efc2" font-weight="700">Personal</text>
+    <text x="328" y="31" text-anchor="end" font-size="17" fill="#70efc2">3</text>
+    <text x="35" y="58" font-size="17" fill="#fff">Add offline search</text>
+    <text x="35" y="83" font-size="17" fill="#fff">→ A tested change</text>
+    <text x="35" y="106" font-size="15" fill="#70efc2">Heman Dev</text>
   </g>
-  <g transform="translate(195 15)">
-    <path d="M12 8L0 20L12 32 M28 8L40 20L28 32 M24 2L16 38" transform="scale(0.76)" fill="none" stroke="#9ed0ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="148" y="27" text-anchor="end" font-size="24" fill="#9ed0ff" font-weight="600">15</text>
-    <text y="61" font-size="17" fill="#f4fffc" font-weight="600">Engineering</text>
-    <text y="82" font-size="13" fill="#c6deda">Build, test, debug</text>
+  <g transform="translate(0 142)">
+    <path d="M20 0H340" stroke="#355066"/>
+    <rect x="18" y="16" width="5" height="96" rx="2" fill="#94cfff"/>
+    <text x="35" y="31" font-size="17" fill="#94cfff" font-weight="700">Engineering</text>
+    <text x="328" y="31" text-anchor="end" font-size="17" fill="#94cfff">15</text>
+    <text x="35" y="58" font-size="17" fill="#fff">Search takes 2 seconds</text>
+    <text x="35" y="83" font-size="17" fill="#fff">→ A profile of the slow path</text>
+    <text x="35" y="106" font-size="15" fill="#94cfff">Performance optimization</text>
   </g>
-  <g transform="translate(15 134)">
-    <path d="M2 4H38V30H19L8 39V30H2Z M11 13H29 M11 21H23" transform="scale(0.76)" fill="none" stroke="#ffcf88" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="148" y="27" text-anchor="end" font-size="24" fill="#ffcf88" font-weight="600">11</text>
-    <text y="61" font-size="17" fill="#f4fffc" font-weight="600">Situational</text>
-    <text y="82" font-size="13" fill="#c6deda">Reviews, briefs, careers</text>
+  <g transform="translate(0 271)">
+    <path d="M20 0H340" stroke="#355066"/>
+    <rect x="18" y="16" width="5" height="96" rx="2" fill="#ffd180"/>
+    <text x="35" y="31" font-size="17" fill="#ffd180" font-weight="700">Situational</text>
+    <text x="328" y="31" text-anchor="end" font-size="17" fill="#ffd180">11</text>
+    <text x="35" y="58" font-size="17" fill="#fff">Explain a sync outage</text>
+    <text x="35" y="83" font-size="17" fill="#fff">→ A timeline with evidence</text>
+    <text x="35" y="106" font-size="15" fill="#ffd180">Incident RCA</text>
   </g>
-  <g transform="translate(195 134)">
-    <path d="M1 34L5 22L26 1L38 13L17 34L1 38Z M19 8L31 20 M5 22L17 34 M26 38H40" transform="scale(0.76)" fill="none" stroke="#d4bafe" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="148" y="27" text-anchor="end" font-size="24" fill="#d4bafe" font-weight="600">02</text>
-    <text y="61" font-size="17" fill="#f4fffc" font-weight="600">Human</text>
-    <text y="82" font-size="13" fill="#c6deda">Writing and diagrams</text>
+  <g transform="translate(0 400)">
+    <path d="M20 0H340" stroke="#355066"/>
+    <rect x="18" y="16" width="5" height="96" rx="2" fill="#ccb7ff"/>
+    <text x="35" y="31" font-size="17" fill="#ccb7ff" font-weight="700">Human</text>
+    <text x="328" y="31" text-anchor="end" font-size="17" fill="#ccb7ff">2</text>
+    <text x="35" y="58" font-size="17" fill="#fff">Trace a sync retry</text>
+    <text x="35" y="83" font-size="17" fill="#fff">→ A diagram linked to code</text>
+    <text x="35" y="106" font-size="15" fill="#ccb7ff">Archify</text>
   </g>
-  <path d="M180 14V224M16 119H344" stroke="#376064"/>
 </svg>
