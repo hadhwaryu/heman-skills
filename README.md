@@ -72,7 +72,7 @@ The [installer](skills/heman-dev/scripts/install.py) creates links under `~/.age
 
 | Doctor reports | What to do |
 |---|---|
-| `codex meeting-followup: ok` | The link points to this checkout. Try the example below in a fresh chat. |
+| `codex meeting-followup: ok` | The link points to this checkout. Try the [meeting recap example](#check-the-result-without-editing-files) in a fresh chat. |
 | `missing` | Run install for the same client, then run doctor again. |
 | `conflict` | An existing path was left alone. Check where it points before changing it. If you use a [managed snapshot](docs/operations.md), run doctor from that installation. |
 
