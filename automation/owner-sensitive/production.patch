@@ -7,7 +7,7 @@
 +def eligible(repo, name, docs, owner_paths=None):
 +    if owner_paths is not None and name not in owner_paths:
 +        return False
-+    if owner_paths is not None and repo == "hadhwaryu/heman-whisper" and name in {
++    if owner_paths is not None and repo == "hadhwaryu/whisperpace" and name in {
 +            "src-tauri/src/shortcut/native_keys.rs", "src-tauri/src/shortcut/native_keys/finish.rs",
 +            "src-tauri/src/transcription_coordinator.rs"}:
 +        return True

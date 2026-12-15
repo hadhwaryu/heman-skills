@@ -5,7 +5,7 @@ import pytest
 
 from test_v3_workspace import CLI, call, git, repo
 
-NAME = "hadhwaryu/heman-whisper"
+NAME = "hadhwaryu/whisperpace"
 
 
 @pytest.fixture
@@ -15,8 +15,8 @@ def guard(monkeypatch):
     return native_merge
 
 
-def evidence(monkeypatch, guard, setting=False, rules=None, pulls=None, name=NAME):
-    replies = iter([{"full_name": name, "allow_auto_merge": setting},
+def evidence(monkeypatch, guard, setting=False, rules=None, pulls=None, name=NAME, repo_id=1491977027):
+    replies = iter([{"id": repo_id, "full_name": name, "allow_auto_merge": setting},
                     [] if rules is None else rules, [[]] if pulls is None else pulls])
 
     def run(cmd, **kwargs):
@@ -28,6 +28,7 @@ def evidence(monkeypatch, guard, setting=False, rules=None, pulls=None, name=NAM
 
 
 @pytest.mark.parametrize("options,reason", [
+    ({"repo_id": 1}, "invalid"), ({"repo_id": None}, "invalid"),
     ({"setting": True}, "enabled"), ({"setting": 0}, "invalid"),
     ({"name": "other/repo"}, "invalid"), ({"rules": [{}]}, "invalid"),
     ({"rules": [{"type": "merge_queue"}]}, "queue"),
@@ -43,7 +44,7 @@ def test_block_drift(guard, monkeypatch, options, reason):
 
 def test_only_enrolled(guard, monkeypatch):
     evidence(monkeypatch, guard, pulls=[[{"number": 36, "auto_merge": None}]])
-    guard.require_disabled("other/heman-whisper")
+    guard.require_disabled("other/whisperpace")
     guard.require_disabled("hadhwaryu/heman-skills")
     guard.require_disabled(NAME)
 
@@ -60,9 +61,9 @@ def test_unavailable(guard, monkeypatch, failure):
 
 
 def test_start_refuses_before_provisioning(repo, tmp_path, monkeypatch):
-    git(repo, "remote", "add", "origin", "https://github.com/Hadhwaryu/Heman-Whisper.git")
+    git(repo, "remote", "add", "origin", "https://github.com/Hadhwaryu/WhisperPace.git")
     gh = tmp_path / "gh"
-    gh.write_text("#!/bin/sh\necho '{\"full_name\":\"hadhwaryu/heman-whisper\",\"allow_auto_merge\":true}'\n")
+    gh.write_text("#!/bin/sh\necho '{\"id\":1491977027,\"full_name\":\"hadhwaryu/whisperpace\",\"allow_auto_merge\":true}'\n")
     gh.chmod(0o700)
     monkeypatch.setenv("PATH", str(tmp_path) + ":/usr/bin:/bin")
     error = call(repo, "start", "update", "test", "--base", "trunk", "--scope", "test", "--operation", "publish", success=False)
@@ -81,7 +82,7 @@ case "$*" in
   *rules/branches*) echo '[]';;
   *pulls*) echo "$PAGES";;
   *"pr view"*) echo "$PR";;
-  *) echo '{"full_name":"hadhwaryu/heman-whisper","allow_auto_merge":false}';;
+  *) echo '{"id":1491977027,"full_name":"hadhwaryu/whisperpace","allow_auto_merge":false}';;
 esac
 """)
     gh.chmod(0o700)
@@ -127,7 +128,7 @@ def test_resume_rejects_changed_origin_before_recovery(repo, tmp_path, monkeypat
 case "$*" in
   *rules/branches*) echo '[]';;
   *pulls*) echo '[[]]';;
-  *) echo '{"full_name":"hadhwaryu/heman-whisper","allow_auto_merge":false}';;
+  *) echo '{"id":1491977027,"full_name":"hadhwaryu/whisperpace","allow_auto_merge":false}';;
 esac
 """)
     gh.chmod(0o700)

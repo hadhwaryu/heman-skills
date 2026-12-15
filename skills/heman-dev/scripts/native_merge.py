@@ -3,7 +3,7 @@ import json
 import subprocess
 
 PRODUCTION = frozenset("hadhwaryu/" + name for name in (
-    "engineering-portfolio", "claimiq", "streamops-ai", "heman-whisper", "hisaab-ai",
+    "engineering-portfolio", "claimiq", "streamops-ai", "whisperpace", "hisaab-ai",
 ))
 AUDIT_ONLY = "hadhwaryu/heman-skills"
 
@@ -24,6 +24,7 @@ def _get(repository, suffix="", *options):
 def _enabled(repository):
     data = _get(repository)
     if (not isinstance(data, dict) or data.get("full_name") != repository
+            or (repository == "hadhwaryu/whisperpace" and data.get("id") != 1491977027)
             or type(data.get("allow_auto_merge")) is not bool):
         raise ValueError(f"{repository} invalid auto-merge settings")
     return data["allow_auto_merge"]
