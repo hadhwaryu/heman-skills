@@ -15,6 +15,16 @@ which one. Respect a request for guided checkpoints throughout.
 | Shipped | Record the PR immediately, monitor CI and review. Fix only authorized findings within bounds. Recheck the endpoint. |
 | Merged | Verify the submitted revision and result, then reconcile each owned resource. |
 
+A phase can contain several steps. Compare the plan with recorded results,
+the current checkout and any provider evidence before repeating work.
+In build, resume the first incomplete slice. In verify, inspect both `next`
+and `local_status`. Follow the delivery guide for `reuse-candidate`.
+A current suite can satisfy the same check once across phase boundaries.
+Recheck the environment and live target, and honor any required fresh run.
+When resuming publication, check for an existing matching push or PR before
+creating one. Revalidate review separately. Never repeat a write just because
+the local record is missing.
+
 After each transition inspect actual progress. Use session.py next at delivery
 checkpoints. It advises the lead and cannot run or authorize an operation.
 If a necessary step is blocked, continue independent work, then report the

@@ -397,3 +397,13 @@ agent workspaces and repository history. The signer has no GitHub access
 or trust-store writer. A compromised or shared login, misleading prompt,
 untrusted installation or missing isolation blocks deployment. See
 tests/test_mac_owner.py and tests/mac/Fixture.swift for offline checks.
+
+### Verification after clarification notes
+
+The advisory `reuse-candidate` checkpoint requires a previously verified
+suite and only notes since its revision. The CLI validates decision history,
+target, selected base, clean HEAD and the exact stored environment label.
+The lead must independently confirm unchanged test inputs and environment.
+A label alone cannot establish either. Only explicit matching suite reuse
+updates the evidence revision. Publication still requires current checks,
+authority and review. See tests/test_adaptive_checkpoints.py.

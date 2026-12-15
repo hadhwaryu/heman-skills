@@ -16,6 +16,30 @@ correction, reuse the approved plan and current session. Stop optional
 investigation when more evidence would change neither the action nor its
 verification. Keep all required checks, freshness rules and approval gates.
 
+## Continue the current job
+
+Use the conversation to distinguish a question, correction, continuation
+and new task. A question like “can we merge yet?” gets a read-only answer.
+For action, match the scope, repository, branch and session. Use the known
+ID when it matches. If two jobs still fit, ask once which one. Follow the
+workspace resume rules and use `next` with the existing plan and evidence.
+
+- “Follow Heman Dev” or “keep going” continues the agreed outcome. Preserve
+  holds, exclusions and earlier limits. With no clear task, ask for the goal.
+- “Fix this typo” during an approved copy edit stays in the same job. For
+  a new small edit, keep the required plan brief. Start at the affected
+  text and nearest check. Avoid broad exploration and optional delegation.
+- “Push and merge” requests both operations for this change. Check direct
+  instructions and repository restrictions separately from automatic grants.
+  Reuse current verification. Obtain any missing review, publish once if
+  permitted and monitor the matching PR. If already shipped, continue there.
+  If merged, confirm the result and reconcile only safe owned resources.
+  Never assume a late request qualifies for an operator requiring a grant
+  at start. Report the exact gate once and finish permitted earlier steps.
+- For a correction, identify which requirement changed. Reopen that work
+  and its dependent checks. A changed candidate still needs the full suite
+  and fresh independent review. Keep unrelated decisions and retry history.
+
 Judge by impact. Changing a button label can stay within a copy edit.
 Letting more people use the button changes permissions. Pause affected
 work and reassess scope and authority even if the edit is one line.

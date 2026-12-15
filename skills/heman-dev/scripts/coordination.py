@@ -74,6 +74,23 @@ def migrate_limits(state, args):
     state.pop("lead_retry", None)
 
 
+def suite_after_notes(state):
+    """Return a prior suite eligible for explicit confirmation, never a grant."""
+    check = state.get("coordination", {}).get("checks", {}).get("suite")
+    history = state.get("decisions", [])
+    if (state.get("phase") != "verify" or state.get("verified") is not True
+            or not isinstance(check, list) or len(check) != 5
+            or type(check[0]) is not int or not 1 <= check[0] < state["revision"]
+            or check[1] != state.get("base_branch") or len(history) != state["revision"] - 1
+            or not all(isinstance(value, str) for value in check[2:])
+            or not SHA.fullmatch(check[2]) or not SHA.fullmatch(check[3])
+            or not LABEL.fullmatch(check[4])):
+        return None
+    if all(event["action"] == "note" for event in history[check[0] - 1:]):
+        return check[2:]
+    return None
+
+
 def record(state, revision, action, key, values):
     if (state.get("held") and action != "stop") or (state["revision"] != revision and action != "finish"):
         raise ValueError("paused or stale assignment")
@@ -121,7 +138,8 @@ def record(state, revision, action, key, values):
         checks = log["checks"]
         evidence = [revision, state.get("base_branch"), *values]
         if action == "reuse" and checks.get(key) != evidence:
-            raise ValueError("no matching lead evidence")
+            if key != "suite" or suite_after_notes(state) != values:
+                raise ValueError("no matching lead evidence")
         if key not in checks and len(checks) >= 128:
             raise ValueError("check capacity exceeded")
         checks[key] = evidence

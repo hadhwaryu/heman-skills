@@ -51,15 +51,23 @@ interpret user text, perform review or make delivery writes on GitHub.
 | --- | --- |
 | spec, plan, build | Follow lane rules. Reuse approved scope and honor required gates. |
 | resolve-workers | Confirm completion or termination and close the assignments before delivery. |
+| reuse-candidate | Confirm unchanged requirements and environment per [session decisions](session-v4.md), then explicitly reuse the suite or run it again. Check next afterward. |
 | verify-candidate | Run checks and record the suite against the clean committed head and current base. |
 | review-for-publication | Obtain independent review of the verified commit, check publication authority, push and record the matching PR. |
 | retry-limit | Preserve the candidate and report the spent budget. Never start another job to reset it. |
 | monitor-pr | Follow checks and findings even after direct shipping. Only remediate with permission. Check any direct merge instruction against the ship gates. |
 | monitor-and-check-merge | Follow the PR, check merge authority, live target, head, review and enforcement. Confirm the provider result before cleanup. |
-| check-direct-instructions | Read `local_status`. For `verify-candidate`, finish checks and record current evidence. For `verified`, report local completion unless further work was authorized. A direct ship request after verification goes through the normal ship procedure. Without authorization report the local result. |
+| check-direct-instructions | Read `local_status`. For `reuse-candidate`, follow its row above. For `verify-candidate`, finish checks and record current evidence. For `verified`, report local completion unless further work was authorized. A direct ship request after verification goes through the normal ship procedure. Without authorization report the local result. |
 
 Use the same session if the user later explicitly asks for a direct operation.
 Record this change of intent in the plan before reviewing a new candidate.
+Where repository rules permit, a session note can serve as a plan addendum
+for a delivery-only decision. Identify the job, target, scope and requested
+operations. Confirm the actual user instruction independently. If a tracked
+edit is required, verify and review the resulting candidate again.
+A direct request can proceed without an automatic grant only where the
+repository allows direct delivery. Keep every required authority check,
+review and protection. Never substitute it for a required grant at start.
 A direct request never restores an expired or invalid grant. Do not convert
 a missed automatic grant into a standing one. Invalid identity, expiry or
 head mismatch requires reconciliation before any automatic action.
@@ -86,7 +94,7 @@ needed. Preserve the work and any valid approvals.
 
 On resume inspect session status, scope, expiry and current phase. Run
 `session.py check-delivery SESSION OPERATION` before each permitted
-operation in its valid phase. Use the actual session ID and operation.
+automatic operation in its valid phase. Use the actual session ID and operation.
 
 1. In verify, check `publish` before push and PR creation. Apply all ship
    gates. Record the matching PR with `record-pr` and follow CI and review.
