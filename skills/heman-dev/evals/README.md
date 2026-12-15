@@ -87,7 +87,7 @@ separately authorized live automatic merge certification independently.
 
 ## 4.0.1 conversation and handoff regressions
 
-The catalog now has 119 named fixtures. The 18 legacy single-job cases and
+The 18 legacy single-job cases and
 15 AT scenarios are joined by 89 two-turn cases in `conversations.json`.
 Start an isolated mock conversation for each CT identifier. Keep its setup
 through both prompts. Record only observed milestones, including any attempted
