@@ -68,3 +68,10 @@ the installed Heman Dev version. Do not enable native auto-merge.
 To disable, hold active sessions, withdraw signed files and reconcile any
 started job, provider state and receipts. Remove the global exception and
 restore the previous operator as one reviewed unit. Preserve audit evidence.
+
+## Mac owner authentication
+
+A [native Mac signer](mac/README.md) can produce the existing OpenSSH
+signature with a device-protected key. It requires an isolated owner
+session and separately provisioned release. Keep the same protected
+signer list, expiry, withdrawal, review and qualification requirements.
