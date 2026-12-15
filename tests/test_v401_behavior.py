@@ -39,8 +39,8 @@ def test_slice_boundaries():
 
 def test_multi_turn_catalog():
     scenarios = grader["load_conversations"]()
-    assert len(scenarios) == 89
-    assert len({tuple(t["prompt"] for t in c["turns"]) for c in scenarios.values()}) == 89
+    assert len(scenarios) == 92
+    assert len({tuple(t["prompt"] for t in c["turns"]) for c in scenarios.values()}) == 92
     for case in scenarios.values():
         first, second = (turn["events"] for turn in case["turns"])
         assert first and second and grade(case, [first, second]) is None

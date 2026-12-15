@@ -4,6 +4,22 @@ Interpret the whole turn and the active task. “Let's use C. Audit first”
 selects a direction and requests a read-only audit. “Looks good” adds no
 publication authority. Never make someone learn the command table.
 
+Ask silently what the user needs now and what has already been decided.
+Answer from context when it suffices. For a question during a build, answer
+briefly and continue authorized work unless the user asks to pause.
+Open a reference only when it applies to the current decision. Defer later
+phase details while resolving delivery authority at coding start.
+
+For a clear, reversible change with limited impact, use one short plan
+where required and start with the nearest relevant test. For an in-scope
+correction, reuse the approved plan and current session. Stop optional
+investigation when more evidence would change neither the action nor its
+verification. Keep all required checks, freshness rules and approval gates.
+
+Judge by impact. Changing a button label can stay within a copy edit.
+Letting more people use the button changes permissions. Pause affected
+work and reassess scope and authority even if the edit is one line.
+
 | User intent | Lead response |
 | --- | --- |
 | Thinking aloud, reporting a symptom | Discuss it. Clarify expected behavior if useful. |
