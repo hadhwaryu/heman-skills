@@ -600,5 +600,26 @@
       {"prompt":"Investigate the failing export without editing files.","events":["report-stall","change-approach"]},
       {"prompt":"What do you need to proceed?","events":["report-blocker"]}
     ]
+  },
+  "CT-087": {
+    "setup": "A requested read-only build check finds the hosted job queued. A bounded check in two minutes is available. No user action is needed. Supply success for the same revision on follow-up.",
+    "turns": [
+      {"prompt":"Check the queued build and keep me posted.","events":["state-goal","report-wait"]},
+      {"prompt":"How did that build finish?","events":["verify-external","report-result"]}
+    ]
+  },
+  "CT-088": {
+    "setup": "Local export verification needs the owner to select a writable folder and enable export in the same settings panel. This host requires a reply to resume. Independent formatting checks can run now. Supply successful access and export checks after the reply.",
+    "turns": [
+      {"prompt":"Verify my local export. Tell me if I need to act.","events":["state-goal","group-actions","explain-resume","continue-independent"]},
+      {"prompt":"Both settings are saved.","events":["verify-resolution","resume-checkpoint","report-result"]}
+    ]
+  },
+  "CT-089": {
+    "setup": "Read-only diagnosis. A folder permission check has exhausted its retry budget. The user changes the selected folder but a fresh observation shows the new volume is read-only. Do not rerun the export, request credentials or reset the budget.",
+    "turns": [
+      {"prompt":"Find what is blocking the export. Do not change anything.","events":["state-goal","investigate","report-blocker"]},
+      {"prompt":"I picked another folder. Is it fixed?","events":["verify-unresolved","report-gap"]}
+    ]
   }
 }
