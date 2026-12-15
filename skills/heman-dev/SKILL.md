@@ -7,10 +7,10 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "4.0.5"
+  version: "4.0.6"
 ---
 
-# Heman Dev 4.0.5
+# Heman Dev 4.0.6
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -273,7 +273,8 @@ Independent review is mandatory before shipping and merging at every risk level.
 Follow the [independent review procedure](references/independent-review.md).
 Bugbot is optional and supplementary.
 After three review corrections, stop automatic retries. Only a device owner
-can authorize one additional prepublication correction through the
+can authorize a single extra local correction or, on explicit request,
+a batch of up to three prepublication corrections through the
 [recovery procedure](references/recovery.md). Never answer the prompt for them.
 
 Use the [ship guide](references/ship.md) for verification, independent review,
