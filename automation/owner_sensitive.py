@@ -50,7 +50,7 @@ def read_signed(record, namespace):
     return json.loads(data.decode("utf-8"), object_pairs_hook=unique)
 
 
-def validate(signed, grant, repo, session, base):
+def validate(signed, grant, repo, session, base, *, required_prefix=PREFIX):
     require(type(signed) is dict)
     paths = signed.pop("paths", None)
     require(signed == {k: grant[k] for k in FIELDS}
@@ -58,7 +58,8 @@ def validate(signed, grant, repo, session, base):
             and signed["base_branch"] == "main" and signed["base_commit"] == base
             and signed["mode"] == "autonomous" and signed["eligible_merge"] is True
             and sorted(signed["operations"]) == ["merge-request", "publish", "remediate"]
-            and signed["scope"].startswith(PREFIX) and signed["scope"][len(PREFIX):].strip()
+            and signed["scope"].startswith(required_prefix)
+            and signed["scope"][len(required_prefix):].strip()
             and signed["scope"].isprintable() and len(signed["scope"]) <= 4000)
     start, end = signed["issued_at"], signed["expires_at"]
     require(type(start) is type(end) is int and start <= time() < end <= start + 86400)

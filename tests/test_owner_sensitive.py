@@ -190,3 +190,15 @@ def test_pilot_binding_and_withdrawal(job, monkeypatch):
     job.path.unlink()
     with pytest.raises(OSError):
         pilot.check_candidate(grant, state, candidate)
+
+
+def test_no_cross_route_scope(job):
+    from automation import sensitive_pilot as pilot
+
+    assert pilot.SCOPE.startswith("owner-sensitive-pilot-v1 ")
+    with pytest.raises(ValueError):
+        pilot.proposal(dict(job.grant, repository=pilot.REPO))
+    wrong = dict(job.grant, scope=pilot.SCOPE)
+    with pytest.raises(ValueError):
+        gate.validate(dict(wrong, paths=["claimiq/retrieval.py"]), wrong,
+                      wrong["repository"], wrong["session"], wrong["base_commit"])

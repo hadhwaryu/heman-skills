@@ -86,12 +86,15 @@ enforcement. It cannot replace production profile checks.
    Check and apply pilot.patch there. Copy the reviewed owner_sensitive.py
    and sensitive_pilot.py beside them. Use only independently verified
    pilot identities, worker paths and isolated state. Stop on any drift.
-   Run test_gate and the production smoke tests in separate disposable copies.
+   Copy pilot_smoke.py to the disposable pilot and run
+   `python3 -EBS -m unittest test_gate pilot_smoke` without credentials.
+   It simulates preflight, duplicate start, withdrawal and one squash.
+   Run the production smoke tests separately.
 2. Verify the exact pilot, exclusive writer, current default branch, rules
    29497601 and 29496954, no queued merge, empty job queue and no open PR.
    Confirm retarget denial and that ordinary branch writes still work.
    Require a fresh grant for publish, remediate and eligible merge with the
-   exact sensitive_pilot.SCOPE. Use the session helper in the pinned pilot
+   exact sensitive_pilot.SCOPE starting with `owner-sensitive-pilot-v1 `. Use the session helper in the pinned pilot
    checkout. Verify next and the recorded grant. Before build, serialize
    sensitive_pilot.proposal(grant) as sorted UTF-8 JSON and show the exact
    file to the owner. Follow the owner trust controls above using a separate

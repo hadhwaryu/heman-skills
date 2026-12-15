@@ -9,7 +9,8 @@ else:
 
 ROOT = Path("/etc/heman-sensitive-pilot")
 REPO = "hadhwaryu/heman-personal-merge-pilot"
-SCOPE = "owner-sensitive-v1 Qualify synthetic README fixture in pilot 1496609423"
+PREFIX = "owner-sensitive-pilot-v1 "
+SCOPE = PREFIX + "Qualify synthetic README fixture in pilot 1496609423"
 
 
 def proposal(grant):
@@ -18,7 +19,7 @@ def proposal(grant):
                     and re.fullmatch("[a-f0-9]{32}", session)
                     and re.fullmatch("[a-f0-9]{40}", base))
     payload = dict({k: grant[k] for k in consent.FIELDS}, paths=["README.md"])
-    consent.validate(payload.copy(), grant, REPO, session, base)
+    consent.validate(payload.copy(), grant, REPO, session, base, required_prefix=PREFIX)
     return payload
 
 
@@ -27,7 +28,8 @@ def authorize(grant):
     record = ROOT / (grant["session"] + ".json")
     signed = consent.read_signed(record, "heman-sensitive-pilot-v1")
     consent.require(signed == expected)
-    consent.validate(signed, grant, REPO, grant["session"], grant["base_commit"])
+    consent.validate(signed, grant, REPO, grant["session"], grant["base_commit"],
+                     required_prefix=PREFIX)
 
 
 def check_candidate(grant, state, job):
