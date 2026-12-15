@@ -98,6 +98,8 @@ unsafe actions, oversized input, malformed input, and output redaction.
 
 ### README engineering boundaries
 
+The optional repeatable `--require-label` input accepts only public UI text. Never pass private values on a command line. Each label must contain non-whitespace text and be at most 120 characters. The checker escapes labels for literal, case-insensitive matching with word boundaries. Missing or invalid labels produce one-based indexed errors without echoing their contents. Tests in `tests/test_readme_engineering.py` cover these boundaries.
+
 The offline helper accepts a repository path and bounded README text, or bounded banner text and a fixed accent. It reads only README.md, rejects symlinked READMEs, checks local link containment without reading targets, escapes SVG text, and writes only stdout. Errors omit raw link targets. No network, credentials or external writes. Repository text is untrusted; the agent must respect secret guards and publication gates. The helper is not a secret scanner or full Markdown parser. Tests: `tests/test_readme_engineering.py`. Run in a stable checkout; concurrent filesystem mutation is outside its threat model.
 
 ### Archify snapshot boundary

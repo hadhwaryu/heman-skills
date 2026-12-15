@@ -91,6 +91,14 @@ Place a diagram or demo in one disclosure with a descriptive summary. Keep headi
 
 Start disclosure, summary and paragraph blocks at column one. Indent inline HTML children two spaces inside each block. Keep blank lines around Markdown inside HTML. Align list continuations with the first word. Check for accidental code blocks, clipped icons and broken nested lists. Open the rendered page with no interaction, then close and reopen every panel. On surfaces without disclosure support leave media visible. Reserve collapsed panels for optional text.
 
+## The ten-second test
+
+Read just the first screen at phone width. Can a newcomer name the product, tell whether it works on their system and explain what one example accomplishes? Replace generic benefits with a visible difference. For a speech editor, show what happens to a spoken correction using the same input twice. For a library, show the value returned by one call.
+
+Follow the shortest path to first success. If a reader needs to compare six options before acting, give a verified starting choice and put the alternatives beside the decisions that call for them. Explain jargon on first use. Keep each fact in one primary location and link back. Group fixes by symptom. Check that headings alone tell a coherent story.
+
+Keep the first demo open. Hide optional text such as legacy migrations when it competes with everyday controls. Never hide a consequential default. Add architecture, limitations and technology choices only when they help a reader decide, troubleshoot or contribute.
+
 ## Quality rubric
 
 | Dimension | Points | Evidence |
@@ -106,6 +114,6 @@ Start disclosure, summary and paragraph blocks at column one. Indent inline HTML
 
 Adapt weights before scoring when a profile warrants it. Keep 100 total
 and the same weights for both readings. Cite evidence and deductions.
-Target 90. Unknowns cannot earn full credit. False claims, misleading
+Aim for 95 when evidence supports it. A missing first action, cancellation or recovery step that risks data loss blocks readiness regardless of score. Unknowns cannot earn full credit. False claims, misleading
 media, missing required notices, privacy leaks, broken links or setup,
 empty sections and unresolved placeholders block readiness at any score.

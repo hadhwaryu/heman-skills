@@ -6,7 +6,7 @@ description: >-
   Heman Read Me, Human README or /heman-readme. Research, write, check
   and review the result in one request.
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
 ---
 
 # Heman README
@@ -15,6 +15,14 @@ Run the whole job here. Use the bundled [playbook](references/playbook.md)
 and [refresh guide](references/refresh.md) on every pass. Handle research,
 writing, assets and verification yourself. Never ask the owner to prepare
 fact maps, choose a template, run a renderer or invoke another README skill.
+
+## First-reader pass
+
+Before drafting, identify the reader, their first useful result, and one specific advantage supported by the implementation. Lead with a short example that makes that advantage visible. Put platform, distribution and mandatory costs where readers decide whether to proceed. Separate optional setup and developer internals.
+
+Walk backward from the working product to find missing actions, including how to stop, cancel or recover where relevant. Use the refresh guide and the optional `--require-label` check for verified public labels. Confirm meaning by reading the actual sentence. Never infer completeness from a clean check.
+
+Use the playbook’s ten-second test and remove repeated explanations before scoring. Keep key actions, warnings, demos and diagrams visible. Collapse secondary text such as migration notes. Do not force a fixed outline or add filler to reach a score.
 
 ## Presentation and accuracy on every pass
 

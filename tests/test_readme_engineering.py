@@ -98,3 +98,34 @@ def test_optional_text_and_code_examples(tmp_path):
     page = tmp_path / "README.md"
     page.write_text("# Demo\n<details>Notes</details>\n```html\n<details><img></details>\n```")
     assert not tool.check(tmp_path)["errors"]
+
+
+def test_verified_action_labels(tmp_path):
+    (tmp_path / "README.md").write_text("# Speak\nTap Control to start.\n```\nEscape\n```")
+    assert tool.check(tmp_path, ["Control", "Escape"])["errors"] == [
+        "Verified label 2 missing from prose"
+    ]
+    assert tool.check(tmp_path, ["control"])["errors"] == []
+    assert tool.check(tmp_path)["errors"] == []
+
+
+def test_missing_labels_are_literal_and_redacted(tmp_path):
+    (tmp_path / "README.md").write_text("# Control panel\nCancel with Escape.")
+    errors = tool.check(tmp_path, ["Esc", ".*", "unknown-private-label"])["errors"]
+    assert len(errors) == 3
+    assert "private" not in str(errors)
+
+
+@pytest.mark.parametrize("sample", ["`foo`", "    foo", "```\nfoo\n```"])
+def test_code_marker_is_not_a_label(tmp_path, sample):
+    page = tmp_path / "README.md"
+    page.write_text("# Demo\n" + sample)
+    assert tool.check(tmp_path, ["Code"])["errors"]
+    page.write_text("# Demo\nChoose Code.\n" + sample)
+    assert not tool.check(tmp_path, ["Code"])["errors"]
+
+
+@pytest.mark.parametrize("label", ["", "   ", "a" * 121])
+def test_invalid_public_label_is_redacted(tmp_path, label):
+    (tmp_path / "README.md").write_text("# Demo\nChoose a command.")
+    assert tool.check(tmp_path, ["Demo", label])["errors"] == ["Invalid label 2"]
