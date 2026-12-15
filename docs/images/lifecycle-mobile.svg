@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 779" role="img" aria-labelledby="title desc">
+  <title id="title">Where should the work stop?</title>
+  <desc id="desc">Review leaves files alone. A build can stop after local checks. Publishing requires permission and review. Merge and cleanup follow only when approved and checks pass.</desc>
+  <style>text {font-family:"Helvetica Neue",Arial,sans-serif}</style>
+  <rect width="340" height="779" rx="18" fill="#112435"/>
+  <text x="21" y="28" fill="#71ecc3" font-size="13" font-weight="700">DELIVERY PATHS</text>
+  <text x="21" y="56" fill="#f6fbff" font-size="21" font-weight="700">Where should the work stop?</text>
+  <rect x="18" y="89" width="16" height="16" rx="3" fill="#92ceff"/>
+  <text x="48" y="103" fill="#92ceff" font-size="18" font-weight="700">Read-only</text>
+  <text x="48" y="129" fill="#f6fbff" font-size="16" font-weight="600">Inspect or propose a plan</text>
+  <text x="48" y="152" fill="#c4d7e4" font-size="15" font-weight="400">Stop without editing files.</text>
+  <path d="M48 171H318" fill="none" stroke="#294254" stroke-width="1" stroke-linecap="round"/>
+  <path d="M26 203v82" fill="none" stroke="#7092a7" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="26" cy="195" r="8" fill="#112435" stroke="#92ceff" stroke-width="4"/>
+  <text x="48" y="201" fill="#92ceff" font-size="18" font-weight="700">Failing test</text>
+  <text x="48" y="227" fill="#f6fbff" font-size="16" font-weight="600">Reproduce in an isolated worktree</text>
+  <text x="48" y="250" fill="#c4d7e4" font-size="15" font-weight="400">Specialist help is optional.</text>
+  <path d="M48 269H318" fill="none" stroke="#294254" stroke-width="1" stroke-linecap="round"/>
+  <path d="M26 301v82" fill="none" stroke="#7092a7" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="26" cy="293" r="8" fill="#112435" stroke="#71ecc3" stroke-width="4"/>
+  <text x="48" y="299" fill="#71ecc3" font-size="18" font-weight="700">Repair and verify</text>
+  <text x="48" y="325" fill="#f6fbff" font-size="16" font-weight="600">Fix it and run the suite</text>
+  <text x="48" y="348" fill="#c4d7e4" font-size="15" font-weight="400">If checks fail, repair and retest.</text>
+  <path d="M48 367H318" fill="none" stroke="#294254" stroke-width="1" stroke-linecap="round"/>
+  <path d="M26 399v82" fill="none" stroke="#7092a7" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6"/>
+  <path d="M26 380l11 11-11 11-11-11Z" fill="#ffd084"/>
+  <text x="48" y="397" fill="#ffd084" font-size="18" font-weight="700">Stop locally</text>
+  <text x="48" y="423" fill="#f6fbff" font-size="16" font-weight="600">Keep the tested change</text>
+  <text x="48" y="446" fill="#c4d7e4" font-size="15" font-weight="400">Continue only with permission.</text>
+  <path d="M48 465H318" fill="none" stroke="#294254" stroke-width="1" stroke-linecap="round"/>
+  <path d="M26 497v82" fill="none" stroke="#7092a7" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6"/>
+  <circle cx="26" cy="489" r="8" fill="#112435" stroke="#ceafff" stroke-width="4"/>
+  <text x="48" y="495" fill="#ceafff" font-size="18" font-weight="700">Independent review</text>
+  <text x="48" y="521" fill="#f6fbff" font-size="16" font-weight="600">Check the exact commit</text>
+  <text x="48" y="544" fill="#c4d7e4" font-size="15" font-weight="400">Recheck every revised commit.</text>
+  <path d="M48 563H318" fill="none" stroke="#294254" stroke-width="1" stroke-linecap="round"/>
+  <path d="M26 595v82" fill="none" stroke="#7092a7" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6"/>
+  <path d="M26 576l11 11-11 11-11-11Z" fill="#ffd084"/>
+  <text x="48" y="593" fill="#ffd084" font-size="18" font-weight="700">Open PR and monitor CI</text>
+  <text x="48" y="619" fill="#f6fbff" font-size="16" font-weight="600">Leave the PR open if asked</text>
+  <text x="48" y="642" fill="#c4d7e4" font-size="15" font-weight="400">Failed checks block merging.</text>
+  <path d="M48 661H318" fill="none" stroke="#294254" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="26" cy="685" r="8" fill="#112435" stroke="#71ecc3" stroke-width="4"/>
+  <text x="48" y="691" fill="#71ecc3" font-size="18" font-weight="700">Merge with approval</text>
+  <text x="48" y="717" fill="#f6fbff" font-size="16" font-weight="600">Require passing checks</text>
+  <text x="48" y="740" fill="#c4d7e4" font-size="15" font-weight="400">Cleanup follows verified merge.</text>
+</svg>

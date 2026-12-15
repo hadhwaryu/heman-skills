@@ -6,7 +6,7 @@ description: >-
   Heman Read Me, Human README or /heman-readme. Research, write, check
   and review the result in one request.
 metadata:
-  version: "3.4.0"
+  version: "3.5.0"
 ---
 
 # Heman README
@@ -21,6 +21,10 @@ fact maps, choose a template, run a renderer or invoke another README skill.
 For a new page, substantial redesign, quality target or complaint about the
 visuals, follow the [design review](references/redesign.md) before drafting
 and again before delivery. A redesigned header alone cannot establish success.
+For a GitHub redesign or visual audit, inspect the rendered target page at
+the reviewed revision. Score the homepage separately from linked guides.
+Keep the score provisional until required views are verified. Apply the
+visual minimum in the playbook even when the prose earns full marks.
 Keep audits read-only. For a narrow correction, verify the affected claim and
 its dependents without restyling unrelated material. For a routine refresh,
 inspect existing assets for drift and retain what still works.

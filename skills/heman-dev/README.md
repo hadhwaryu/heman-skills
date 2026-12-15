@@ -1,8 +1,8 @@
 # Heman Dev
 
-[![Personal](../../docs/images/nav/personal.svg)](../../README.md#mine) · [All skills](../../README.md#catalog) · [Install](../../README.md#install) · [Automatic routing](#automatic-routing) · [Skill instructions](SKILL.md)
+[![Personal](../../docs/images/nav/personal.svg)](../../README.md#personal) · [All skills](../../README.md#catalog) · [Install](../../README.md#install) · [Automatic routing](#automatic-routing) · [Skill instructions](SKILL.md)
 
-In Codex, start with `$heman-dev`. With [automatic routing](#automatic-routing), describe the task directly. For a local change, try this in a notes app repository you can edit.
+**Invoke** · In Codex, start with `$heman-dev`. With [automatic routing](#automatic-routing), describe the task directly. For a local change, try this in a notes app repository you can edit.
 
 > Add offline search for saved notes. Include only notes already on this device. Build and verify locally. Leave the change unpublished.
 
@@ -37,10 +37,6 @@ You want a code review, a fix, a feature or a change to an existing codebase.
 Standalone writing, meeting recaps or interview practice. Browse the
 [situational skills](../situational/README.md) for those tasks.
 
-**Invoke**<br>
-Use `$heman-dev` in Codex or [configure automatic routing](#automatic-routing).
-Describe the outcome in your own words. Commands are optional.
-
 **Continue by default** means the agent reuses valid approvals for the same
 scope, including after a resume. A standing instruction can authorize delivery for a specific repository and
 target branch. A narrower request always wins. These examples assume no standing instruction.
@@ -64,15 +60,22 @@ can check whether a keyboard user can reach the results. Both work within the sa
 <summary>See who works on the change and who reviews it</summary>
 
 <picture>
-  <source media="(max-width: 640px)" srcset="../../docs/images/architecture-mobile.svg">
-  <img width="100%" src="../../docs/images/architecture.svg" alt="A developer asks Heman Dev for a feature. The session helper isolates the work. Specialists can help, and an independent reviewer checks the proposed change.">
+  <source media="(max-width: 640px)" srcset="../../docs/images/roles-mobile.svg">
+  <img width="100%" src="../../docs/images/roles.svg" alt="You set the scope. Heman Dev coordinates an isolated change and optional specialists. An independent reviewer checks it before publication.">
 </picture>
 
 </details>
 
-Follow the request from the developer to Heman Dev. The session helper isolates the work, specialists can help with specific tasks, and a separate reviewer checks the proposed change before publication.
+The session helper creates the isolated workspace. A specialist who helped build the change cannot sign off on it. A separate reviewer checks the exact commit before publication.
+
+<details>
+<summary>Original Archify diagram and interactive download</summary>
+
+View the original [Archify export](../../docs/images/architecture.svg) or its [phone layout](../../docs/images/architecture-mobile.svg).
 
 [Download the interactive diagram (ZIP)](../../docs/workflow.zip), extract the archive and open `workflow.html` in your browser. Select a component to inspect its sources or choose **Live** to follow the connections.
+
+</details>
 
 Discussion, reviews and status checks stay read-only. For a change, Heman Dev
 uses an isolated Git worktree and carries valid approvals forward if you resume.
@@ -81,9 +84,9 @@ See the [optional commands](SKILL.md#start-from-intent) and
 
 ## What you’ll see
 
-_**Heman Dev · v4.0.11 · Build** — Implementing the changes. Elapsed 0m 02s._
+_**Heman Dev · v4.0.12 · Build** — Implementing the changes. Elapsed 0m 02s._
 
-_**Heman Dev · v4.0.11 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
+_**Heman Dev · v4.0.12 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
 
 The version comes from the skill loaded in your chat. Every reply includes
 elapsed time for this turn, even a short answer. Before measurements are

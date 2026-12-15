@@ -13,7 +13,7 @@ Start with the problem you can observe. Each guide includes a request and a way 
 ## All engineering tools
 
 This directory includes two personal tools, Heman Design and Heman README.
-The [main catalog](../../README.md#mine) groups them with Heman Dev.
+The [main catalog](../../README.md#personal) groups them with Heman Dev.
 
 | Skill | What it does |
 |---|---|

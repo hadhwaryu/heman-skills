@@ -46,8 +46,34 @@ Render the old and new first screen under the same conditions. At 320px and desk
 
 Have an independent reader see the page without the plan. Ask what changed, how to start, what persists, and how to recover. Give a visual reviewer the renders without the intended score. Ask what they noticed first, where they hesitated, and which graphic could disappear without losing information. Verify technical objections against source. Fix the highest-impact gap and repeat affected checks within the authorized budget.
 
+### Inspect what readers actually see
+
+For a GitHub repository homepage, open the repository on the candidate revision
+and scroll to the README. Record URL, revision, width and theme for each view.
+Check the README column with the sidebar present. A file preview, PR diff or
+local render can expose bugs but cannot verify the homepage. If the candidate
+is local or access fails, name the missing views. Never publish to obtain a score.
+Recheck after authorized publication. Keep the evidence for a linked guide separate.
+
+- **Mark.** Hide the name and inspect the symbol at 24px and in the banner.
+  Which feature distinguishes it from a generic icon? Look for merged strokes,
+  clipped letters and disappearing edges in both themes. Keep a readable
+  text name if a symbol adds nothing.
+- **Diagram.** At normal zoom read the smallest arrow labels and trace one
+  success, a failure and any optional handoff. Can readers locate the stop
+  without color? Use the same shapes and colors for equivalent steps across
+  diagrams. If labels shrink, shorten the path or stack the steps. Preserve
+  credited originals separately when simplifying.
+- **Demonstration.** Try the first copyable example verbatim in safe isolation.
+  Include the intended stopping point inside the prompt. Pair the input with
+  observed output and name what changed. Keep a reproducible reference to the
+  run without exposing private data. Label expected output and illustrations
+  explicitly when a run is unavailable. Never present either as captured proof.
+
 ## 5. Decide whether the result earns 95/100
 
 Use all eight [rubric dimensions](playbook.md#quality-rubric) with fixed weights. Record points, one observable reason and each deduction per dimension. A passing checker earns no design points. Unknown evidence cannot earn credit. Report self-assessment separately from independent scores. Never average away a failed requirement.
 
+Require at least 14/15 for visual storytelling to award 95/100 or higher.
+Apply the [rubric](playbook.md#quality-rubric) to the page under review.
 Do not claim the target if the first result is missing or misleading, setup fails, a consequential limit is hidden, an essential visual is unreadable, or required rendering remains unverified. Apply the playbook’s blockers at every score. When the target is unmet, give the actual score and the highest-value remaining correction. On a second pass retain a verified page unless new evidence warrants a change.
