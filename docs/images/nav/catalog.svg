@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="34" viewBox="0 -2 142 34" role="img" aria-labelledby="title">
+  <title id="title">Find a skill</title>
+  <rect width="142" height="30" rx="5" fill="#94cfff"/>
+  <path transform="translate(11 7)" d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z" fill="none" stroke="#102334" stroke-width="1.7" stroke-linejoin="round"/>
+  <text x="82.0" y="19" text-anchor="middle" letter-spacing=".8" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#102334">FIND A SKILL</text>
+</svg>

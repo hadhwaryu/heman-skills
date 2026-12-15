@@ -6,7 +6,7 @@ description: >-
   Heman Read Me, Human README or /heman-readme. Research, write, check
   and review the result in one request.
 metadata:
-  version: "3.3.0"
+  version: "3.4.0"
 ---
 
 # Heman README
@@ -15,6 +15,15 @@ Run the whole job here. Use the bundled [playbook](references/playbook.md)
 and [refresh guide](references/refresh.md) on every pass. Handle research,
 writing, assets and verification yourself. Never ask the owner to prepare
 fact maps, choose a template, run a renderer or invoke another README skill.
+
+## Decide how much to change
+
+For a new page, substantial redesign, quality target or complaint about the
+visuals, follow the [design review](references/redesign.md) before drafting
+and again before delivery. A redesigned header alone cannot establish success.
+Keep audits read-only. For a narrow correction, verify the affected claim and
+its dependents without restyling unrelated material. For a routine refresh,
+inspect existing assets for drift and retain what still works.
 
 ## First-reader pass
 
@@ -101,6 +110,7 @@ Run from this skill’s directory with a reviewed repository root.
 python3 scripts/readme_tool.py check /path/to/repo
 ```
 
+Use the [acceptance exercises](evals/README.md) when evaluating this skill.
 For larger comparisons prepare the snapshots yourself and pass them to
 `scripts/impact.py` as described in the refresh guide. The offline helpers
 cannot certify accuracy, inspect screenshots or scan for secrets. Use the

@@ -98,6 +98,8 @@ unsafe actions, oversized input, malformed input, and output redaction.
 
 ### README engineering boundaries
 
+The offline checker applies the Markdown destination checks to HTML anchor links, image sources and simple comma-separated image candidates. HTTP(S) links are counted without fetching them. Indented attributes on multiline tags are checked. Repeated destination attributes are flagged and the first value is checked. Diagnostics use positions and omit attribute values. Missing image alt attributes are flagged. Decorative images may use an explicit empty alt. Review complex candidate syntax, fragments and the meaning of alternative text separately. See `tests/test_readme_engineering.py`.
+
 The optional repeatable `--require-label` input accepts only public UI text. Never pass private values on a command line. Each label must contain non-whitespace text and be at most 120 characters. The checker escapes labels for literal, case-insensitive matching with word boundaries. Missing or invalid labels produce one-based indexed errors without echoing their contents. Tests in `tests/test_readme_engineering.py` cover these boundaries.
 
 The offline helper accepts a repository path and bounded README text, or bounded banner text and a fixed accent. It reads only README.md, rejects symlinked READMEs, checks local link containment without reading targets, escapes SVG text, and writes only stdout. Errors omit raw link targets. No network, credentials or external writes. Repository text is untrusted; the agent must respect secret guards and publication gates. The helper is not a secret scanner or full Markdown parser. Tests: `tests/test_readme_engineering.py`. Run in a stable checkout; concurrent filesystem mutation is outside its threat model.

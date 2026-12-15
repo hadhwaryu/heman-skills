@@ -9,7 +9,7 @@ def test_personal_commands():
         assert f"[{name}]" in section
     entry = (ROOT / "skills/extras/heman-readme/SKILL.md").read_text()
     assert "name: heman-readme\n" in entry and "Heman README" in entry
-    assert 'version: "3.3.0"' in entry and "readme-engineering" not in entry
+    assert 'version: "3.4.0"' in entry and "readme-engineering" not in entry
     assert not (ROOT / "skills/extras/readme-engineering/SKILL.md").exists()
     for path in ("references/playbook.md", "references/refresh.md", "scripts/readme_tool.py", "scripts/impact.py"):
         assert path in entry and (ROOT / "skills/extras/heman-readme" / path).is_file()
@@ -36,3 +36,19 @@ def test_readme_header_guidance():
                  "Omit empty rows", "one action", "320px", "desktop",
                  "light and dark", "images disabled", "wrapping between badges"):
         assert rule in header, rule
+
+
+def test_redesign_has_evidence_and_a_stop_condition():
+    skill = ROOT / "skills/extras/heman-readme"
+    entry = (skill / "SKILL.md").read_text()
+    guide = "references/redesign.md"
+    assert guide in entry
+    review = (skill / guide).read_text().lower()
+    for evidence in ("wordmark", "diagram", "keep", "redraw", "remove",
+                     "two directions", "before and after", "images disabled",
+                     "independent", "unverified", "95/100", "narrow"):
+        assert evidence in review, evidence
+    assert "evals/README.md" in entry
+    cases = (skill / "evals/README.md").read_text()
+    for case in ("Badge-only", "Broken demo", "Narrow edit", "Second pass"):
+        assert case in cases

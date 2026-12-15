@@ -1,55 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 314" role="img" aria-labelledby="title desc">
-  <title id="title">Add offline search</title>
-  <desc id="desc">Local notes only. Plan an offline test, build the feature and obtain independent review before opening the requested pull request.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 402" role="img" aria-labelledby="title desc">
+  <title id="title">Offline search from failing test to reviewed change</title>
+  <desc id="desc">An illustrated test searches for cedar offline. The saved note Cedar trail appears after the local fix. Opening a pull request requires authorization and independent review.</desc>
   <style>
-    text { font-family: "Helvetica Neue", Arial, sans-serif; fill:#f2fcfa }
-    .note { font-size:20px; fill:#acccc9 }
-    .step { font-size:24px; font-weight:600 }
-    .line { fill:none; stroke-linecap:round; stroke-linejoin:round }
+    text { font-family: "Helvetica Neue", Arial, sans-serif }
+    .label { font-size: 14px; font-weight: 700; letter-spacing: 2px }
+    .step { font-size: 19px; font-weight: 650; fill: #f4faff }
+    .hint { font-size: 16px; fill: #b6c9da }
+    .mono { font: 18px Menlo, Consolas, monospace }
     @media (prefers-reduced-motion: no-preference) {
-      .draw { animation: trace 4.5s ease-in-out both }
-      .mark { animation: arrive .34s ease-out backwards }
-      @keyframes trace { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
-      @keyframes arrive { from {opacity:.55} to {opacity:1} }
+      .trace { animation: draw 3.6s ease-in-out }
+      @keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
     }
   </style>
-  <rect width="900" height="314" rx="22" fill="#0c292d"/>
-  <g class="line" stroke="#255154" stroke-width="2">
-    <path d="M599 0v13q0 28 28 28h85q34 0 34 34t34 34h120"/>
-    <path d="M631 0v4q0 16 16 16h67q53 0 53 53 0 15 15 15h118"/>
-    <path d="M566 0v15q0 47 47 47h97q15 0 15 15 0 53 53 53h122"/>
-    <path d="M798 0v23q0 21 21 21h81"/>
+  <rect width="900" height="402" rx="20" fill="#102334"/>
+  <text x="32" y="36" class="label" fill="#70efc2">ILLUSTRATED REQUEST</text>
+  <text x="31" y="77" font-size="32" font-weight="700" fill="#f4faff">“Add offline search and open a PR.”</text>
+  <g fill="none" stroke-width="3">
+    <path d="M44 127V351" stroke="#395267"/>
+    <path d="M44 127V351" class="trace" stroke="#70efc2" pathLength="1" stroke-dasharray="1 1"/>
   </g>
-  <path d="M692 0h25q70 0 70 52 0 14 16 14h97" class="line" stroke="#54e0b6" stroke-width="3"/>
-  <circle cx="828" cy="66" r="7" fill="#54e0b6"/>
-  <text x="45" y="54" class="note">Example request</text>
-  <text x="43" y="107" font-size="38" font-weight="700" letter-spacing="-1.8">“Add offline search and open a PR.”</text>
-  <defs>
-    <path id="rail" d="M55 177H309C352 177 346 211 391 211H505C549 211 547 177 591 177H847"/>
-    <g id="node"><circle r="12" fill="#0c292d" stroke="#6ee7c4" stroke-width="4"/><circle r="4.5" fill="#6ee7c4"/></g>
-  </defs>
-  <g class="line" stroke-width="4">
-    <path stroke="#4b8684" d="M55 177H847"/>
-    <use href="#rail" stroke="#4b8684"/>
-    <path class="draw" stroke="#6ee7c4" pathLength="1" stroke-dasharray="1 1" d="M55 177H309C352 177 346 211 391 211H505C549 211 547 177 591 177H847"/>
+  <g stroke="#102334" stroke-width="4">
+    <circle cx="44" cy="127" r="10" fill="#94cfff"/>
+    <circle cx="44" cy="183" r="10" fill="#ffd180"/>
+    <circle cx="44" cy="239" r="10" fill="#70efc2"/>
+    <circle cx="44" cy="295" r="10" fill="#ccb7ff"/>
+    <circle cx="44" cy="351" r="10" fill="#94cfff"/>
   </g>
-  <use href="#node" x="55" y="177"/>
-  <use href="#node" x="281" y="177" class="mark" style="animation-delay:1.6s"/>
-  <use href="#node" x="454" y="211" class="mark" style="animation-delay:2.25s"/>
-  <use href="#node" x="624" y="177" class="mark" style="animation-delay:2.9s"/>
-  <use href="#node" x="847" y="177" class="mark" style="animation-delay:4.15s"/>
   <g class="step">
-    <text x="44" y="257">Scope</text>
-    <text x="281" y="257" text-anchor="middle">Plan</text>
-    <text x="454" y="257" text-anchor="middle">Build</text>
-    <text x="624" y="257" text-anchor="middle">Review</text>
-    <text x="858" y="257" text-anchor="end">Pull request</text>
+    <text x="69" y="127">Scope</text>
+    <text x="69" y="183">Failing test</text>
+    <text x="69" y="239">Local fix</text>
+    <text x="69" y="295">Independent review</text>
+    <text x="69" y="351">Pull request</text>
   </g>
-  <g class="note">
-    <text x="44" y="286">Local notes</text>
-    <text x="281" y="286" text-anchor="middle">Offline test</text>
-    <text x="454" y="286" text-anchor="middle">Tests first</text>
-    <text x="624" y="286" text-anchor="middle">Independent</text>
-    <text x="858" y="286" text-anchor="end">After checks</text>
+  <g class="hint">
+    <text x="69" y="148">Search only notes on this device.</text>
+    <text x="69" y="204">Disconnect and look for the note.</text>
+    <text x="69" y="260">Search saved notes and rerun the test.</text>
+    <text x="69" y="316">Check the change and the test.</text>
+    <text x="69" y="372">Only if authorized and checks pass.</text>
   </g>
+  <rect x="415" y="105" width="455" height="269" rx="15" fill="#1b354b"/>
+  <text x="438" y="139" class="label" fill="#94cfff">SAME QUERY  /  OFFLINE</text>
+  <rect x="438" y="155" width="409" height="44" rx="8" fill="#102334"/>
+  <g stroke="#94cfff" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <circle cx="460" cy="175" r="7"/>
+    <path d="M465 180l6 6"/>
+  </g>
+  <text x="484" y="183" class="mono" fill="#f4faff">cedar</text>
+  <text x="438" y="235" class="label" fill="#ffd180">BEFORE</text>
+  <text x="847" y="235" text-anchor="end" class="step">0 matches</text>
+  <path d="M438 254H847" stroke="#456076"/>
+  <text x="438" y="286" class="label" fill="#70efc2">AFTER</text>
+  <text x="847" y="286" text-anchor="end" class="step">1 match</text>
+  <rect x="438" y="303" width="409" height="50" rx="8" fill="#70efc2"/>
+  <g fill="none" stroke="#102334" stroke-width="2" stroke-linejoin="round">
+    <path d="M456 317h11l6 6v16h-17zM467 317v6h6M460 328h9M460 333h6"/>
+    <path d="M809 329l6 6 13-14" stroke-width="3"/>
+  </g>
+  <text x="486" y="335" font-size="20" font-weight="700" fill="#102334">Cedar trail</text>
 </svg>

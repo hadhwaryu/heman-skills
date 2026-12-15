@@ -1,6 +1,7 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg"><img src="docs/images/wordmark-light.svg" width="100%" alt="Heman Skills"></picture>
 
-<p align="center"><strong>31 skills for building software, explaining decisions and writing in your own voice.</strong></p>
+<p align="center"><strong>Give your coding agent a job and decide where it stops.</strong><br>
+31 skills for Codex, Claude Code and Cursor. Build a feature, review a design or draft a recap.</p>
 
 <p align="center">
   <a href="#install"><img src="docs/images/nav/clients.svg" alt="Hosts Codex · Claude Code · Cursor"></a>
@@ -10,40 +11,55 @@
 
 <p align="center">
   <a href="#install"><img src="docs/images/nav/install.svg" alt="Install"></a>
+  <a href="#find-a-skill-by-task"><img src="docs/images/nav/catalog.svg" alt="Find a skill"></a>
+  <a href="skills/heman-dev/README.md"><img src="docs/images/nav/example.svg" alt="See workflow"></a>
+  <a href="#check-the-result-without-editing-files"><img src="docs/images/nav/writing.svg" alt="Try a recap"></a>
+</p>
+
+## Try a skill
+
+[Install the pack](#install) and open a notes app repository you can edit. Prefer a quick test without code changes? [Try a meeting recap](#check-the-result-without-editing-files).
+
+**Choose one of three stopping points before sending.** Append the matching instruction to the request. On its own, this request asks the agent to edit code.
+
+```text
+Heman Dev, add offline search.
+```
+
+| Add to your request | What you get |
+|---|---|
+| “Plan only. Leave the files alone.” | A read-only plan and a proposed test. |
+| “Build and verify locally.” | A tested change in an isolated workspace. |
+| “Open a pull request and leave it open.” | A PR after checks and independent review. The agent monitors CI. |
+
+**Example test** · Save *Cedar trail*, disconnect and search for `cedar`. Before the fix, the search finds nothing. Afterward, it returns *Cedar trail* while still offline.
+
+[Follow the illustrated test](skills/heman-dev/README.md) to see where review happens. Publishing and merging each need permission. A standing instruction can supply it. A narrower request still wins, and repository rules may require human review.
+
+<details open>
+<summary>Four ways to work on the same notes app</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/images/collection-mobile.svg">
+  <img width="100%" src="docs/images/collection.svg" alt="Personal tools build a feature, engineering tools profile a slow search, situational tools explain a sync outage and human tools map a retry in code.">
+</picture>
+
+<p align="center">
   <a href="#mine"><img src="docs/images/nav/personal.svg" alt="Personal"></a>
   <a href="skills/extras/README.md"><img src="docs/images/nav/extras.svg" alt="Engineering"></a>
   <a href="skills/situational/README.md"><img src="docs/images/nav/situational.svg" alt="Situational"></a>
   <a href="skills/human/README.md"><img src="docs/images/nav/human.svg" alt="Human"></a>
 </p>
 
-## Try a skill
-
-After [installation](#install), open a notes app repository you can edit in Codex, Claude Code or Cursor.
-
-```text
-Heman Dev, add offline search.
-```
-
-A useful test saves a note, disconnects and finds the note by a phrase in its text. [Walk through the example](skills/heman-dev/README.md) from the first failing test to a pull request.
-
-**Just exploring?** Ask for a plan and say “leave the files alone.”
-
-<details open>
-<summary>Explore the four groups of skills</summary>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/images/collection-mobile.svg">
-  <img width="100%" src="docs/images/collection.svg" alt="The 31 skills by purpose. 3 personal tools, 15 engineering specialists, 11 situational skills and 2 for writing and visualization.">
-</picture>
-
 </details>
 
 ## Catalog
 
-Open a skill to see what to give it, how to ask and what to expect.
-Some skills run only when you name them. Each guide shows how to start.
+Each skill is a set of instructions your agent loads for a specific task. Open a guide for a sample request, the expected result and the limits.
 
 ### Mine
+
+These three personal skills cover development, design and documentation.
 
 | Skill | Example request |
 |---|---|
@@ -55,9 +71,13 @@ Some skills run only when you name them. Each guide shows how to start.
 
 | I have… | I want… | Start here |
 |---|---|---|
+| Slow search | A measured bottleneck | [Performance optimization](skills/extras/performance-optimization/README.md) |
+| A sync outage | A timeline with evidence | [Incident RCA](skills/situational/incident-rca/README.md) |
+| A retry that might duplicate data | A diagram linked to code | [Archify](skills/human/archify/README.md) |
+| A flaky test | A reproducible failure | [Debugging](skills/extras/debugging-and-error-recovery/README.md) |
+| A pull request | Findings ranked by impact | [Code review](skills/situational/code-review/README.md) |
 | A meeting transcript | A recap with owners and deadlines | [Meeting follow-up](skills/situational/meeting-followup/README.md) |
-| A slow screen | A measurement that explains the delay | [Performance optimization](skills/extras/performance-optimization/README.md) |
-| A tangled request path | A diagram of one runtime flow | [Archify](skills/human/archify/README.md) |
+| A long technical proposal | A decision brief | [Executive summary](skills/situational/exec-summary/README.md) |
 | A project I’m proud of | A story for an interview | [STAR story bank](skills/situational/star-story-bank/README.md) |
 | A draft that sounds stiff | A rewrite in my voice | [Humanizer](skills/human/humanizer/README.md) |
 
@@ -121,37 +141,43 @@ Choose a standalone task when you need a review, a decision or a document.
 
 ## Install
 
-Use Python 3.10+ and Git. If you have an unfinished v2 job, follow the
-[migration guide](docs/migration-v3.md) before switching checkouts.
+You need Git, Python 3.10+ and a trusted checkout you plan to keep. The installer links local files. It does not install a coding client or sign you in. For unfinished v2 jobs, read the [migration guide](docs/migration-v3.md) first.
 
-From the root of a trusted checkout you intend to keep, choose your clients **before installing**. These commands link the skills into all three clients. To limit the change, append `--agent codex`, `--agent claude` or `--agent cursor` to **both** commands. Repeat the flag to select two.
+**Run both commands from the repository root.** This example installs for Codex only. Substitute `--agent claude` or `--agent cursor` for another client. Repeat the flag for two clients or omit it from both commands for all three.
 
 ```bash
-python3 skills/heman-dev/scripts/install.py install
-python3 skills/heman-dev/scripts/install.py doctor
+python3 skills/heman-dev/scripts/install.py install --agent codex
+python3 skills/heman-dev/scripts/install.py doctor --agent codex
 ```
 
-The [installer](skills/heman-dev/scripts/install.py) creates links in `~/.agents/skills` (Codex), `~/.claude/skills` (Claude Code) and `~/.cursor/skills` (Cursor). Keep the checkout in place. Moving it can break the links.
+The [installer](skills/heman-dev/scripts/install.py) creates links under `~/.agents/skills` (Codex), `~/.claude/skills` (Claude Code) or `~/.cursor/skills` (Cursor). Moving the checkout can break those links.
 
-| Doctor output | What to do |
+| Doctor reports | What to do |
 |---|---|
-| `codex meeting-followup: ok` | The link points to this checkout. Start a fresh chat to try the skill. |
+| `codex meeting-followup: ok` | The link points to this checkout. Try the example below in a fresh chat. |
 | `missing` | Run install for the same client, then run doctor again. |
-| `conflict` | The installer left an existing path alone. Check where it points before changing anything. If you use a [managed snapshot](docs/operations.md), run doctor from the active installation. |
+| `conflict` | An existing path was left alone. Check where it points before changing it. If you use a [managed snapshot](docs/operations.md), run doctor from that installation. |
 
-Doctor checks files and links. If the link is `ok` but the skill is missing, restart the client and name the skill explicitly in a fresh chat.
+Doctor checks local links and metadata. If a skill is missing in chat despite an `ok` result, restart the client and ask for the skill by name. [Automatic routing](skills/heman-dev/README.md#automatic-routing) is optional.
 
 ### Check the result without editing files
 
-> Use meeting-followup on these notes. We chose the blue cover. Jo will send the proof on Friday. Printing costs are still unknown.
+No code changes needed. Paste this into a new chat after installation.
 
-Look for the decision, Jo’s task and the unresolved cost in the recap.
-For automatic handling of repository tasks, see [Heman Dev setup](skills/heman-dev/README.md#automatic-routing).
+> Use meeting-followup on these notes. We chose the blue cover. Jo will send the proof on Friday. Printing costs are still unknown. Draft only.
+
+**Example result**
+
+- **Decision** · Use the blue cover.
+- **Action** · Jo sends the proof Friday.
+- **Open question** · What will printing cost?
+
+Check that the recap leaves the price unknown. [Meeting follow-up](skills/situational/meeting-followup/README.md) can also draft an email for your review.
 
 <details>
 <summary>Maintainer guides and project history</summary>
 
-This unified pack includes the former `heman-agent-skills` collection.
+[Heman Dev 4.0](docs/features/heman-dev-v4.md) describes the workflow and its approval rules. This unified pack includes the former `heman-agent-skills` collection.
 
 [CI runs](https://github.com/hadhwaryu/heman-skills/actions/workflows/ci.yml) · [Shared Craft checklists](references/)
 

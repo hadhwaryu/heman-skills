@@ -259,7 +259,8 @@ def test_catalog_badges_are_accessible_and_local():
     import xml.etree.ElementTree as ET
 
     intro = README.read_text().split("## Catalog")[0]
-    for name in ("skills", "clients", "python", "personal", "extras", "situational", "human", "install"):
+    for name in ("skills", "clients", "python", "personal", "extras", "situational", "human", "install",
+                 "catalog", "example", "writing"):
         src = f"docs/images/nav/{name}.svg"
         match = re.search(rf'<a href="([^"]+)"><img src="{re.escape(src)}" alt="([^"]+)"></a>', intro)
         assert match and not match[1].startswith("http"), name
@@ -267,3 +268,36 @@ def test_catalog_badges_are_accessible_and_local():
         assert svg.find("{*}title").text == match[2]
         assert int(svg.get("width")) <= 256
         assert not svg.findall(".//{*}script")
+
+
+def test_catalog_examples_and_picture_fallbacks():
+    import xml.etree.ElementTree as ET
+
+    page = README.read_text()
+    opening = page.split("## Catalog", 1)[0]
+    assert "Cedar trail" in opening and "cedar" in opening
+    assert "offline" in opening and "pull request" in opening
+    for name in ("collection", "collection-mobile"):
+        root = ET.parse(ROOT / f"docs/images/{name}.svg").getroot()
+        labels = {node.text for node in root.findall(".//{*}text")}
+        for group, total in (("Personal", 3), ("Engineering", 15), ("Situational", 11), ("Human", 2)):
+            assert group in labels and str(total) in labels
+        assert root.find("{*}desc").text
+    for name in ("wordmark-dark", "wordmark-light"):
+        root = ET.parse(ROOT / f"docs/images/{name}.svg").getroot()
+        assert root.find("{*}title").text == "Heman Skills"
+        assert not root.findall(".//{*}image")
+    assert page.index("--agent") < page.index("install.py install")
+    assert "conflict" in page and "missing" in page
+
+
+def test_reader_can_follow_each_example_without_opening_the_index():
+    page = README.read_text().split("<details>", 1)[0]
+    assert page.index("before sending") < page.index("Heman Dev, add offline search.")
+    for skill in ("heman-dev", "extras/performance-optimization", "situational/incident-rca", "human/archify"):
+        assert f"](skills/{skill}/README.md)" in page
+    dev = DEV_GUIDE.read_text()
+    opening = dev.split("<picture>", 1)[0]
+    assert "$heman-dev" in opening and "locally" in opening
+    assert "Heman Dev 4.0.4 requires" not in dev
+    assert "automation/README.md#heman-dev-patch-releases" in dev

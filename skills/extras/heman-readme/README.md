@@ -9,6 +9,16 @@ Turn a working example from your repository into a quick start. Show readers wha
 One request covers research, copy, diagrams, rendered checks and reader feedback.
 If the last release only refactored internals, the best result may be no edit.
 
+## Ask for a redesign
+
+> Heman README, redesign this guide for someone evaluating the CLI. Show one command and its output. Check the logo, diagrams and phone layout. Aim for 95/100 and explain any deductions.
+
+The skill compares two ways to tell the story, checks the current artwork and tests the result with a new reader when available. A diagram can stay if it helps the reader make a decision. A row of badges cannot stand in for a working example.
+
+For example, a guide that says “supports offline search” leaves a user guessing whether it needs the network. A stronger version asks the reader to save *Cedar trail*, disconnect, search for `cedar` and check that the saved note appears. This is an illustrative acceptance test. Run it against the actual product before claiming it works.
+
+See the [design review](references/redesign.md) and [acceptance exercises](evals/README.md). The score is an editorial assessment with evidence and deductions. The offline checker only catches structural problems.
+
 ## What a new reader should learn
 
 A dictation guide can explain every model and still leave someone wondering how to cancel a recording. Heman README checks what a reader can do from the page. It puts verified everyday actions near the first example, separates optional setup and keeps advanced exceptions out of the way.

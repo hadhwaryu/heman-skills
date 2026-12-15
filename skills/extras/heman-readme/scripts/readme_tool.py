@@ -32,6 +32,8 @@ def banner(title, subtitle, accent="teal"):
 def prose_lines(text, code_token="code"):
     """Keep line numbers and content markers while hiding Markdown examples."""
     fence = None
+    in_tag = False
+    quote = None
     list_indent = 0
     for line in text.splitlines():
         if fence:
@@ -43,6 +45,7 @@ def prose_lines(text, code_token="code"):
         # Backtick fences cannot have backticks in their info string.
         if opener and (opener[1][0] == "~" or "\x60" not in line[opener.end():]):
             run = opener[1]
+            in_tag, quote = False, None
             fence = re.compile(r" {0,3}" + run[0] + "{" + str(len(run)) + r",}[ \t]*")
             yield code_token
             continue
@@ -54,7 +57,7 @@ def prose_lines(text, code_token="code"):
             list_indent = marker.end()
         elif expanded.strip() and not expanded.startswith(" " * list_indent):
             list_indent = 0
-        if not list_indent and expanded.startswith("    ") and expanded.strip():
+        if not in_tag and not list_indent and expanded.startswith("    ") and expanded.strip():
             yield code_token
         else:
             # Pair equal-length runs. An unmatched backtick is literal text.
@@ -72,21 +75,54 @@ def prose_lines(text, code_token="code"):
                 if runs[idx].start() >= start:
                     parts.extend((line[start:runs[idx].start()], code_token))
                     start = runs[end].end()
-            yield "".join(parts) + line[start:]
+            cleaned = "".join(parts) + line[start:]
+            # Keep indented attributes only after a visible HTML tag opener.
+            # Scan once per line, ignoring angle brackets inside quoted values.
+            for token in re.finditer(r"""<(?:a|img|source)(?=\s|$)|[>'"]""", cleaned, re.I):
+                char = token[0]
+                if not in_tag:
+                    in_tag = char.startswith("<")
+                elif quote:
+                    if char == quote:
+                        quote = None
+                elif char == ">":
+                    in_tag = False
+                elif char in ("'", '"'):
+                    quote = char
+            yield cleaned
 
 
 class VisualPanels(HTMLParser):
-    """Catch hidden inline visuals, including those inside nested panels."""
+    """Track hidden visuals and collect HTML destinations without fetching them."""
 
     def __init__(self, errors):
         super().__init__()
         self.errors = errors
         self.stack = []
         self.closed = []
+        self.targets = []
 
     def handle_starttag(self, tag, attrs):
+        line = self.getpos()[0]
+        fields = {}
+        for key, value in attrs:
+            if key in fields and key in {"href", "src", "srcset"}:
+                self.errors.append(f"Duplicate {key} at line {line}")
+            # HTML keeps the first occurrence of a repeated attribute.
+            fields.setdefault(key, value)
+        if tag == "a" and "href" in fields:
+            self.targets.append((f"Link at line {line}", fields["href"]))
+        if tag == "img":
+            if "alt" not in fields:
+                self.errors.append(f"Missing image alt at line {line}")
+            self.targets.append((f"Image at line {line}", fields.get("src")))
+        if tag in {"img", "source"} and "srcset" in fields:
+            for candidate in (fields["srcset"] or "").split(","):
+                parts = candidate.split()
+                self.targets.append((f"Image candidate at line {line}", parts[0] if parts else ""))
+
         if tag == "details":
-            hidden = "open" not in dict(attrs)
+            hidden = "open" not in fields
             self.stack.append(hidden)
             if hidden:
                 self.closed.append(self.getpos()[0])
@@ -149,24 +185,29 @@ def check(root, required_labels=()):
             errors.append(f"Empty link at line {number}")
     if pending:
         errors.append(f"Empty section at line {pending[1]}")
-    for i, target in enumerate(re.findall(r"\]\(([^)\s]+)\)", prose), 1):
+    markdown = re.findall(r"\]\(([^)\s]+)\)", prose)
+    targets = [(f"Link {i}", target.strip("<>")) for i, target in enumerate(markdown, 1)]
+    for label, target in targets + panels.targets:
+        if not target or not target.strip():
+            errors.append(f"{label}: empty target")
+            continue
         try:
-            url = urlsplit(target.strip("<>"))
+            url = urlsplit(target.strip())
             if url.scheme in ("https", "http") and url.netloc:
                 external += 1
                 continue
             if url.scheme or url.netloc or url.path.startswith("/"):
-                errors.append(f"Link {i}: unsupported target")
+                errors.append(f"{label}: unsupported target")
                 continue
             if not url.path:
                 continue
             dest = (root / unquote(url.path)).resolve()
             if not dest.is_relative_to(root) or not dest.exists():
-                errors.append(f"Link {i}: missing or outside repository")
+                errors.append(f"{label}: missing or outside repository")
         except (ValueError, OSError, RuntimeError):
-            errors.append(f"Link {i}: invalid target")
+            errors.append(f"{label}: invalid target")
     return {"errors": errors, "external_links": external,
-            "limitations": "Basic Markdown only. Check nested lists, multiline code, anchors, HTML, external URLs, accuracy and credential exposure separately."}
+            "limitations": "Basic Markdown and HTML links only. Review nested lists, multiline code, anchors, complex srcset, alt quality, external URLs, accuracy and credential exposure separately."}
 
 
 def main():

@@ -89,6 +89,7 @@ def test_prose_links_after_spans_and_in_lists(tmp_path, body):
 
 @pytest.mark.parametrize("attr,expected", [("", True), (" open", False), (' open=""', False)])
 def test_visual_disclosure(tmp_path, attr, expected):
+    (tmp_path / "flow.svg").touch()
     page = tmp_path / "README.md"
     page.write_text(f"# Demo\n<details{attr}><summary>Flow</summary>\n\n<img src='flow.svg' alt='Steps'>\n</details>")
     assert bool(tool.check(tmp_path)["errors"]) == expected
@@ -129,3 +130,82 @@ def test_code_marker_is_not_a_label(tmp_path, sample):
 def test_invalid_public_label_is_redacted(tmp_path, label):
     (tmp_path / "README.md").write_text("# Demo\nChoose a command.")
     assert tool.check(tmp_path, ["Demo", label])["errors"] == ["Invalid label 2"]
+
+
+def test_html_destinations_and_decorative_image(tmp_path):
+    (tmp_path / "flow chart.svg").touch()
+    (tmp_path / "README.md").write_text("""# Demo
+<a href="#demo"><picture>
+  <source media="(max-width: 480px)" srcset="flow%20chart.svg 1x, https://example.org/high.svg 2x">
+  <img src="flow chart.svg" alt="">
+</picture></a>
+`<img src="invalid">`
+<!-- <a href="missing"> -->
+""")
+    result = tool.check(tmp_path)
+    assert result["errors"] == []
+    assert result["external_links"] == 1
+
+
+@pytest.mark.parametrize("markup", [
+    '<a href="private.md">Link</a>',
+    '<a href="java&#115;cript:private">Link</a>',
+    '<img src="private.svg" alt="Diagram">',
+    '<img src="README.md">',
+    '<img alt="Diagram">',
+    '<img alt="Diagram" src="">',
+    '<picture><source srcset="README.md 1x, private.svg 2x"></picture>',
+    '<img alt="Diagram" src="README.md" srcset="%2e%2e/private.svg">',
+    '<a href="escape">Link</a>',
+])
+def test_html_invalid_or_inaccessible_targets_are_redacted(tmp_path, markup):
+    (tmp_path / "escape").symlink_to(tmp_path.parent)
+    (tmp_path / "README.md").write_text("# Demo\n" + markup)
+    errors = tool.check(tmp_path)["errors"]
+    assert len(errors) == 1
+    assert "line 2" in errors[0]
+    assert "private" not in str(errors)
+
+
+def test_multiline_html_preserves_attributes_but_not_examples(tmp_path):
+    page = tmp_path / "README.md"
+    page.write_text("""# Demo
+<a
+    href="README.md"><picture>
+  <source
+      srcset="README.md 1x, https://example.org/flow.svg 2x">
+  <img
+      alt="Example"
+      src="README.md">
+</picture></a>
+
+    <img src="missing">
+
+```html
+<a
+    href="missing">Sample</a>
+```
+""")
+    result = tool.check(tmp_path)
+    assert result["errors"] == []
+    assert result["external_links"] == 1
+
+
+@pytest.mark.parametrize("markup", [
+    '<a\n    href="private">Link</a>',
+    '<source\n    srcset="private">',
+    '<img alt=""\n    src="private">',
+    '<a href="private" HREF="README.md">Link</a>',
+    '<img src="private" src="README.md" alt="">',
+    '<source srcset="private" srcset="README.md">',
+    '<a href="README.md" href="private">Link</a>',
+])
+def test_invalid_multiline_and_duplicate_destinations(tmp_path, markup):
+    (tmp_path / "README.md").write_text("# Demo\n" + markup)
+    errors = tool.check(tmp_path)["errors"]
+    assert any("line 2" in error for error in errors)
+    assert "private" not in str(errors)
+    if "\n" not in markup:
+        assert any("Duplicate" in e for e in errors)
+    if markup.index("private") < markup.find("README.md") or "README.md" not in markup:
+        assert any("missing" in e for e in errors)
