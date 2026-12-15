@@ -677,14 +677,27 @@ dispatchMain()
         raise ValueError("owner confirmation unavailable or declined")
 
 
+def validate_batch(log, scope, spent, head, workspace):
+    """Only the next verified descendant can consume the same owner's window."""
+    window = log.get("review_batch", {})
+    previous = window.get("last_head")
+    if (window.get("scope") != scope or window.get("last") != spent
+            or type(window.get("first")) is not int or not 0 <= spent - window["first"] < 2
+            or type(window.get("started")) is not int or not 0 <= time() - window["started"] < 86400
+            or not isinstance(previous, str) or not re.fullmatch("[a-f0-9]{40}(?:[a-f0-9]{24})?", previous)
+            or previous == head or git(workspace, "merge-base", previous, head) != previous):
+        raise ValueError("no current owner batch for this verified descendant")
+
+
 def owner_review(state, workspace, args):
-    """Consume a single exception to the shared pre-PR review ceiling."""
+    """Reserve one named correction. Only explicit batches allow continuation."""
     from coordination import LABEL, SHA
     log = state["coordination"]
+    batch = args.action in ("owner-batch", "continue-review")
     if (state["phase"] != "verify" or state["pr"] is not None or state["held"]
             or args.revision != state["revision"] or log["active"]
             or state.get("pending_repair") or state.get("cancelled_fix")
-            or not LABEL.fullmatch(args.key) or len(args.values) != 1
+            or not LABEL.fullmatch(args.key) or len(args.values) != (3 if batch else 1)
             or not LABEL.fullmatch(args.values[0])):
         raise ValueError("expected an idle prepublication review, defect and approach")
     attempts = log["attempts"]
@@ -701,16 +714,37 @@ def owner_review(state, workspace, args):
     if not SHA.fullmatch(head) or not SHA.fullmatch(base):
         raise ValueError("invalid review evidence")
     branch = state["branch"]
-    confirm_owner(
-        f"Approve local correction {spent + 1} only: {args.key} / {approach}\n"
-        f"Session {state['id']} revision {args.revision}\n"
-        f"HEAD {head}\nBase {base}\n{ascii(state['repo'])} {ascii(branch)} to {ascii(target)}"
-    )
+    scope = dict(session=state["id"], repo=state["repo"], branch=branch,
+                 revision=args.revision, base=base, target=target)
+    if batch:
+        reviewer, reviewed = args.values[1:]
+        if (not LABEL.fullmatch(reviewer) or reviewer in ("self", "root", "author", "unknown")
+                or reviewed != head):
+            raise ValueError("record independent reviewer and exact reviewed head")
+    if args.action == "continue-review":
+        validate_batch(log, scope, spent, head, workspace)
+    else:
+        permission = ("up to three local corrections within 24 hours on this task"
+                      if batch else f"local correction {spent + 1} only")
+        confirm_owner(
+            f"Approve {permission}: {args.key} / {approach}\n"
+            f"Session {state['id']} revision {args.revision}\n"
+            f"HEAD {head}\nBase {base}\n{ascii(state['repo'])} {ascii(branch)} to {ascii(target)}"
+        )
     require_verification(state, workspace)
     if git(workspace, "symbolic-ref", "HEAD") != f"refs/heads/{branch}":
         raise ValueError("branch changed during confirmation")
     receipt = dict(revision=args.revision, head=head, base=base, approved_at=int(time()),
                    session=state["id"], target=target, branch=branch, ordinal=spent + 1)
+    if batch:
+        if args.action == "owner-batch":
+            log["review_batch"] = dict(scope=scope, first=spent + 1, started=receipt["approved_at"])
+        window = log["review_batch"]
+        window["last_head"] = head
+        window["last"] = spent + 1
+        receipt.update(batch_first=window["first"], reviewer=reviewer)
+    else:
+        log.pop("review_batch", None)
     attempts.setdefault(args.key, []).append(
         dict(approach=approach, budgets=["review"], owner=receipt))
     log["limits"]["review"] += 1
@@ -852,7 +886,7 @@ def mutate(path, args, root):
             raise ValueError("workspace branch identity mismatch")
         if args.command == "next":
             return next_checkpoint(state, workspace, args.id)
-        if args.command == "coordinate" and args.action == "owner-review":
+        if args.command == "coordinate" and args.action in ("owner-review", "owner-batch", "continue-review"):
             owner_review(state, workspace, args)
             save(path, state)
             return state

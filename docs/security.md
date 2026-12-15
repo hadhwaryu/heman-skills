@@ -327,3 +327,14 @@ It cannot establish GitHub identity or authorize delivery. A missing toolchain,
 refusal, unsupported platform or stale verification fails closed. Never run
 candidate code to obtain a real approval. Tests in tests/test_owner_retry.py
 mock authentication and check invalid requests and changes during approval.
+
+### Optional review batches
+
+Only an explicit owner-batch request may create a local 24-hour window.
+The native prompt states the maximum of three, including the first use.
+The trusted journal records the batch scope, start time, ordinal, reviewer
+label and reviewed head. The label is lead-supplied audit data, never proof
+of review. Require separate independent evidence. A continuation checks
+the prior head's ancestry and the unchanged scope under the session lock.
+A one-shot confirmation never grants a batch. Neither path authorizes
+publication or merge. See tests/test_owner_retry.py.
