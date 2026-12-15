@@ -38,7 +38,7 @@ or worker replacement. Include review for review fixes and pr for published
 fixes (automatic for recorded PRs). One reservation consumes one slot in
 each applicable ceiling. Keep the operator's durable PR budget in force too.
 Three attempts per defect, three review corrections and three PR corrections
-are ceilings. Use a lower applicable limit. No new defect resets a shared cap.
+are automatic ceilings. Use a lower applicable limit. No new defect resets a shared cap.
 A pending check consumes no correction. Wait with bounded polling.
 
 For transient service failures bound timeouts and try at most two further
@@ -46,6 +46,25 @@ reads with backoff. Reconcile before any repeated write. For stalled workers
 confirm ownership release before replacement. If no new hypothesis or an
 exhausted limit remains, stop that path, report evidence and continue
 unaffected work. Never treat lack of infrastructure as missing user consent.
+
+## Owner-confirmed prepublication correction
+
+After escalation, the owner may request one more local review correction.
+Run the installed helper from a clean, verified checkout on the owner's Mac.
+Use the existing session, current revision, original defect and a new approach.
+
+```sh
+session.py coordinate ID REV owner-review DEFECT APPROACH
+```
+
+The device owner must personally authenticate the exact request. Never enter
+credentials for them, automate the prompt or retry a declined request.
+A successful operation reserves that correction immediately. Do not also
+run retry. Inspect status after interruption. The history and count remain
+intact. Return to build, reproduce the defect, test the correction, verify
+and get fresh independent review. Any further exception requires another
+explicit owner request and authentication. The per-defect and published PR
+ceilings remain fixed. No release, publication or merge permission changes.
 
 ## Lead replacement of a recorded PR
 

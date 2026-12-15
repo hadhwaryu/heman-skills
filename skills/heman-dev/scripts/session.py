@@ -652,6 +652,71 @@ def verify_evidence(workspace, state, values):
         raise ValueError("evidence requires the current base and HEAD and a clean workspace")
 
 
+def confirm_owner(prompt):
+    """Ask the local device owner. Never accept an agent-supplied answer."""
+    if sys.platform != "darwin":
+        raise ValueError("owner confirmation requires macOS")
+    program = """
+import Foundation
+import LocalAuthentication
+let context = LAContext()
+context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: CommandLine.arguments.last!) {
+    success, _ in
+    guard success else { exit(1) }
+    print("owner-confirmed")
+    exit(0)
+}
+dispatchMain()
+"""
+    result = subprocess.run(
+        ["/usr/bin/swift", "-e", program, prompt], cwd="/", stdin=subprocess.DEVNULL,
+        env={"PATH": "/usr/bin:/bin", "HOME": str(Path.home())},
+        capture_output=True, timeout=100, check=False,
+    )
+    if result.returncode != 0 or result.stdout != b"owner-confirmed\n":
+        raise ValueError("owner confirmation unavailable or declined")
+
+
+def owner_review(state, workspace, args):
+    """Consume a single exception to the shared pre-PR review ceiling."""
+    from coordination import LABEL, SHA
+    log = state["coordination"]
+    if (state["phase"] != "verify" or state["pr"] is not None or state["held"]
+            or args.revision != state["revision"] or log["active"]
+            or state.get("pending_repair") or state.get("cancelled_fix")
+            or not LABEL.fullmatch(args.key) or len(args.values) != 1
+            or not LABEL.fullmatch(args.values[0])):
+        raise ValueError("expected an idle prepublication review, defect and approach")
+    attempts = log["attempts"]
+    prior = attempts.get(args.key, [])
+    spent = log["limits"]["review"]
+    count = sum("review" in item["budgets"] for group in attempts.values() for item in group)
+    approach = args.values[0]
+    if (type(spent) is not int or spent < 3 or spent != count
+            or len(prior) >= 3 or any(item["approach"] == approach for item in prior)
+            or (args.key not in attempts and len(attempts) >= 128)):
+        raise ValueError("expected exhausted, documented review attempts and a fresh approach")
+    require_verification(state, workspace)
+    _, target, base, head, _ = log["checks"]["suite"]
+    if not SHA.fullmatch(head) or not SHA.fullmatch(base):
+        raise ValueError("invalid review evidence")
+    branch = state["branch"]
+    confirm_owner(
+        f"Approve local correction {spent + 1} only: {args.key} / {approach}\n"
+        f"Session {state['id']} revision {args.revision}\n"
+        f"HEAD {head}\nBase {base}\n{ascii(state['repo'])} {ascii(branch)} to {ascii(target)}"
+    )
+    require_verification(state, workspace)
+    if git(workspace, "symbolic-ref", "HEAD") != f"refs/heads/{branch}":
+        raise ValueError("branch changed during confirmation")
+    receipt = dict(revision=args.revision, head=head, base=base, approved_at=int(time()),
+                   session=state["id"], target=target, branch=branch, ordinal=spent + 1)
+    attempts.setdefault(args.key, []).append(
+        dict(approach=approach, budgets=["review"], owner=receipt))
+    log["limits"]["review"] += 1
+    state["verified"] = False
+
+
 def mutate(path, args, root):
     if args.command == "status":
         return read_journal(path)
@@ -787,6 +852,10 @@ def mutate(path, args, root):
             raise ValueError("workspace branch identity mismatch")
         if args.command == "next":
             return next_checkpoint(state, workspace, args.id)
+        if args.command == "coordinate" and args.action == "owner-review":
+            owner_review(state, workspace, args)
+            save(path, state)
+            return state
         if args.command == "coordinate":
             from coordination import record
 
