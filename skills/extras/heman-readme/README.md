@@ -11,7 +11,11 @@ If the last release only refactored internals, the best result may be no edit.
 
 ## What a new reader should learn
 
-A dictation guide can explain every model and still leave someone wondering how to cancel a recording. Version 3.2 checks what a reader can do from the page. It puts verified everyday actions near the first example, separates optional setup and keeps advanced exceptions out of the way.
+A dictation guide can explain every model and still leave someone wondering how to cancel a recording. Heman README checks what a reader can do from the page. It puts verified everyday actions near the first example, separates optional setup and keeps advanced exceptions out of the way.
+
+## How the header adapts
+
+A desktop app might show its release and supported platforms in compact badges, with **Download** and **View demo** on a separate line. A command-line tool might lead with a single copyable command. Heman README draws colors from the project, checks where each link goes and reviews the layout on small and large screens in both themes.
 
 ## From a finding to a fix
 
