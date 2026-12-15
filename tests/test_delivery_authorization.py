@@ -266,6 +266,10 @@ def test_start_checks_endpoint_before_creating_session(repo, expected, actual):
 
 
 @pytest.mark.parametrize("expected,flags", [
+    ("publish", ["--operation", "publish", "--scope", "   "]),
+    ("publish", ["--operation", "publish", "--scope", "x" * 4001]),
+    ("publish", ["--operation", "publish", "--scope", "Widget", "--hours", "0"]),
+    ("merge", ["--operation", "publish", "--eligible-merge", "--scope", "Widget", "--hours", "169"]),
     ("local", ["--scope", "Widget", "--operation", "remediate"]),
     ("merge", ["--scope", "Widget", "--eligible-merge"]),
     ("merge", ["--scope", "Widget", "--operation", "publish"]),

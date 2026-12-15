@@ -41,8 +41,9 @@ session.py next SESSION
 Pass `--hours N` at start for an agreed duration of 1 to 168 whole hours.
 The default is 24 hours. Never round a shorter authorization up. If the
 limit cannot be represented, use direct instructions within the time limit.
-For publication alone pass only the scope and `--operation publish`. For local
-work omit all delivery options. The same options work with feature, update
+For publication alone pass `--expect-endpoint publish`, the scope and
+`--operation publish`. For local work use `--expect-endpoint local` without
+scope, hours or operation grants. The same options work with feature, update
 and cleanup. A feature promotion retains the grant. The helper does not
 interpret user text, perform review or make delivery writes on GitHub.
 

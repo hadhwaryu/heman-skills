@@ -105,6 +105,10 @@ def start(repo, root, args):
         raise ValueError("start delivery requires a coding lane, bounded scope and publish operation")
     if args.lane in READ_ONLY:
         return {"lane": args.lane, "phase": "read-only"}
+    if requested:
+        if args.hours is None:
+            args.hours = 24
+        validate_delivery_bounds(args.scope, args.hours)
     outcomes = reconcile(root, repo)
     if outcomes:
         print(json.dumps({"reconciliation": outcomes}), file=sys.stderr)
@@ -137,8 +141,6 @@ def start(repo, root, args):
     if args.manual_attachment:
         state["attachment"] = "manual"
     if requested:
-        if args.hours is None:
-            args.hours = 24
         state["delivery_authorization"] = authorize_delivery(
             {**state, "phase": initial_phase(args.lane)}, repo, args
         )
@@ -321,6 +323,13 @@ def delivery_scope_valid(scope):
     return isinstance(scope, str) and bool(scope.strip()) and len(scope) <= 4000
 
 
+def validate_delivery_bounds(scope, hours):
+    if not delivery_scope_valid(scope):
+        raise ValueError("bounded scope is required")
+    if not 1 <= hours <= DELIVERY_MAX_HOURS:
+        raise ValueError(f"authorization must last between 1 and {DELIVERY_MAX_HOURS} hours")
+
+
 def authorize_delivery(state, workspace, args):
     from cleanup import github_repository
 
@@ -328,10 +337,7 @@ def authorize_delivery(state, workspace, args):
         raise ValueError("existing authorization cannot be overwritten")
     if state["phase"] not in {"spec", "plan", "build"} or state["pr"] or state.get("verification_started"):
         raise ValueError("authorization must be recorded before verification and publication")
-    if not delivery_scope_valid(args.scope):
-        raise ValueError("bounded scope is required")
-    if not 1 <= args.hours <= DELIVERY_MAX_HOURS:
-        raise ValueError(f"authorization must last between 1 and {DELIVERY_MAX_HOURS} hours")
+    validate_delivery_bounds(args.scope, args.hours)
     operations = set(args.operation)
     if args.eligible_merge:
         operations.add("merge-request")
