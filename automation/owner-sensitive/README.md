@@ -119,3 +119,9 @@ enforcement. It cannot replace production profile checks.
    profile, CI identities and protections. Require the production patch
    tests including native scope, withdrawal and stale evidence. Never
    install pilot.patch or sensitive_pilot.py in production.
+## Mac owner authentication
+
+A [native Mac signer](mac/README.md) can produce the existing OpenSSH
+signature with a device-protected key. It requires an isolated owner
+session and separately provisioned release. Keep the same protected
+signer list, expiry, withdrawal, review and qualification requirements.
