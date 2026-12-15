@@ -55,6 +55,23 @@ The reason must be printable, nonblank and at most 1000 characters. A write
 that would exceed the one MiB journal limit fails without replacing the
 record. Stop the affected operation if a restriction cannot be saved.
 
+## Reuse after a clarification
+
+Use `note` only for a clarification that leaves the tested requirements
+unchanged. A changed requirement is never grounds for reuse. When `next`
+or `local_status` says `reuse-candidate`, inspect the intervening notes
+and original suite. Confirm identical requirements, checks, dependencies,
+environment and target, and refresh the base. If uncertain or fresh tests
+are required, run them. Otherwise use the current revision and original
+values with `coordinate ID REV reuse suite BASE_SHA HEAD_SHA ENV`, then
+inspect `next`. This confirms prior results without claiming a new run.
+It cannot restore permissions or replace independent review.
+
+A hold, scope change, restriction, new assignment or retry breaks this
+shortcut. A dirty checkout or changed revision of the code needs verification.
+For direct delivery record the decision outside the verified tree where
+allowed. If a required tracked plan edit changes the candidate, reverify.
+
 ## Version boundaries
 
 Inspect v3, 4.0.0 (schema 4), 4.0.1 (schema 401) and 4.0.2 (schema 402) sessions with status.

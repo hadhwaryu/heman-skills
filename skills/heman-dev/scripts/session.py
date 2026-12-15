@@ -572,15 +572,20 @@ def next_checkpoint(state, workspace, identifier):
         if can_publish and state["pr"]:
             result["next"] = retry_checkpoint(state, workspace) or result["next"]
         if result["next"] in ("review-for-publication", "check-direct-instructions"):
+            from coordination import suite_after_notes
+
+            prior = suite_after_notes(state)
             try:
-                require_verification(state, workspace)
-            except ValueError:
-                if can_publish:
-                    result["next"] = "verify-candidate"
+                if prior:
+                    verify_evidence(workspace, state, prior)
                 else:
-                    result["local_status"] = "verify-candidate"
+                    require_verification(state, workspace)
+            except ValueError:
+                result["next" if can_publish else "local_status"] = "verify-candidate"
             else:
-                if not can_publish:
+                if prior:
+                    result["next" if can_publish else "local_status"] = "reuse-candidate"
+                elif not can_publish:
                     result["local_status"] = "verified"
     elif phase == "shipped":
         from cleanup import github_repository

@@ -27,6 +27,12 @@ For coding, use the [workflow](references/workflow.md) and
 [recovery procedure](references/recovery.md) for failures or interruptions.
 
 
+For a follow-up, identify the job and the requested outcome before choosing
+a new lane. Continue at the first unfinished or invalid step. Use the current
+checkpoint and still-valid evidence. “Follow Heman Dev” selects this process.
+It adds no permissions. For a small change, keep planning and investigation
+proportional to the risk. Apply the same required gates.
+
 Use the requested outcome to choose a lane. Commands are optional. Keep
 discussion, status, critiques and audits read-only. A problem report in
 a discussion alone doesn't authorize a fix. For a change request, use
