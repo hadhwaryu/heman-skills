@@ -31,6 +31,7 @@ def banner(title, subtitle, accent="teal"):
 def prose_lines(text):
     """Keep line numbers and content markers while hiding Markdown examples."""
     fence = None
+    list_indent = 0
     for line in text.splitlines():
         if fence:
             if fence.fullmatch(line):
@@ -38,11 +39,21 @@ def prose_lines(text):
             yield ""
             continue
         opener = re.match(r"^ {0,3}(\x60{3,}|~{3,})", line)
-        if opener:
+        # Backtick fences cannot have backticks in their info string.
+        if opener and (opener[1][0] == "~" or "\x60" not in line[opener.end():]):
             run = opener[1]
             fence = re.compile(r" {0,3}" + run[0] + "{" + str(len(run)) + r",}[ \t]*")
             yield "code"
-        elif line.startswith(("    ", "\t")) and line.strip():
+            continue
+        # List content can start in column five. Preserve its links, even
+        # across blank lines, until unindented prose ends the list.
+        expanded = line.expandtabs(4)
+        marker = re.match(r"^ {0,3}(?:[-+*]|\d{1,9}[.)]) +", expanded)
+        if marker:
+            list_indent = marker.end()
+        elif expanded.strip() and not expanded.startswith(" " * list_indent):
+            list_indent = 0
+        if not list_indent and expanded.startswith("    ") and expanded.strip():
             yield "code"
         else:
             # Pair equal-length runs. An unmatched backtick is literal text.
@@ -110,7 +121,7 @@ def check(root):
         except (ValueError, OSError, RuntimeError):
             errors.append(f"Link {i}: invalid target")
     return {"errors": errors, "external_links": external,
-            "limitations": "Inline links only; external URLs, anchors, HTML, accuracy and credential exposure not verified."}
+            "limitations": "Basic Markdown only. Check nested lists, multiline code, anchors, HTML, external URLs, accuracy and credential exposure separately."}
 
 
 def main():

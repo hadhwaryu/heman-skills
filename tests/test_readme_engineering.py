@@ -73,3 +73,15 @@ def test_real_errors_after_code_still_count(tmp_path):
         "# Project\n```md\nTBD\n````\n`[ok]()` [bad]()\n## Empty\n"
     )
     assert tool.check(tmp_path)["errors"] == ["Empty link at line 5", "Empty section at line 6"]
+
+
+@pytest.mark.parametrize("body", [
+    "```literal `` example```\n\n[broken](missing-file)",
+    "1. Install\n    - [broken](missing-file)",
+    "- Setup\n\n    Follow [broken](missing-file)",
+])
+def test_prose_links_after_spans_and_in_lists(tmp_path, body):
+    (tmp_path / "README.md").write_text("# Project\n" + body + "\n## Empty\n")
+    errors = tool.check(tmp_path)["errors"]
+    assert any("missing or outside" in error for error in errors)
+    assert any("Empty section" in error for error in errors)
