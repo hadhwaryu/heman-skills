@@ -14,20 +14,36 @@ Honor a narrower current request. Start a new scoped grant per eligible job,
 never reuse a prior job's authorization. Sensitive work still uses strict
 controls. Do not automate a restricted operation.
 
+Resolve verified ownership, target, risk and any narrower instructions
+first. Prefer the matching specific route over a general default. Check the
+whole file set including required plans and tests. Distinguish missing
+permission from missing operator support. Never silently downgrade an
+authorized merge endpoint because a merge-only check is pending.
+
+Pass `--expect-endpoint` with `local` for no automatic writes, `publish`
+for a PR without automatic merge, or `merge` for authorized eligible merge.
+The assertion compares intent to the explicit flags before reconciliation.
+It never grants an operation. On mismatch, recheck the original instructions,
+correct only erroneous flags and retain the assertion. Never drop it to get
+past an error. Compare the returned grant including remediation, scope,
+repository and base before building. Stop affected writes on disagreement.
+Never overwrite a recorded grant. Recheck eligibility on the committed diff.
+
 For example, if the user authorized the fix, publication, in-scope corrections
 and eligible merge for issue 7, the lead runs this once using the installed
 helper. Keep existing host workspace and base options where applicable.
 
 ```sh
-session.py start hotfix issue-7 --scope 'Fix issue 7' --operation publish --operation remediate --eligible-merge
+session.py start hotfix issue-7 --expect-endpoint merge --scope 'Fix issue 7' --operation publish --operation remediate --eligible-merge
 session.py next SESSION
 ```
 
 Pass `--hours N` at start for an agreed duration of 1 to 168 whole hours.
 The default is 24 hours. Never round a shorter authorization up. If the
 limit cannot be represented, use direct instructions within the time limit.
-For publication alone pass only the scope and `--operation publish`. For local
-work omit all delivery options. The same options work with feature, update
+For publication alone pass `--expect-endpoint publish`, the scope and
+`--operation publish`. For local work use `--expect-endpoint local` without
+scope, hours or operation grants. The same options work with feature, update
 and cleanup. A feature promotion retains the grant. The helper does not
 interpret user text, perform review or make delivery writes on GitHub.
 
