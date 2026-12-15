@@ -109,3 +109,76 @@ def test_no_native_confirmation_on_other_platforms(helper, monkeypatch):
     monkeypatch.setattr(helper.sys, "platform", "linux")
     with pytest.raises(ValueError, match="macOS"):
         helper.confirm_owner("test")
+
+
+def advance(repo, state):
+    from test_v3_workspace import git
+    sid = state["id"]
+    work = Path(state["workspace"])
+    call(repo, "transition", sid, "build")
+    git(work, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+        "commit", "--allow-empty", "-m", "correction")
+    call(repo, "transition", sid, "verify")
+    return call(repo, "coordinate", sid, "1", "verified", "suite",
+                state["base_commit"], git(work, "rev-parse", "HEAD"), "test")
+
+
+def batch(helper, state, action, key="mic"):
+    return request(helper, state, action=action, key=key,
+                   values=["repair", "reviewer-1", state["coordination"]["checks"]["suite"][3]])
+
+
+def test_one_auth_three_verified_corrections(repo, helper, monkeypatch):
+    prompts = []
+    monkeypatch.setattr(helper, "confirm_owner", prompts.append)
+    state = exhausted(repo)
+    result = batch(helper, state, "owner-batch")
+    assert len(prompts) == 1 and "three" in prompts[0]
+    for key in ("model", "queue"):
+        with pytest.raises(ValueError):
+            batch(helper, result, "continue-review", key)
+        result = advance(repo, result)
+        with pytest.raises(ValueError):
+            request(helper, result, action="continue-review", key=key,
+                    values=["repair", "reviewer-1", state["base_commit"]])
+        result = batch(helper, result, "continue-review", key)
+        assert not result["verified"]
+    result = advance(repo, result)
+    with pytest.raises(ValueError):
+        batch(helper, result, "continue-review", "extra")
+    assert result["coordination"]["limits"] == {"pr": 0, "review": 6}
+    assert len(prompts) == 1 and not result.get("delivery_authorization")
+
+
+def test_single_approval_has_no_batch_authority(repo, helper, monkeypatch):
+    state = exhausted(repo)
+    monkeypatch.setattr(helper, "confirm_owner", lambda _: None)
+    result = advance(repo, request(helper, state))
+    with pytest.raises(ValueError):
+        batch(helper, result, "continue-review", "queue")
+
+
+def test_batch_expires_and_cannot_replay_head(repo, helper, monkeypatch):
+    state = exhausted(repo)
+    monkeypatch.setattr(helper, "confirm_owner", lambda _: None)
+    monkeypatch.setattr(helper, "time", lambda: 100)
+    batch(helper, state, "owner-batch")
+    base = state["base_commit"]
+    call(repo, "coordinate", state["id"], "1", "verified", "suite", base, base, "test")
+    with pytest.raises(ValueError):
+        batch(helper, state, "continue-review", "queue")
+    state = advance(repo, state)
+    monkeypatch.setattr(helper, "time", lambda: 86500)
+    with pytest.raises(ValueError):
+        batch(helper, state, "continue-review", "queue")
+
+
+@pytest.mark.parametrize("field", ["repo", "branch", "revision", "base", "target", "session"])
+def test_batch_scope_must_match(helper, field, monkeypatch):
+    monkeypatch.setattr(helper, "time", lambda: 2)
+    monkeypatch.setattr(helper, "git", lambda *args: "a" * 40)
+    scope = {field: "original"}
+    log = {"review_batch": dict(scope=scope, first=4, started=1, last=4, last_head="a" * 40)}
+    helper.validate_batch(log, scope, 4, "b" * 40, None)
+    with pytest.raises(ValueError, match="no current owner batch"):
+        helper.validate_batch(log, {field: "changed"}, 4, "b" * 40, None)

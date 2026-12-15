@@ -336,3 +336,13 @@ stops before reconciliation and workspace changes. The assertion cannot
 grant permission, establish ownership or certify operator controls. Existing
 grant validation remains mandatory. The offline matrix in
 `tests/test_delivery_authorization.py` covers omissions and expansions.
+### Optional review batches
+
+Only an explicit owner-batch request may create a local 24-hour window.
+The native prompt states the maximum of three, including the first use.
+The trusted journal records the batch scope, start time, ordinal, reviewer
+label and reviewed head. The label is lead-supplied audit data, never proof
+of review. Require separate independent evidence. A continuation checks
+the prior head's ancestry and the unchanged scope under the session lock.
+A one-shot confirmation never grants a batch. Neither path authorizes
+publication or merge. See tests/test_owner_retry.py.

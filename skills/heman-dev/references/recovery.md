@@ -62,9 +62,34 @@ credentials for them, automate the prompt or retry a declined request.
 A successful operation reserves that correction immediately. Do not also
 run retry. Inspect status after interruption. The history and count remain
 intact. Return to build, reproduce the defect, test the correction, verify
-and get fresh independent review. Any further exception requires another
-explicit owner request and authentication. The per-defect and published PR
+and get fresh independent review. Single consent cannot be reused. The per-defect and published PR
 ceilings remain fixed. No release, publication or merge permission changes.
+
+### Optional owner batch
+
+Only when the owner explicitly requests a batch, use owner-batch instead
+of owner-review. Authenticate on the Mac once for up to three corrections
+on this task in 24 hours, including the first. Do not automate the prompt.
+For the second and third corrections use continue-review without another
+prompt. Never loop after exhaustion or silently start another batch.
+
+```sh
+session.py coordinate ID REV owner-batch DEFECT APPROACH REVIEWER HEAD
+session.py coordinate ID REV continue-review DEFECT APPROACH REVIEWER HEAD
+```
+
+Each command reserves one named correction and invalidates verification.
+First run the full suite, record current evidence and obtain fresh independent
+review of the entire candidate. Use the actual reviewer's bounded lowercase
+identifier and full reviewed head. Retain the original identity, verdict and
+findings outside the commit. The lead attests to those facts. The identifier
+alone cannot establish a verdict. Stop correcting when approved.
+
+Require the same repository, session, revision, branch, target and base.
+Each continuation must descend from the previous reviewed commit. A hold,
+scope revision, changed base, expiry or exhausted batch stops continuation.
+The per-defect and PR ceilings still apply. Approval to correct code cannot
+authorize delivery, self-review or a sensitive merge.
 
 ## Lead replacement of a recorded PR
 

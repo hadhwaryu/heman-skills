@@ -281,7 +281,8 @@ Independent review is mandatory before shipping and merging at every risk level.
 Follow the [independent review procedure](references/independent-review.md).
 Bugbot is optional and supplementary.
 After three review corrections, stop automatic retries. Only a device owner
-can authorize one additional prepublication correction through the
+can authorize a single extra local correction or, on explicit request,
+a batch of up to three prepublication corrections through the
 [recovery procedure](references/recovery.md). Never answer the prompt for them.
 
 Use the [ship guide](references/ship.md) for verification, independent review,
