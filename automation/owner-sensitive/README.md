@@ -68,3 +68,60 @@ the installed Heman Dev version. Do not enable native auto-merge.
 To disable, hold active sessions, withdraw signed files and reconcile any
 started job, provider state and receipts. Remove the global exception and
 restore the previous operator as one reviewed unit. Preserve audit evidence.
+
+## Isolated pilot for signed delivery
+
+Only after human adoption, use a fresh, separately authorized update session
+in hadhwaryu/heman-personal-merge-pilot (1496609423), targeting main.
+This public fixture changes only README.md in one commit. Use synthetic
+text with no customer data, source code, credentials or internal identifiers.
+Never add the pilot to production profiles. Never reuse the old job or
+modify its service. The pilot tests signed authorization and provider
+enforcement. It cannot replace production profile checks.
+
+1. An administrator isolates a disposable copy of the pilot from all
+   candidate code, production credentials and active launch agents. Verify
+   job.py SHA-256 ff2a6b5399cb5b638a09109cf11b30d99a13d43f4477ff1ece6840e23ff5ab3d
+   and gate.py SHA-256 2dbea22f549ff9ceb9bc0d596e3a8ab1f5669e06115e477b2781291a967c4d9a.
+   Check and apply pilot.patch there. Copy the reviewed owner_sensitive.py
+   and sensitive_pilot.py beside them. Use only independently verified
+   pilot identities, worker paths and isolated state. Stop on any drift.
+   Copy pilot_smoke.py to the disposable pilot and run
+   `python3 -EBS -m unittest test_gate pilot_smoke` without credentials.
+   It simulates preflight, duplicate start, withdrawal and one squash.
+   Run the production smoke tests separately.
+2. Verify the exact pilot, exclusive writer, current default branch, rules
+   29497601 and 29496954, no queued merge, empty job queue and no open PR.
+   Confirm retarget denial and that ordinary branch writes still work.
+   Require a fresh grant for publish, remediate and eligible merge with the
+   exact sensitive_pilot.SCOPE starting with `owner-sensitive-pilot-v1 `. Use the session helper in the pinned pilot
+   checkout. Verify next and the recorded grant. Before build, serialize
+   sensitive_pilot.proposal(grant) as sorted UTF-8 JSON and show the exact
+   file to the owner. Follow the owner trust controls above using a separate
+   /etc/heman-sensitive-pilot directory, owners file and heman-sensitive-pilot-v1
+   namespace. The owner signs externally. Recheck sensitive_pilot.authorize
+   with fresh grant data before build, on resume and before each operation.
+3. Verify the full fixture, obtain independent approval for the exact main
+   base, head, tree and README blob, and check delivery before publishing.
+   Record the PR. A trusted administrator checks the complete pilot manifest
+   against the review, session, expiry, PR, branch and immutable revisions,
+   then replaces ADMIN_PIN_AFTER_INDEPENDENT_REVIEW in the disposable
+   worker with the SHA-256 of those exact manifest bytes. The unpinned
+   template cannot run a delivery. Never derive a pin from queued input.
+4. With synthetic evidence first, reject stale review, changed base or
+   destination, withdrawn consent, failed checks and uncounted approval.
+   Then run read-only preflight and one monitored pilot job. Reconcile
+   any start or interruption before further action. Verify the live counted
+   review, checks, submitted head, squash parent and tree, remote deletion,
+   local retirement and journal completion. Retain the receipt outside
+   the checkout. A missing result blocks activation. Never retry a write.
+5. Before activation independently validate each intended production
+   profile, CI identities and protections. Require the production patch
+   tests including native scope, withdrawal and stale evidence. Never
+   install pilot.patch or sensitive_pilot.py in production.
+## Mac owner authentication
+
+A [native Mac signer](mac/README.md) can produce the existing OpenSSH
+signature with a device-protected key. It requires an isolated owner
+session and separately provisioned release. Keep the same protected
+signer list, expiry, withdrawal, review and qualification requirements.

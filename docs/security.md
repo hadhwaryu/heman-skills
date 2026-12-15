@@ -364,3 +364,32 @@ whole diff. Reuse existing publication, GitHub review, check, squash and
 retirement channels with separate credentials and no new permissions.
 Tests in test_owner_sensitive.py cover altered input, expiration and
 withdrawal. The staged operator smoke test exercises the provider boundary.
+
+### Signed hotkeys and isolated consent pilot
+
+Treat native key interception as sensitive. Require signed purpose, explicit
+paths and specialist review. Reject standalone coordinator edits and any
+unlisted native path. Test proposals in tests/test_owner_sensitive.py and
+local and provider path checks in the staged sensitive_smoke.py suite.
+The disposable pilot reads a separate owner signature, session snapshot
+and independently pinned synthetic README manifest. Revalidate before
+each pilot GitHub check, approval and single squash. Keep all receipts
+and attempt markers isolated. Test stale state, revocation, scope and
+identity mismatch in tests/test_owner_sensitive.py and provider failures
+with the pinned pilot gate tests. No pilot credential belongs in production.
+## Mac owner signing
+
+The optional [Mac signer](../automation/owner-sensitive/mac/README.md)
+accepts up to 16 KiB of sorted proposal JSON on standard input. Treat the
+whole proposal as untrusted. Display the validated immutable bytes, reject
+duplicate fields and unsafe text, check time before and after signing and
+stop on cancellation. Use only a protected owner session and a dedicated
+code-signing identity with isolated data protection keychain access.
+
+Enrollment writes a nonexportable device key to the owner's keychain.
+Public output is an allowed-signers entry or a detached signature. Treat
+the latter as sensitive authorization evidence. Keep it out of logs,
+agent workspaces and repository history. The signer has no GitHub access
+or trust-store writer. A compromised or shared login, misleading prompt,
+untrusted installation or missing isolation blocks deployment. See
+tests/test_mac_owner.py and tests/mac/Fixture.swift for offline checks.

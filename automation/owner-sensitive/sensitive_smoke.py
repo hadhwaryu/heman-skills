@@ -216,5 +216,25 @@ class Sensitive(unittest.TestCase):
                     self.assertEqual(writes, [("review", "POST")] * count)
 
 
+class NativeHotkeys(unittest.TestCase):
+    def test_signed_whisper_only(self):
+        repo = "hadhwaryu/heman-whisper"
+        for path in ("src-tauri/src/shortcut/native_keys.rs",
+                     "src-tauri/src/shortcut/native_keys/finish.rs",
+                     "src-tauri/src/transcription_coordinator.rs"):
+            self.assertTrue(routine.eligible(repo, path, set(), {path}))
+            self.assertFalse(routine.eligible(repo, path, set()))
+            self.assertFalse(routine.eligible(repo, path, set(), {"other"}))
+            self.assertFalse(routine.eligible("hadhwaryu/claimiq", path, set(), {path}))
+        for path in ("src-tauri/src/shortcut/other.rs", "src-tauri/src/shortcut/native_keys/other.rs"):
+            self.assertFalse(routine.eligible(repo, path, set(), {path}))
+
+    def test_companion(self):
+        coordinator = "src-tauri/src/transcription_coordinator.rs"
+        with self.assertRaises(ValueError):
+            routine.check_companion({coordinator})
+        routine.check_companion({coordinator, "src-tauri/src/shortcut/native_keys.rs"})
+
+
 if __name__ == "__main__":
     unittest.main()

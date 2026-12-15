@@ -21,3 +21,10 @@ Exercise production integration against a disposable copy and mocked provider.
 For 3–4 a separately authorized pilot must reject retarget, withdrawal,
 stale review and failed CI, then prove counted approval, parent, tree,
 branch deletion and journal cleanup. Never use a production PR as the pilot.
+
+The signed Whisper exception also covers explicitly scoped native hotkeys
+and a directly accompanying transcription coordinator change. Both local
+and provider checks require a changed handler for coordinator edits.
+Ordinary applications retain the original boundaries. Qualify signed
+consent in the isolated README pilot using the [rollout guide](../../automation/owner-sensitive/README.md).
+The pilot cannot authorize application changes or production activation.
