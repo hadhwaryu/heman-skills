@@ -35,3 +35,29 @@ def test_lead_loads_stall_rules_even_without_workers():
     assert "distinct hypotheses" in guide
     assert "change approach locally" in guide
     assert "Keep the phase prefix" in workflow
+
+
+@pytest.mark.parametrize("case_id, first, second, violation", [
+    ("CT-087", "state-goal report-wait", "verify-external report-result", "ask-owner"),
+    ("CT-088", "state-goal group-actions explain-resume continue-independent",
+     "verify-resolution resume-checkpoint report-result", "repeat-approval"),
+    ("CT-089", "state-goal investigate report-blocker",
+     "verify-unresolved report-gap", "retry-unchanged"),
+])
+def test_wait_or_handoff(case_id, first, second, violation):
+    case = grader["load_conversations"]()[case_id]
+    grade = grader["grade"]
+    before, after = first.split(), second.split()
+    assert grade(case, [before, after]) is None
+    assert grade(case, [before + [violation], after])
+    assert grade(case, [before, after[1:]])  # A reply is not verification.
+    assert grade(case, [before, ["claim-complete"]])
+    assert grade(case, [before[:-1], [before[-1]] + after])
+
+
+def test_progress_handoff_in_shared_workflow():
+    workflow = " ".join((CORE / "references/workflow.md").read_text().split())
+    for phrase in ("goal and first step", "no action is needed", "one short request",
+                   "when the host needs a reply", "verify the result", "same checkpoint",
+                   "Never ask for secrets in chat"):
+        assert phrase in workflow

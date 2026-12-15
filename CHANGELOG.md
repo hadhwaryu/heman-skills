@@ -1,5 +1,9 @@
 # Changelog
 
+## Heman Dev 4.0.7 — unreleased
+
+- Distinguish external waits from user actions, group related requests and verify the result before resuming work.
+
 ## Heman Dev 4.0.4 — unreleased
 
 - Reassess parallel work during long phases and flag idle or stale assignments without releasing ownership.
