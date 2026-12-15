@@ -28,6 +28,41 @@ def banner(title, subtitle, accent="teal"):
 </svg>'''
 
 
+def prose_lines(text):
+    """Keep line numbers and content markers while hiding Markdown examples."""
+    fence = None
+    for line in text.splitlines():
+        if fence:
+            if fence.fullmatch(line):
+                fence = None
+            yield ""
+            continue
+        opener = re.match(r"^ {0,3}(\x60{3,}|~{3,})", line)
+        if opener:
+            run = opener[1]
+            fence = re.compile(r" {0,3}" + run[0] + "{" + str(len(run)) + r",}[ \t]*")
+            yield "code"
+        elif line.startswith(("    ", "\t")) and line.strip():
+            yield "code"
+        else:
+            # Pair equal-length runs. An unmatched backtick is literal text.
+            runs = list(re.finditer(r"\x60+", line))
+            closing = {}
+            pairs = {}
+            for idx in reversed(range(len(runs))):
+                size = runs[idx].end() - runs[idx].start()
+                if size in closing:
+                    pairs[idx] = closing[size]
+                closing[size] = idx
+            parts = []
+            start = 0
+            for idx, end in reversed(pairs.items()):
+                if runs[idx].start() >= start:
+                    parts.extend((line[start:runs[idx].start()], "code"))
+                    start = runs[end].end()
+            yield "".join(parts) + line[start:]
+
+
 def check(root):
     root = Path(root).resolve()
     readme = root / "README.md"
@@ -38,17 +73,16 @@ def check(root):
     if len(text) > LIMIT:
         return {"errors": ["README oversized"], "external_links": 0}
     errors = []
-    if not re.search(r"^#[ 	]+\S", text, re.M):
+    prose = "\n".join(prose_lines(text))
+    if not re.search(r"^ {0,3}#[ \t]+\S", prose, re.M):
         errors.append("Missing H1")
     external = 0
-    # Basic inline Markdown links only; full Markdown rendering is a separate check.
-    prose = re.sub(r"(?ms)^ {0,3}(\x60{3,}|~{3,}).*?^ {0,3}\1[ \t]*$", lambda m: "code" + "\n" * m[0].count("\n"), text)
     # Retain a content marker for code-only sections, including nested guides.
     pending = None
     for number, line in enumerate(prose.splitlines(), 1):
         if not line.strip():
             continue
-        heading = re.match(r"^(#{1,6})[ \t]+\S", line)
+        heading = re.match(r"^ {0,3}(#{1,6})[ \t]+\S", line)
         level = len(heading[1]) if heading else 0
         if pending and level and level <= pending[0]:
             errors.append(f"Empty section at line {pending[1]}")

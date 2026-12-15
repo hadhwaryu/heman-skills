@@ -53,3 +53,23 @@ def test_unfinished_content(tmp_path, body):
 def test_examples_are_not_empty_sections(tmp_path):
     (tmp_path / "README.md").write_text("# Project\n## Guide\n### Try\n```md\n## Empty\nTBD\n```")
     assert not tool.check(tmp_path)["errors"]
+
+
+@pytest.mark.parametrize("body", [
+    "Write `[text]()` for an empty link.",
+    "Use ``literal ` and [text](missing)`` here.",
+    "```md\nTBD\n````",
+    "~~~md\n[example](missing)\n~~~~",
+    "```md\nTBD",
+    "    TBD",
+])
+def test_markdown_examples_are_opaque(tmp_path, body):
+    (tmp_path / "README.md").write_text("# Example\n\n" + body)
+    assert not tool.check(tmp_path)["errors"]
+
+
+def test_real_errors_after_code_still_count(tmp_path):
+    (tmp_path / "README.md").write_text(
+        "# Project\n```md\nTBD\n````\n`[ok]()` [bad]()\n## Empty\n"
+    )
+    assert tool.check(tmp_path)["errors"] == ["Empty link at line 5", "Empty section at line 6"]
