@@ -85,3 +85,16 @@ def test_prose_links_after_spans_and_in_lists(tmp_path, body):
     errors = tool.check(tmp_path)["errors"]
     assert any("missing or outside" in error for error in errors)
     assert any("Empty section" in error for error in errors)
+
+
+@pytest.mark.parametrize("attr,expected", [("", True), (" open", False), (' open=""', False)])
+def test_visual_disclosure(tmp_path, attr, expected):
+    page = tmp_path / "README.md"
+    page.write_text(f"# Demo\n<details{attr}><summary>Flow</summary>\n\n<img src='flow.svg' alt='Steps'>\n</details>")
+    assert bool(tool.check(tmp_path)["errors"]) == expected
+
+
+def test_optional_text_and_code_examples(tmp_path):
+    page = tmp_path / "README.md"
+    page.write_text("# Demo\n<details>Notes</details>\n```html\n<details><img></details>\n```")
+    assert not tool.check(tmp_path)["errors"]

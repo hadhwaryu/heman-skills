@@ -1,6 +1,7 @@
 """Offline README checks and original SVG banner rendering."""
 import argparse
 import html
+from html.parser import HTMLParser
 import json
 import re
 from pathlib import Path
@@ -74,6 +75,38 @@ def prose_lines(text):
             yield "".join(parts) + line[start:]
 
 
+class VisualPanels(HTMLParser):
+    """Catch hidden inline visuals, including those inside nested panels."""
+
+    def __init__(self, errors):
+        super().__init__()
+        self.errors = errors
+        self.stack = []
+        self.closed = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "details":
+            hidden = "open" not in dict(attrs)
+            self.stack.append(hidden)
+            if hidden:
+                self.closed.append(self.getpos()[0])
+        elif tag in {"img", "video", "picture", "svg"}:
+            self.visual()
+
+    def handle_endtag(self, tag):
+        if tag == "details" and self.stack and self.stack.pop():
+            self.closed.pop()
+
+    def handle_data(self, data):
+        if "![" in data and "](" in data:
+            self.visual()
+
+    def visual(self):
+        if self.closed and self.closed[0]:
+            self.errors.append(f"Collapsed visual at line {self.closed[0]}. Use <details open>.")
+            self.closed[0] = 0
+
+
 def check(root):
     root = Path(root).resolve()
     readme = root / "README.md"
@@ -87,6 +120,12 @@ def check(root):
     prose = "\n".join(prose_lines(text))
     if not re.search(r"^ {0,3}#[ \t]+\S", prose, re.M):
         errors.append("Missing H1")
+    panels = VisualPanels(errors)
+    try:
+        panels.feed(prose)
+        panels.close()
+    except (AssertionError, ValueError):
+        errors.append("Invalid HTML in README")
     external = 0
     # Retain a content marker for code-only sections, including nested guides.
     pending = None
