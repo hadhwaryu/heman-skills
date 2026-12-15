@@ -10,8 +10,8 @@ def test_portable_workflow_contract():
                     "audit", "specs approved", "plan approved", "let's build",
                     "ship", "merge", "status", "resume", "abort", "sync main"):
         assert f"`{command}`" in text
-    assert '  version: "4.0.8"' in text.splitlines()
-    assert "# Heman Dev 4.0.8" in text.splitlines()
+    assert '  version: "4.0.9"' in text.splitlines()
+    assert "# Heman Dev 4.0.9" in text.splitlines()
     assert "session.py" in text
     assert ".cursor/work.md" not in text
     assert "<span" not in text
@@ -76,7 +76,7 @@ def test_progress_updates_explain_impact_and_track_real_milestones():
         "plain language", "what you're doing and why", "result and next step",
         "failed check", "what can continue", "blocked only when",
         "milestone checklist", "only when the total is known",
-        "Skip routine tool calls", "_**Heman Dev · v4.0.8 · Verify** — Build took 2m 34s. Running the tests._",
+        "Skip routine tool calls", "_**Heman Dev · v4.0.9 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._",
     ):
         assert phrase in guidance
 
@@ -143,15 +143,15 @@ def test_text_phase_headers():
     text = (CORE / "SKILL.md").read_text()
     progress = text.split("## Progress updates", 1)[1].split("## Delivery", 1)[0]
     final = text.split("## Final status", 1)[1]
-    assert "_**Heman Dev · v4.0.8 · Build** — Implementing the changes._" in progress
-    assert "_**Heman Dev · v4.0.8 · Verify** —" in final
+    assert "_**Heman Dev · v4.0.9 · Build** — Implementing the changes. Elapsed 0m 02s._" in progress
+    assert "_**Heman Dev · v4.0.9 · Verify** —" in final
     for line in (progress + final).splitlines():
         if line.startswith(("_**Heman Dev ·", "**Heman Dev ·")):
-            assert line.startswith("_**Heman Dev · v4.0.8 · ")
+            assert line.startswith("_**Heman Dev · v4.0.9 · ")
             assert line.startswith("_**") and line.endswith("_")
     assert "light mint green (#A7F3D0)" in progress and "default text color" in progress
     assert "Review" in progress and "Ship" in progress
-    assert "**Heman Dev · v4.0.8 · Phase**" in progress
+    assert "**Heman Dev · v4.0.9 · Phase**" in progress
     assert "*Him*" not in progress + final
     for old in ("![", "avatar", "amber", "`Heman`", "*Heman ·", "🟠", "🟢", "✅", "<span", "◉", "○"):
         assert old not in progress + final
@@ -193,7 +193,7 @@ def test_chat_version_and_measured_step_boundaries():
     for guide in ("workflow", "agent-orchestration"):
         lines = (CORE / "references" / f"{guide}.md").read_text().splitlines()
         headers = [line for line in lines if line.startswith("_**Heman Dev")]
-        assert headers and all(line.startswith("_**Heman Dev · v4.0.8 · ") for line in headers)
+        assert headers and all(line.startswith("_**Heman Dev · v4.0.9 · ") for line in headers)
 
 
 def test_timing_summary_example_accounts_for_waits_once():
@@ -208,3 +208,26 @@ def test_timing_summary_example_accounts_for_waits_once():
         durations.append(60 * int(minutes) + int(seconds))
     assert durations[:3] == [154, 15, 68]
     assert sum(durations[:-1]) == durations[-1]
+
+
+def test_every_reply_has_timing_even_without_work_steps():
+    import re
+
+    text = (CORE / "SKILL.md").read_text()
+    progress = " ".join(text.split("## Progress updates")[1].split())
+    assert "Skip the timing summary for chat" not in text
+    for phrase in ("every reply", "short chat", "before loading", "time unavailable",
+                   "turn start", "transition", "round", "elapsed time", "Before sending"):
+        assert phrase in progress
+    examples = []
+    for path in ("SKILL.md", "README.md", "references/workflow.md",
+                 "references/agent-orchestration.md"):
+        lines = [line for line in (CORE / path).read_text().splitlines()
+                 if line.startswith("_**Heman Dev ·")]
+        assert lines, path
+        for line in lines:
+            assert re.search(r"Elapsed (?:[0-9]+m [0-5][0-9]s|time unavailable)\._$", line), line
+        examples.extend(lines)
+    assert any("· Chat**" in line and "Elapsed 0m " in line for line in examples)
+    assert any("· Chat**" in line and "Elapsed time unavailable" in line for line in examples)
+    assert any("Verify took 1m 08s" in line and "Elapsed 3m 57s" in line for line in examples)

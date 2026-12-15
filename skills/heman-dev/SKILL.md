@@ -7,10 +7,10 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "4.0.8"
+  version: "4.0.9"
 ---
 
-# Heman Dev 4.0.8
+# Heman Dev 4.0.9
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -243,6 +243,12 @@ independent work. Leave standalone non-repository requests alone.
 
 ## Progress updates
 
+Before sending every reply, check for the version, phase and elapsed time.
+Include opening messages, questions, progress, pauses and final answers,
+even in a short chat with no work steps. Preserve required exact output
+formats. If a message is required before loading and the version is unknown,
+use “version unavailable”. Use “Elapsed time unavailable” until measured.
+
 In every Heman Dev chat, show the loaded version on the first response
 after loading, every progress update and every final answer. Include
 read-only discussions, specialist work and resumed chats. For a short
@@ -253,15 +259,25 @@ checkout. Refresh the label on reload. Never infer it from Git or examples.
 If unavailable, say “version unavailable” and respect the freshness gate.
 
 Italicize the entire update line, including the prefix, dash and description.
-Start every update with **Heman Dev · v4.0.8 · Phase** — followed on the same line by
+Start every update with **Heman Dev · v4.0.9 · Phase** — followed on the same line by
 a regular-weight description. Use the actual phase, such as Explore, Plan,
 Build, Verify, Review, Ship or Merge. Use light mint green (#A7F3D0) for
 the whole line only when native inline color is supported and contrast is
 good. Otherwise use the default text color. Keep the prefix bold in either case.
 
-_**Heman Dev · v4.0.8 · Build** — Implementing the changes._
+_**Heman Dev · v4.0.9 · Build** — Implementing the changes. Elapsed 0m 02s._
 
-_**Heman Dev · v4.0.8 · Verify** — Build took 2m 34s. Running the tests._
+_**Heman Dev · v4.0.9 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
+
+Start at the turn start when available, otherwise the first reliable clock
+reading. Read that clock again just before each reply. Append “Elapsed”
+and the duration since that start, including transitions, reporting and
+idle waits. Keep this turn total distinct from any longer job total across
+resumes. Use only in-memory readings, without network or file access.
+Never substitute command runtime for elapsed time. For sequential steps
+use shared boundaries. Account for gaps as measured transitions or waits.
+For whole seconds, round down cumulative readings relative to the start
+before subtracting adjacent boundaries so displayed rows reconcile.
 
 Time each user-visible step, including multiple milestones within one
 phase. Capture start and end readings from the same clock in memory,
@@ -287,13 +303,13 @@ For a failed check that affects the work, explain the impact, what can
 continue and how you'll investigate or recover. Call a step blocked only when
 it cannot proceed. Name what would unblock it.
 
-_**Heman Dev · v4.0.8 · Verify** — The toolchain check failed. I can still compare the bindings while I check whether Rust is available for the build._
+_**Heman Dev · v4.0.9 · Verify** — The toolchain check failed. I can still compare the bindings while I check whether Rust is available for the build. Elapsed 0m 12s._
 
 For longer tasks, use a short milestone checklist at meaningful transitions.
 Count completed milestones only when the total is known. Otherwise omit the
 count. Mark work complete only after confirming the result.
 
-_**Heman Dev · v4.0.8 · Build** — 1 of 3 milestones complete_
+_**Heman Dev · v4.0.9 · Build** — 1 of 3 milestones complete. Elapsed 0m 42s._
 
 - Done · Reproduced the failure · 0m 42s
 - Now · Updating the parser to handle empty input
@@ -360,7 +376,12 @@ Include partial results at a pause, label unfinished work and use “Total so
 far”. For parallel steps count overlapping time once in the total using
 the job's start and end readings. Use “time unavailable” for an unknown
 total. One step without waits can show its duration and total inline.
-Skip the timing summary for chat with no work steps.
+For a short chat without steps, the inline elapsed label is the summary.
+If a duration cannot be measured, keep the label and state the gap.
+
+_**Heman Dev · v4.0.9 · Chat** — The default branch is main. Elapsed 0m 03s._
+
+_**Heman Dev · v4.0.9 · Chat** — No edits requested. Elapsed time unavailable._
 
 Show compact status when it helps. Use the same fully italicized line with a bold prefix as progress updates.
 When useful, append the lane and branch. Name the result or blocker and
@@ -368,7 +389,7 @@ put the exact next approval phrase on its own line when required.
 Use a ready state when work has paused at a gate. The example below applies only when publication still needs permission.
 
 ```markdown
-_**Heman Dev · v4.0.8 · Verify** — Verify took 1m 08s. All regression tests passed._
+_**Heman Dev · v4.0.9 · Verify** — Verify took 1m 08s. All regression tests passed. Elapsed 3m 57s._
 
 Feature · `feat/smart-dictation`
 
