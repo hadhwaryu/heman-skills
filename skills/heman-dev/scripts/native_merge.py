@@ -31,6 +31,8 @@ def _enabled(repository):
 
 
 def require_disabled(repository):
+    if repository == "hadhwaryu/heman-whisper":
+        raise ValueError("retired repository name, update origin to hadhwaryu/whisperpace")
     if repository not in PRODUCTION:
         return
     if _enabled(repository):

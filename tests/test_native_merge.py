@@ -139,3 +139,8 @@ esac
     git(repo, "remote", "set-url", "origin", "https://github.com/other/repo.git")
     assert "origin mismatch" in call(repo, "resume", state["id"], success=False)
     assert journal(state).read_bytes() == before
+
+
+def test_retired_origin_requires_remote_update(guard):
+    with pytest.raises(ValueError, match="update origin"):
+        guard.require_disabled("hadhwaryu/heman-whisper")
