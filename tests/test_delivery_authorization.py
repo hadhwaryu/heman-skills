@@ -236,3 +236,57 @@ def test_start_preserves_requested_expiry(repo):
         assert not (repo / ".git/heman-dev").exists()
     grant = call(repo, *args, "1")["delivery_authorization"]
     assert grant["expires_at"] - grant["issued_at"] == 3600
+
+
+@pytest.mark.parametrize("expected,actual", [
+    ("merge", "publish"), ("merge", "local"), ("publish", "merge"),
+    ("publish", "local"), ("local", "publish"), ("local", "merge"),
+    ("local", "local"), ("publish", "publish"), ("merge", "merge"),
+])
+def test_start_checks_endpoint_before_creating_session(repo, expected, actual):
+    git(repo, "remote", "add", "origin", "https://github.com/example/project.git")
+    args = ["start", "update", "widget", "--base", "trunk", "--expect-endpoint", expected]
+    if actual != "local":
+        args.extend(["--scope", "Widget display", "--operation", "publish"])
+    if actual == "merge":
+        args.append("--eligible-merge")
+    if actual != expected:
+        before = git(repo, "worktree", "list", "--porcelain")
+        assert "delivery endpoint mismatch" in call(repo, *args, success=False)
+        assert git(repo, "worktree", "list", "--porcelain") == before
+        assert not (repo / ".git/heman-dev").exists()
+        return
+    state = call(repo, *args)
+    grant = state.get("delivery_authorization")
+    if expected == "local":
+        assert grant is None
+    else:
+        assert grant["eligible_merge"] is (expected == "merge")
+        assert set(grant["operations"]) == ({"publish", "merge-request"} if expected == "merge" else {"publish"})
+
+
+@pytest.mark.parametrize("expected,flags", [
+    ("publish", ["--operation", "publish", "--scope", "   "]),
+    ("publish", ["--operation", "publish", "--scope", "x" * 4001]),
+    ("publish", ["--operation", "publish", "--scope", "Widget", "--hours", "0"]),
+    ("merge", ["--operation", "publish", "--eligible-merge", "--scope", "Widget", "--hours", "169"]),
+    ("local", ["--scope", "Widget", "--operation", "remediate"]),
+    ("merge", ["--scope", "Widget", "--eligible-merge"]),
+    ("merge", ["--scope", "Widget", "--operation", "publish"]),
+])
+def test_invalid_endpoint_stops_before_reconciliation(repo, monkeypatch, expected, flags):
+    import sys
+    from test_v3_workspace import CLI
+
+    monkeypatch.syspath_prepend(str(CLI.parent))
+    import session
+
+    def unexpected_cleanup(*args):
+        pytest.fail("attempted reconciliation before rejecting delivery flags")
+
+    monkeypatch.setattr(session, "reconcile", unexpected_cleanup)
+    monkeypatch.setattr(sys, "argv", ["session.py", "--repo", str(repo), "start", "update",
+                                      "widget", "--expect-endpoint", expected, *flags])
+    with pytest.raises(SystemExit) as failure:
+        session.main()
+    assert failure.value.code == 1
