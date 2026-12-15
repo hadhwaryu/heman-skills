@@ -79,3 +79,8 @@ Only for new hadhwaryu/heman-skills jobs targeting main, the [patch policy](auto
 - docs/operations.md: environments, deploy, rollback, monitoring
 - docs/backlog.md: what's left to do, plus tool notes
 - .cursor/plans/: one plan per change (archive/ when shipped)
+
+## Signed application delivery
+The owner-sensitive-v1 application route cannot authorize changes in this
+repository. Its adoption, operator, instructions and policies always require
+human review and merge. Keep production activation separate.

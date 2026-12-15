@@ -3,7 +3,7 @@
 Continue by default within the user's request. Use existing approvals for the
 same scope and honor repository gates. Pause between stages when requested.
 A request to implement alone does not authorize publication or merge.
-Capture explicitly granted delivery operations once for the bounded task. Strict mode overrides autonomous mode for sensitive changes. Record the approved scope, repository, base, permitted operations and merge authorization with the installed session helper. Validate the grant with `check-delivery` on resume and before each operation. Never infer authorization from a bare continue.
+Capture explicitly granted delivery operations once for the bounded task. Strict mode overrides autonomous mode for sensitive changes except under the signed application procedure below. Record the approved scope, repository, base, permitted operations and merge authorization with the installed session helper. Validate the grant with `check-delivery` on resume and before each operation. Never infer authorization from a bare continue.
 
 ## Select the endpoint before starting
 
@@ -111,13 +111,13 @@ ship check or substitute GitHub auto-merge for trusted enforcement.
 2. Use the existing session helper and isolated worktree. Delegate disjoint slices using existing specialist skills. Keep one cohesive PR per feature.
 3. Run full applicable checks. Follow the [independent review procedure](independent-review.md). Missing or stale independent approvals block shipping and merge.
 4. Fix findings on the same branch; rerun checks and review on the exact new head. Limit remediation to three attempts; never weaken controls.
-5. Classify actual diff, including renames, generated files and dependencies. Unknown risk is high. Security, auth, payments, trading execution, infrastructure, migrations, CI, skills controlling approval, and policy changes require explicit human review and merge. Ordinary code requires trusted policy eligibility, independent review and CI; documentation-only changes may qualify for lower risk but never override required checks.
+5. Classify actual diff, including renames, generated files and dependencies. Unknown risk is high. Outside that procedure, security, auth, payments, trading execution, infrastructure, migrations, CI, skills controlling approval, and policy changes require explicit human review and merge. Ordinary code requires trusted policy eligibility, independent review and CI; documentation-only changes may qualify for lower risk but never override required checks.
 6. Use the read-only merge gate from a trusted operator checkout to assess current GitHub evidence. Automated merging requires a server-side gate that binds the actual target branch and head when GitHub merges. Keep merges human-operated until that control is deployed and verified. Re-evaluate on every head change and require a dedicated check publisher.
 7. Confirm provider-reported merge and submitted head, then use existing cleanup procedures. If waiting for CI beyond the session lifetime, report pending status, not completion.
 
 ## Repository rollout
 
-Audit first; preserve existing protections. Use a disposable pilot repository before bulk rollout. Require trusted CI and risk checks from protected configuration, block force pushes and unauthorized bypass, and require human review for high-risk changes. Separate policy administration from coding-agent credentials. Never automatically change repository visibility, permissions or secrets. Do not run untrusted PR code with privileged tokens. Pin reusable workflows to reviewed revisions.
+Audit first; preserve existing protections. Use a disposable pilot repository before bulk rollout. Require trusted CI and risk checks from protected configuration, block force pushes and unauthorized bypass, and require human review for high-risk changes outside the signed application route. Separate policy administration from coding-agent credentials. Never automatically change repository visibility, permissions or secrets. Do not run untrusted PR code with privileged tokens. Pin reusable workflows to reviewed revisions.
 
 Before enabling unattended merge, require a separately authorized isolated
 pilot. Demonstrate a counted independent approval, credentials isolated from
@@ -131,7 +131,7 @@ blanket alternate-branch lock. Validate each production repository separately.
 
 - Authorized documentation-only diff with all gates satisfied: eligible evidence for the operator. The default path admits only eligible modifications to the three allowlisted root documents. An optional trusted routine assessment must match the PR, base ref and SHA, head, exact files and statuses and designated reviewer. Preserve vetoes and human-only categories. Eligibility evidence alone never enables merging.
 - Unavailable independent review blocks shipping and merge. Failed CI blocks merge.
-- Sensitive diff or unknown classification: human review and merge required.
+- Sensitive diff without verified signed application eligibility or unknown classification: human review and merge required.
 - New commit after review: invalidate prior eligibility.
 - Three failed remediation attempts: escalate with logs.
 - Missing repository protections or admin permissions: report blocker.
@@ -152,3 +152,27 @@ Run the installed skill's scripts/native_merge.py with Python for a read-only
 fleet audit. A nonzero exit means drift or unavailable evidence. The skills
 repository reports its setting only. Enroll additional production repositories
 explicitly after reviewing their protections and operator eligibility.
+
+## Signed sensitive application delivery
+
+Use owner-sensitive-v1 only for a new bounded application task with an explicit
+owner request for protected delivery, a separately installed global procedure,
+a qualified production profile and repository policy permitting that route.
+This exception never extends a routine grant. Missing controls, holds, unknown
+risk, higher-priority manual rules, policy or operator changes require human
+handling. Never split a task or reuse a session to qualify.
+
+Start with the exact scope prefixed by `owner-sensitive-v1 `, publish,
+remediate and eligible merge, with the merge endpoint assertion. Check next.
+Before building, use the trusted operator's proposal helper and require the
+owner's external signature over the session, scope, base, operations, expiry
+and allowed paths. Never sign on the owner's behalf. Use the installed global
+procedure to verify the signature at resume and before each operation in
+addition to session checks. A scope prefix or journal alone grants nothing.
+
+Verify all tests, obtain fresh independent and specialist review and attest
+each exact candidate before publishing. Recheck before PR creation and any
+replacement. Require strict CI, counted approval and server-enforced target
+and head. Only the qualified operator may squash once. Verify the receipt,
+submitted head, parent and tree before normal retirement. Never retry a
+started job automatically or activate this procedure through itself.

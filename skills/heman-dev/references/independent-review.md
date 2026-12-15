@@ -17,7 +17,11 @@ depth to risk. A low-risk change still needs an independent verdict.
 3. Require coverage of correctness, failure cases, compatibility, security,
    affected callers and regression tests. Add relevant specialist review for
    sensitive changes. Unknown risk is high. High-risk changes additionally
-   require human review and merge under repository policy.
+   require human review and merge unless the repository explicitly permits
+   owner-sensitive-v1. For that route compare the full behavior to the signed
+   purpose and paths, including tests and collateral effects. Reject any
+   uncertainty, policy change, weakened control or out-of-scope behavior.
+   Record the specialist findings alongside the independent verdict.
 4. Accept only Approve or Approve with nits from the assigned reviewer for
    the complete candidate. Missing, partial, stale or conflicting evidence,
    Request changes, or any open Blocker or Major finding stops delivery.

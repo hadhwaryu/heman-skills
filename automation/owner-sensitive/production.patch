@@ -1,0 +1,159 @@
+--- a/routine.py
++++ b/routine.py
+@@ -21,5 +21,7 @@
+
+
+-def eligible(repo, name, docs):
++def eligible(repo, name, docs, owner_paths=None):
++    if owner_paths is not None and name not in owner_paths:
++        return False
+     if name in docs:
+         return True
+@@ -27,5 +29,5 @@
+     return bool(pattern and len(name) <= 220 and
+                 re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*", name)
+-                and ".." not in name and not RISK.search(name)
++                and ".." not in name and (owner_paths is not None or not RISK.search(name))
+                 and re.fullmatch(pattern, name))
+
+@@ -55,10 +57,10 @@
+
+
+-def validate(j, get, path, count, docs, oid):
++def validate(j, get, path, count, docs, oid, owner_paths=None):
+     require(type(count) is int and 1 <= count <= LIMIT, "application change too large")
+     rows = get(path + "/files?per_page=100")
+     names = {r["filename"] for r in rows}
+     require(len(rows) == len(names) == count and names - docs and
+-            all(eligible(j["repo"], n, docs) for n in names), "outside routine application scope")
++            all(eligible(j["repo"], n, docs, owner_paths) for n in names), "outside routine application scope")
+     base, head = j["base"], j["head"]
+     require(get(f"/compare/{base}...{head}")["merge_base_commit"]["sha"] == base, "stale base")
+@@ -113,5 +115,5 @@
+
+
+-def local_check(repo, base, head, tree, docs):
++def local_check(repo, base, head, tree, docs, owner_paths=None):
+     """Read committed objects only, with no diff drivers, hooks or external filters."""
+     import os
+@@ -133,5 +135,5 @@
+     for meta,name in zip(rows[::2],rows[1::2]):
+         old,new,prev,blob,status=meta.split()
+-        require(eligible(repo,name,docs) and name not in names and new=="100644" and
++        require(eligible(repo,name,docs,owner_paths) and name not in names and new=="100644" and
+                 ((old,status)==(":100644","M") or
+                  ((old,status)==(":000000","A") and name not in docs)), "unsupported file or mode")
+@@ -154,4 +156,8 @@
+     require(0 < len(lines) <= 1200 and len(diff) <= 160000, "diff outside review budget")
+     content = "\n".join(lines)
++    if owner_paths is not None:
++        require(not re.search(r"(?i)private.key|\.github/|\b(?:xfail|skip|ignore|only)\b", content),
++                "manual review required")
++        return
+     require(not RISK.search(content) and not re.search(
+         r"(?i)\b(?:eval|exec|spawn|subprocess|sudo|chmod|keyring|cookie|crypto|fetch|"
+--- a/prodgate.py
++++ b/prodgate.py
+@@ -114,7 +114,7 @@
+
+
+-def diff(j, get, path, count):
++def diff(j, get, path, count, owner_paths=None):
+     if j.get("kind") == "application":
+-        return routine.validate(j, get, path, count, DOCS, oid)
++        return routine.validate(j, get, path, count, DOCS, oid, owner_paths)
+     rows = get(path + "/files?per_page=100")
+     names = {r["filename"] for r in rows}
+@@ -167,5 +167,5 @@
+
+
+-def check(j, get, final=False):
++def check(j, get, final=False, *, owner_paths=None):
+     """Return True on complete evidence. Raise on all failures, including unavailable APIs."""
+     try:
+@@ -198,5 +198,5 @@
+             return p["changed_files"]
+         count = current()
+-        diff(j, get, path, count)
++        diff(j, get, path, count, owner_paths)
+         reviews_and_ci(j, get, path, final)
+         require([(r["login"], r["role_name"]) for r in get("/collaborators?per_page=100")]
+--- a/deliver.py
++++ b/deliver.py
+@@ -44,5 +44,9 @@
+ def run(args):
+  mode,name,session,number,base,head,tree,reviewer=args
+- application=mode in ('attest-app','check-app','deliver-app')
++ sensitive=mode in ('attest-sensitive','verify-sensitive','check-sensitive','deliver-sensitive')
++ if sensitive:
++  import owner_sensitive
++  assert 'hadhwaryu/'+name in g.ALLOWED
++ application=sensitive or mode in ('attest-app','check-app','deliver-app')
+  assert mode in ('check','deliver','attest-docs') or application
+  if 'hadhwaryu/'+name not in g.ALLOWED:
+@@ -69,16 +73,25 @@
+  def session_read(cmd,*a):
+   return json.loads(subprocess.run([sys.executable,'-EBS',S,cmd,session,*a],capture_output=True,timeout=25,check=True).stdout)
++ owner_paths=None
+  if application:
+   for value in (base,head,tree):g.oid(value)
+   def evidence(a,s,create=False):
+-   key=routine.review_key(a,s,repo,session,base,head,tree,reviewer)
++   nonlocal owner_paths
++   if sensitive:
++    paths=owner_sensitive.authorize(a,repo,session,base)
++    assert owner_paths is None or paths==owner_paths
++    owner_paths=paths
++    key=owner_sensitive.review(a,s,head,tree,reviewer,paths)
++   else:
++    key=routine.review_key(a,s,repo,session,base,head,tree,reviewer)
+    routine.receipt(D,key,create)
+-  if mode=='attest-app':
++  if mode in ('attest-app','attest-sensitive','verify-sensitive'):
+    a=session_read('check-delivery','publish')
+    s=session_read('status')
+    assert n==0 and s['phase']=='verify' and Path(s['workspace']).resolve()==Path.cwd()
+-   routine.local_check(repo,base,head,tree,g.DOCS)
++   if sensitive:owner_paths=owner_sensitive.authorize(a,repo,session,base)
++   routine.local_check(repo,base,head,tree,g.DOCS,owner_paths)
+    assert get('/git/ref/heads/main')['object']['sha']==base
+-   evidence(a,s,True)
++   evidence(a,s,mode!='verify-sensitive')
+    return
+  if mode=='attest-docs':
+@@ -118,17 +131,19 @@
+  def counted():
+   return gh('pr','view',str(n),'-R',repo,'--json','reviewDecision,mergeStateStatus,baseRefOid,headRefOid')==dict(reviewDecision='APPROVED',mergeStateStatus='CLEAN',baseRefOid=base,headRefOid=head)
+- g.check(j,get)
++ g.check(j,get,owner_paths=owner_paths)
+  current()
+  print('preflight passed',flush=True)
+- if mode in ('check','check-app'):return
+- label='routine application' if application else 'documentation'
++ if mode in ('check','check-app','check-sensitive'):return
++ label='owner-approved sensitive application' if sensitive else 'routine application' if application else 'documentation'
+  with (D/('started-'+head)).open('x') as f:json.dump(dict(job=j,reviewer=reviewer,session=session),f)
+  with identity('review',j['repo_id']) as token:
+   current()
+   assert get(path+'/reviews')==[]
++  if sensitive:grant()
+   r=api(root+path+'/reviews',token,'POST',dict(event='APPROVE',commit_id=head,body='Independent '+label+' review approved by '+reviewer+'.\n\nHeman-Base: '+base))
+   assert r['user']['id']==369138152 and r['state']=='APPROVED'
+   current()
+   assert [x['id'] for x in get(path+'/reviews')]==[r['id']]
++  if sensitive:grant()
+   c=api(root+'/check-runs',token,'POST',dict(name=g.MARK,head_sha=head,status='completed',conclusion='success',output=dict(title='Reviewed '+label,summary='Checked exact tree, CI, protections and session authorization.')))
+   assert c['app']['id']==6219893
+@@ -139,5 +154,5 @@
+  print('counted',flush=True)
+  with identity('merge',j['repo_id']) as token:
+-  g.check(j,get,True)
++  g.check(j,get,True,owner_paths=owner_paths)
+   current()
+   assert counted() and grant()==(a,branch) and time.time()+15<j['expires']
+@@ -148,4 +163,5 @@
+  p=get(path)
+  commit=get('/git/commits/'+sha)
++ if sensitive:assert p['head']['sha']==head and p['number']==n
+  assert p['merged'] and p['merge_commit_sha']==sha and p['merged_by']['id']==369138438 and p['base']['ref']=='main'
+  assert [x['sha'] for x in commit['parents']]==[base] and commit['tree']['sha']==tree and get('/git/ref/heads/main')['object']['sha']==sha

@@ -115,7 +115,7 @@ When a decision is missing, group related questions and request only the
 unresolved permission or requirement. Offer step-by-step review on request.
 
 Publication and merge each require explicit authorization. A single request
-can grant both. Explicit bounded authorization for autonomous delivery may cover spec, plan, implementation, publication and eligible merge in one request. Record scope and authorization in the session plan. Strict mode overrides autonomous mode for sensitive or unknown-risk changes. Follow [autonomous delivery](references/autonomous-delivery.md); if required publication enforcement or independent review is unavailable, stop before shipping and merge. A missing merge-only control blocks automated merge. Never treat a generic continuation as new authorization.
+can grant both. Explicit bounded authorization for autonomous delivery may cover spec, plan, implementation, publication and eligible merge in one request. Record scope and authorization in the session plan. Strict mode overrides autonomous mode for sensitive or unknown-risk changes except for the separately signed owner-sensitive-v1 application route in the delivery guide. Unknown risk stays manual. Follow [autonomous delivery](references/autonomous-delivery.md); if required publication enforcement or independent review is unavailable, stop before shipping and merge. A missing merge-only control blocks automated merge. Never treat a generic continuation as new authorization.
 
 For a bounded task, “follow through and auto-merge” or equivalent explicit
 language authorizes publication, in-scope fixes and eligible merge. Capture
@@ -286,8 +286,9 @@ a batch of up to three prepublication corrections through the
 [recovery procedure](references/recovery.md). Never answer the prompt for them.
 
 Use the [ship guide](references/ship.md) for verification, independent review,
-publication and merge. High-risk changes need human review and must never be
-merged automatically. After confirmed merge, perform the cleanup steps the
+publication and merge. High-risk changes require human review and merge unless every
+owner-sensitive-v1 gate in the delivery guide holds. Policy changes always
+require human review and merge. After confirmed merge, perform the cleanup steps the
 session owns and hand host-owned workspace retirement to the host. Report the
 specific reason any cleanup step was blocked.
 

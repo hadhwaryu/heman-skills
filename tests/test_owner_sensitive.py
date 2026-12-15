@@ -1,0 +1,118 @@
+import json
+import subprocess
+from types import SimpleNamespace
+
+import pytest
+
+from automation import owner_sensitive as gate
+
+
+@pytest.fixture
+def job(tmp_path, monkeypatch):
+    grant = dict(session="a"*32, repository="hadhwaryu/claimiq", base_branch="main",
+                 base_commit="b"*40, scope="owner-sensitive-v1 Redact private fields",
+                 issued_at=100, expires_at=500, eligible_merge=True, mode="autonomous",
+                 operations=["publish", "remediate", "merge-request"])
+    directory = tmp_path / "claimiq"
+    directory.mkdir()
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    monkeypatch.setattr(gate, "time", lambda: 120)
+    calls = []
+
+    def verify(args, **kwargs):
+        calls.append((args, kwargs))
+    monkeypatch.setattr(subprocess, "run", verify)
+    path = directory / (grant["session"] + ".json")
+    manifest = dict(grant, paths=["claimiq/retrieval.py"])
+    path.write_text(json.dumps(manifest))
+    return SimpleNamespace(grant=grant, manifest=manifest, path=path, calls=calls)
+
+
+def check(job):
+    return gate.authorize(job.grant, "hadhwaryu/claimiq", "a"*32, "b"*40)
+
+
+def test_signature_and_revocation(job):
+    assert check(job) == {"claimiq/retrieval.py"}
+    args, kw = job.calls[0]
+    assert args[:3] == ["/usr/bin/ssh-keygen", "-Y", "verify"]
+    assert "hadhwaryu" in args and "heman-sensitive-v1" in args
+    assert kw["input"] == job.path.read_bytes() and kw["check"] and kw["timeout"] <= 10
+    job.path.unlink()
+    with pytest.raises(OSError):
+        check(job)
+
+
+def test_untrusted_signature(job, monkeypatch):
+    def reject(*args, **kw):
+        raise subprocess.CalledProcessError(1, "verify")
+    monkeypatch.setattr(subprocess, "run", reject)
+    with pytest.raises(subprocess.CalledProcessError):
+        check(job)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("session", "../other"), ("repository", "hadhwaryu/heman-skills"),
+    ("base_branch", "other"), ("base_commit", "e"*40), ("scope", "other"),
+    ("issued_at", 130), ("expires_at", 120), ("expires_at", 90000),
+    ("eligible_merge", False), ("operations", ["publish"]), ("mode", "strict"),
+])
+def test_invalid_even_when_signed(job, field, value):
+    job.grant[field] = job.manifest[field] = value
+    job.path.write_text(json.dumps(job.manifest))
+    with pytest.raises(ValueError):
+        check(job)
+
+
+@pytest.mark.parametrize("path", ["../a", ".github/workflows/ci.yml", "AGENTS.md",
+                                  "src/policy.py", "claimiq/../auth.py", "a\nfile"])
+def test_untrusted_path(job, path):
+    job.manifest["paths"].append(path)
+    job.path.write_text(json.dumps(job.manifest))
+    with pytest.raises(ValueError):
+        check(job)
+
+
+def test_changed_scope_and_duplicate_fields(job):
+    job.grant["scope"] += " and export"
+    with pytest.raises(ValueError):
+        check(job)
+    job.path.write_text('{"scope":"other",' + json.dumps(job.manifest)[1:])
+    with pytest.raises(ValueError):
+        check(job)
+
+
+def test_review_binding(job):
+    head = "c"*40
+    state = dict(verified=True, held=False, revision=1, branch="feat/redact",
+                 coordination={"checks": {"suite": [1, "main", "b"*40, head, "test"]}})
+    key = gate.review(job.grant, state, head, "d"*40, "reviewer", check(job))
+    assert key["head"] == head and key["tree"] == "d"*40 and key["risk"] == "owner-sensitive"
+    for change in ({"held": True}, {"revision": 2}, {"verified": False}):
+        with pytest.raises(ValueError):
+            gate.review(job.grant, dict(state, **change), head, "d"*40, "reviewer", check(job))
+    with pytest.raises(ValueError):
+        gate.review(job.grant, state, "e"*40, "d"*40, "reviewer", check(job))
+
+
+def test_proposal_is_only_the_signed_payload(job):
+    state = dict(delivery_authorization=dict(job.grant, version=1), id="a"*32,
+                 held=False, revision=1, phase="spec", pr=None)
+    paths = job.manifest["paths"]
+    assert gate.proposal(state, paths) == job.manifest
+    for change in (dict(phase="shipped"), dict(revision=2), dict(held=True), dict(pr={})):
+        with pytest.raises(ValueError):
+            gate.proposal(dict(state, **change), paths)
+
+
+def test_workflow_requires_separate_approval_and_protected_delivery():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    skill = root / "skills/heman-dev"
+    for file in ("SKILL.md", "references/ship.md", "references/independent-review.md",
+                 "references/autonomous-delivery.md"):
+        assert "owner-sensitive-v1" in (skill / file).read_text()
+    template = (root / "automation/owner-sensitive/global.md").read_text()
+    for marker in ("verify-sensitive", "attest-sensitive", "deliver-sensitive",
+                   "check-delivery", "human review and merge", "counted approval"):
+        assert marker in template
