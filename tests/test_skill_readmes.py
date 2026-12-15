@@ -102,8 +102,8 @@ def test_catalog_links_point_to_skill_cards():
 def test_heman_progress_examples_match_the_skill():
     core = SKILLS / "heman-dev"
     examples = {
-        "_**Heman Dev · Build** — Implementing the changes._",
-        "_**Heman Dev · Verify** — Running the tests._",
+        "_**Heman Dev · v4.0.8 · Build** — Implementing the changes._",
+        "_**Heman Dev · v4.0.8 · Verify** — Build took 2m 34s. Running the tests._",
     }
     assert examples.isdisjoint(README.read_text().splitlines())
     for path in (core / "SKILL.md", DEV_GUIDE):

@@ -44,9 +44,9 @@ name it, explain what is finished and give the next check or resume condition.
 Use bounded waits when supported. Avoid extra polling just to send updates.
 On recovery, say which check confirmed progress and what remains.
 
-_**Heman Dev · Build** — The parser passes its unit tests. I’m checking why the import still times out with a large file._
+_**Heman Dev · v4.0.8 · Build** — Parser tests passed in 0m 12s. I’m checking why the import still times out with a large file._
 
-_**Heman Dev · Verify** — Local checks passed. The hosted test job is queued, and I’ll check its result when a runner picks it up._
+_**Heman Dev · v4.0.8 · Verify** — Local checks passed in 1m 08s. The hosted test job is queued, and I’ll check its result when a runner picks it up._
 
 ## Make the next action clear
 
@@ -69,6 +69,6 @@ fails, report the remaining gap without repeating the original request.
 Close with verified results, relevant links and unfinished steps. Label
 simulations and pending checks explicitly.
 
-_**Heman Dev · Verify** — The test runner is queued. I’ll check again in two minutes. You don’t need to do anything._
+_**Heman Dev · v4.0.8 · Verify** — The test runner is queued. I’ll check again in two minutes. You don’t need to do anything._
 
-_**Heman Dev · Build** — The export still fails because the selected folder is read-only. In Settings → Export, choose a writable folder and reply here. I’ll verify access and rerun the export._
+_**Heman Dev · v4.0.8 · Build** — The export still fails because the selected folder is read-only. In Settings → Export, choose a writable folder and reply here. I’ll verify access and rerun the export._
