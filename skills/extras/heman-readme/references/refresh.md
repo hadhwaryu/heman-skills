@@ -2,6 +2,10 @@
 
 Keep a short brief in the conversation unless the user requests a file. Include audience, promise, first example, next action and constraints. Attach a revision and source location to each claim. Record where it appears, whether it was observed, measured, simulated, planned or unverified, and any limitation. For media include the source, permitted use, accessible description and associated facts. Never carry private paths, secrets or unapproved material into public output.
 
+## Verify the active path
+
+For every command, shortcut and UI label, trace the shipping platform and fresh profile through initialization, binding registration and the action handler. Compare with tests and current UI. A migration, alternate backend, fixture or personal setting cannot establish a default. Keep alternate key combinations out of the main path. Point customized users to their displayed binding. Verify spoken examples, captions, badge values, diagrams and alt text against the same facts. When sources disagree, narrow the claim or flag it for confirmation.
+
 ## Worked example
 
 A Mac user wants to dictate into an editor. On Heman Whisper revision 71afe82, check the default shortcut in src-tauri/src/settings.rs and the model readiness and cleanup deadlines in src-tauri/src/actions.rs. Confirm availability separately against current releases. If only source is available, lead with the local build and offer a release link. Keep development commands in the build guide.

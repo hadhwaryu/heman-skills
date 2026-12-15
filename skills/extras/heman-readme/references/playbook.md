@@ -72,6 +72,25 @@ flowchart TD
   requirements and license against the actual file. Separate model terms
   from software terms. Omit unsupported badges and empty sections.
 
+## Badge row and expandable visuals
+
+Use a compact two-tone repository badge style. Pair a familiar icon with a short label and value, such as License and MIT. Use a local static SVG for fixed facts when appropriate. Link each badge to its evidence. Check the row at phone width and allow wrapping between badges. Keep icon size, text baseline, spacing and contrast consistent. Never use an icon as the only label.
+
+Place a diagram or demo in one disclosure with a descriptive summary. Keep headings, setup steps, warnings and equivalent text visible outside it. Use this pattern on GitHub with real project assets.
+
+```html
+<details open>
+<summary>How a draft reaches the editor</summary>
+
+<p align="center">
+  <img src="docs/flow.svg" alt="A confirmed edit skips cleanup before the destination check.">
+</p>
+
+</details>
+```
+
+Start disclosure, summary and paragraph blocks at column one. Indent inline HTML children two spaces inside each block. Keep blank lines around Markdown inside HTML. Align list continuations with the first word. Check for accidental code blocks, clipped icons and broken nested lists. Open the rendered page with no interaction, then close and reopen every panel. On surfaces without disclosure support leave media visible. Reserve collapsed panels for optional text.
+
 ## Quality rubric
 
 | Dimension | Points | Evidence |

@@ -6,7 +6,7 @@ description: >-
   Heman Read Me, Human README or /heman-readme. Research, write, check
   and review the result in one request.
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Heman README
@@ -15,6 +15,12 @@ Run the whole job here. Use the bundled [playbook](references/playbook.md)
 and [refresh guide](references/refresh.md) on every pass. Handle research,
 writing, assets and verification yourself. Never ask the owner to prepare
 fact maps, choose a template, run a renderer or invoke another README skill.
+
+## Presentation and accuracy on every pass
+
+Use compact linked badges with recognizable icons, paired labels and values, consistent height and accessible names. Show demos and diagrams immediately in expanded, collapsible sections where supported. Check indentation and test closing and reopening them. Follow the playbook for markup and layout.
+
+Verify each reader-facing statement against the current implementation, including key symbols, setup order and failure behavior. Follow the refresh guide for defaults and exceptions. Remove unsupported instructions.
 
 ## Resolve intent
 
