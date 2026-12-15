@@ -1,0 +1,25 @@
+--- a/job.py
++++ b/job.py
+@@ -3,3 +3,4 @@
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ import gate
++import sensitive_pilot
+ from auth import D,repo,root,api,identity
+@@ -27,2 +28,5 @@
+   g=json.loads(p.stdout)
++  status=subprocess.run([sys.executable,'-EBS',str(s),'status',j['session']],
++                        cwd='/private/tmp/heman-1496609423/repo',capture_output=True,timeout=15,check=True)
++  sensitive_pilot.check_candidate(g,json.loads(status.stdout),j)
+   assert g['repository']==repo and g['base_branch']=='main' and g['base_commit']==base and g['eligible_merge'] is True and g['expires_at']==j['expires']
+@@ -45,4 +49,6 @@
+  if sys.argv[1:]==['check']:return 'preflight'
++ (D/('started-'+head)).touch(exist_ok=False)
+  with identity('review') as token:
+   for name in sorted(gate.CHECKS):
++   current()
+    grant()
+@@ -82,3 +88,3 @@
+    payload=(D/'processing.json').read_bytes()
+-   assert hashlib.sha256(payload).hexdigest()=='c50f1fa93b48409cb911b53b88b0bf185bcb62683059ed941b8725cabd78573a'
++   assert hashlib.sha256(payload).hexdigest()=='ADMIN_PIN_AFTER_INDEPENDENT_REVIEW'
+    result=run(json.loads(payload))

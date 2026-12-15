@@ -128,3 +128,77 @@ def test_invalid_proposal_before_signing(job, paths):
     with pytest.raises(ValueError):
         gate.proposal(state, job.manifest["paths"])
     assert not job.calls
+
+
+def test_native_keys_require_explicit_purpose(job):
+    grant = dict(job.grant, repository="hadhwaryu/heman-whisper")
+    paths = ["src-tauri/src/shortcut/native_keys.rs", "src-tauri/src/transcription_coordinator.rs"]
+    state = dict(delivery_authorization=grant, id=grant["session"], held=False,
+                 revision=1, phase="plan", pr=None)
+    with pytest.raises(ValueError):
+        gate.proposal(state, paths)
+    grant["scope"] = gate.PREFIX + "native-hotkeys Finish locked dictation"
+    assert gate.proposal(state, paths)["paths"] == paths
+    with pytest.raises(ValueError):
+        gate.proposal(state, paths[1:])
+
+
+def test_pilot_is_separate_and_revocable(job, monkeypatch):
+    from automation import sensitive_pilot as pilot
+
+    grant = dict(job.grant, repository=pilot.REPO, scope=pilot.SCOPE)
+    with pytest.raises(ValueError):
+        gate.identity(pilot.REPO, grant["session"], grant["base_commit"])
+    with pytest.raises(ValueError):
+        pilot.proposal(job.grant)
+    payload = pilot.proposal(grant)
+    assert payload == dict(grant, paths=["README.md"])
+    monkeypatch.setattr(pilot, "ROOT", job.path.parent)
+    job.path.write_text(json.dumps(payload))
+    pilot.authorize(grant)
+    assert "heman-sensitive-pilot-v1" in job.calls[-1][0]
+    for change in [dict(paths=["src/main.rs"]), dict(scope=gate.PREFIX+"other"),
+                   dict(session="../bad"), dict(expires_at=120)]:
+        job.path.write_text(json.dumps(dict(payload, **change)))
+        with pytest.raises(ValueError):
+            pilot.authorize(grant)
+    job.path.unlink()
+    with pytest.raises(OSError):
+        pilot.authorize(grant)
+
+
+def test_pilot_binding_and_withdrawal(job, monkeypatch):
+    from automation import sensitive_pilot as pilot
+
+    head = "c"*40
+    pr = dict(number=8, repository=pilot.REPO, head=head)
+    grant = dict(job.grant, repository=pilot.REPO, scope=pilot.SCOPE, pull_request=pr)
+    state = dict(id=grant["session"], phase="shipped", pr=pr, verified=True, held=False,
+                 revision=1, branch="update/fixture",
+                 coordination={"checks": {"suite": [1, "main", "b"*40, head, "tests"]}})
+    candidate = dict(pr, session=state["id"], base=grant["base_commit"], branch=state["branch"],
+                     tree="d"*40, reviewer="independent", verdict="Approve", expires=500)
+    monkeypatch.setattr(pilot, "ROOT", job.path.parent)
+    job.path.write_text(json.dumps(pilot.proposal(grant)))
+    pilot.check_candidate(grant, state, candidate)
+    for change in [dict(held=True), dict(revision=2), dict(phase="build"), dict(branch="main")]:
+        with pytest.raises(ValueError):
+            pilot.check_candidate(grant, dict(state, **change), candidate)
+    for change in [dict(head="e"*40), dict(number=9), dict(reviewer="hadhwaryu"), dict(verdict="Reject")]:
+        with pytest.raises(ValueError):
+            pilot.check_candidate(grant, state, dict(candidate, **change))
+    job.path.unlink()
+    with pytest.raises(OSError):
+        pilot.check_candidate(grant, state, candidate)
+
+
+def test_no_cross_route_scope(job):
+    from automation import sensitive_pilot as pilot
+
+    assert pilot.SCOPE.startswith("owner-sensitive-pilot-v1 ")
+    with pytest.raises(ValueError):
+        pilot.proposal(dict(job.grant, repository=pilot.REPO))
+    wrong = dict(job.grant, scope=pilot.SCOPE)
+    with pytest.raises(ValueError):
+        gate.validate(dict(wrong, paths=["claimiq/retrieval.py"]), wrong,
+                      wrong["repository"], wrong["session"], wrong["base_commit"])
