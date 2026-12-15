@@ -1,8 +1,8 @@
 # Context Engineering
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Give an agent enough project evidence to continue accurately when the conversation has grown long or the task has changed.
+When an agent repeats a mistake, trace it to missing or outdated context. Build a short note a fresh session can use.
 
 ## Why does the agent keep choosing the old API?
 

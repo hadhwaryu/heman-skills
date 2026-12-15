@@ -1,5 +1,7 @@
 # Heman Dev workflow checks
 
+[Heman Dev](../README.md) · [Skill instructions](../SKILL.md)
+
 The cases in `cases.json` use ordinary language and cover successful progress,
 read-only requests, ambiguous approval, high-risk merge, and untrusted review
 comments. They exercise the existing Heman Dev workflow. They are inspired by

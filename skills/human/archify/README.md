@@ -1,6 +1,6 @@
 # Archify
 
-[All skills](../../../README.md#catalog) / [Human](../README.md)
+[![Human](../../../docs/images/nav/human.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
 Follow a request through committed source code in a local, interactive diagram. This skill uses the original [Archify viewer](https://github.com/tt-a1i/archify).
 
@@ -10,6 +10,9 @@ Follow a request through committed source code in a local, interactive diagram. 
 
 In an example uploader, the important question might be whether retrying creates a second file. A useful diagram shows where the successful and failed paths diverge.
 
+<details open>
+<summary>Example upload and retry paths</summary>
+
 ```mermaid
 flowchart TD
     Pick[Choose a file] --> Send[Send upload]
@@ -18,7 +21,9 @@ flowchart TD
     Retry -->|Try again| Send
 ```
 
-This is an illustrative sketch. In the generated viewer, follow the source links at the retry step and the server handler to check how the project handles duplicates. The diagram alone cannot prove that a retry is safe.
+</details>
+
+This sketch illustrates a timeout returning to the same upload step. In the generated viewer, follow the source links at the retry step and the server handler to check how the project handles duplicates. The diagram alone cannot prove that a retry is safe.
 
 ## Choose the scope
 

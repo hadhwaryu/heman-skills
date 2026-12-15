@@ -1,16 +1,21 @@
 # Heman Dev
 
-[All skills](../../README.md#catalog) / [Install](../../README.md#install) / [Automatic routing](#automatic-routing) / [Skill instructions](SKILL.md)
+[![Personal](../../docs/images/nav/personal.svg)](../../README.md#mine) · [All skills](../../README.md#catalog) · [Install](../../README.md#install) / [Automatic routing](#automatic-routing) / [Skill instructions](SKILL.md)
 
 Describe a repository change once. Heman Dev keeps the context, tests and
 approvals together as the work moves from your request to the result.
 
 > Add offline search for saved notes and open a pull request. Include only notes already on this device.
 
+<details open>
+<summary>Follow offline search from request to pull request</summary>
+
 <picture>
   <source media="(max-width: 640px)" srcset="../../docs/images/offline-search-mobile.svg">
   <img width="100%" src="../../docs/images/offline-search.svg" alt="Example workflow. Heman Dev scopes search to local notes, plans an offline test, builds the feature and obtains independent review before opening the requested pull request.">
 </picture>
+
+</details>
 
 In this example, the agent writes a test that saves a note, disconnects the
 network and searches for a phrase in that note. It implements the search,

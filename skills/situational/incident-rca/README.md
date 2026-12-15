@@ -1,17 +1,8 @@
 # Incident RCA
 
-[All skills](../../../README.md#catalog) / [Situational](../README.md)
+[![Situational](../../../docs/images/nav/situational.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Build a blameless root cause analysis from alerts, logs, chat excerpts and recovery notes. The report separates the event that started the incident from the condition that made it possible.
-
-**Use when**<br>
-You need a postmortem with a sourced timeline, customer impact and follow-up work.
-
-**Not for**<br>
-Live incident command. For a short leadership brief, see [Executive Summary](../exec-summary/README.md).
-
-**Invoke**<br>
-Ask for an RCA. Supply timestamps with time zones, sources, impact measurements and recovery steps. Flag conflicting reports.
+Reconstruct an incident from alerts, logs and recovery notes. A blameless root cause analysis (RCA) distinguishes the trigger, the underlying problem and what remains unknown.
 
 ## Reconstruct the first six minutes
 
@@ -27,6 +18,17 @@ Ask for an RCA. Supply timestamps with time zones, sources, impact measurements 
 
 **Still open** · Which change caused the errors? When did processing return to normal? How many customers saw delays?
 
-The report keeps the resolution time open until the evidence supports it. Actions cover prevention, detection or mitigation and include owners and due dates where known.
+The drop in errors at 09:06 supports mitigation. Confirming recovery also requires evidence that the backlog cleared. Actions cover prevention, detection or mitigation and include owners and due dates where known.
+
+## When to use this skill
+
+**Use when**<br>
+You need a postmortem with a sourced timeline, customer impact and follow-up work.
+
+**Not for**<br>
+Live incident command. For a short leadership brief, see [Executive Summary](../exec-summary/README.md).
+
+**Invoke**<br>
+Ask for an RCA. Supply timestamps with time zones, sources, impact measurements and recovery steps. Flag conflicting reports.
 
 [Report template](templates/rca.md) · [Skill instructions](SKILL.md)

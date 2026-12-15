@@ -1,8 +1,8 @@
 # Test-Driven Development
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Build one observable behavior at a time, starting with a test that fails for the expected reason.
+Start with a failing test for one visible result. For a reading list, saving the same article twice should leave one entry.
 
 ## What should the caller observe?
 

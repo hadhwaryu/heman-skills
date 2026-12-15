@@ -1,6 +1,6 @@
 # Idea Refine
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
 Turn a rough proposal into a one-page brief with a concrete first experiment.
 
@@ -18,7 +18,7 @@ Describe who feels the problem, what they do today and which constraint matters 
 - **Assumption** — current document ownership is accurate. Check ten recent assignments first.
 - **Deferred** — team analytics can wait until reviewers can reliably find their own work.
 
-The full brief also captures open questions. It can stay in chat or, with confirmation, be saved under `docs/ideas/`.
+Who sees a document with no assigned reviewer? Keep that open question in the brief. The brief stays in chat unless you ask to save it, for example under `docs/ideas/`.
 
 [Prototype the riskiest assumption](../../situational/prototype/README.md)
 

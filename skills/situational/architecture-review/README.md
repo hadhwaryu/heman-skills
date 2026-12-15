@@ -1,17 +1,8 @@
 # Architecture Review
 
-[All skills](../../../README.md#catalog) / [Situational](../README.md)
+[![Situational](../../../docs/images/nav/situational.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Find the failure that would keep a design out of production. Each finding connects a requirement to evidence, a remedy and the cost of that remedy.
-
-**Use when**<br>
-You have a design, diagram or codebase and want to assess production readiness.
-
-**Not for**<br>
-Line-level findings on a proposed change. Use [Code Review](../code-review/README.md).
-
-**Invoke**<br>
-Ask for an architecture review. Include peak demand, recovery targets and any hard constraints. Missing targets appear as assumptions.
+Check whether a design can meet its recovery, capacity and cost targets. The scorecard identifies what could fail first and what a fix would cost.
 
 ## Can the queue survive a long outage?
 
@@ -27,5 +18,16 @@ Ask for an architecture review. Include peak demand, recovery targets and any ha
 **First change** · Size retention for the outage plus recovery time and a safety margin. Budget for extra storage. Measure recovery under peak traffic before picking the final window.
 
 The full report includes a Mermaid system map, prioritized risks, open questions and decisions worth recording. An updated diagram shows structural recommendations.
+
+## When to use this skill
+
+**Use when**<br>
+You have a design, diagram or codebase and want to assess production readiness.
+
+**Not for**<br>
+Line-level findings on a proposed change. Use [Code Review](../code-review/README.md).
+
+**Invoke**<br>
+Ask for an architecture review. Include peak demand, recovery targets and any hard constraints. Check the listed assumptions before relying on the scorecard.
 
 [Review checklist](references/checklist.md) · [Skill instructions](SKILL.md)

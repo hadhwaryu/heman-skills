@@ -1,5 +1,7 @@
 # Approving one task on a Mac
 
+[Repository automation](../../README.md) · [Rollout conditions](../README.md)
+
 This optional owner tool signs the existing proposal bytes. It neither
 publishes files to the operator nor changes the GitHub review procedure.
 Keep the [production rollout conditions](../README.md) and all exclusions.

@@ -1,8 +1,8 @@
 # Debugging and Error Recovery
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Reduce an intermittent or persistent failure to a repeatable check that distinguishes competing explanations.
+Find the smallest input that reproduces a bug. Change one thing per test to see which explanation fits.
 
 ## Where did the final row go?
 

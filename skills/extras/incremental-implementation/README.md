@@ -1,8 +1,8 @@
 # Incremental Implementation
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Split a large change into small, working increments with a check at every stopping point.
+Deliver one usable part of a feature at a time. For CSV export, start with the rows the reader can already see.
 
 ## Make each increment usable
 

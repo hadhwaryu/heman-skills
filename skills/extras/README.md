@@ -1,6 +1,8 @@
-# Extras
+# Engineering skills
 
-[All skills](../../README.md#catalog)
+[![Engineering](../../docs/images/nav/extras.svg)](../../README.md#catalog) · [All skills](../../README.md#catalog) · [Install](../../README.md#install)
+
+Start with the problem you can observe. Each guide includes a request and a way to check the result.
 
 ## Find the right specialist
 

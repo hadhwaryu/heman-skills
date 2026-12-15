@@ -1,5 +1,7 @@
 # Signed application operator rollout
 
+[Repository automation](../README.md) · [Mac approval tool](mac/README.md)
+
 This directory contains a proposed change to the separately managed production
 operator. It is inactive in the repository. Human review and merge are
 mandatory. No account, permission, key, ruleset or profile is provisioned.

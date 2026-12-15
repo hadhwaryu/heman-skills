@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="102" height="28" viewBox="0 -2 102 28" role="img" aria-labelledby="title">
+  <title id="title">Skills 31</title>
+  <g font-family="Arial, sans-serif" font-size="12" font-weight="bold">
+    <rect width="102" height="24" rx="4" fill="#78ebc5"/>
+    <path fill="#26383f" d="M4 0H68v24H4Q0 24 0 20V4Q0 0 4 0"/>
+    <path transform="translate(8 5) scale(.85)" d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+    <text x="27" y="16" fill="#fff">Skills</text>
+    <text x="85.0" y="16" text-anchor="middle" fill="#0c292d">31</text>
+  </g>
+</svg>

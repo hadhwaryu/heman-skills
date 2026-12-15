@@ -1,6 +1,8 @@
-# Situational
+# Situational skills
 
-[All skills](../../README.md#catalog)
+[![Situational](../../docs/images/nav/situational.svg)](../../README.md#catalog) · [All skills](../../README.md#catalog) · [Install](../../README.md#install)
+
+Choose what you need to hand someone. Each guide shows what to bring and what the finished work looks like.
 
 ## Choose the deliverable
 

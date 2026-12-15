@@ -1,11 +1,12 @@
-# Human
+# Writing and diagrams
 
-[All skills](../../README.md#catalog)
+[![Human](../../docs/images/nav/human.svg)](../../README.md#catalog) · [All skills](../../README.md#catalog) · [Install](../../README.md#install)
+
+Choose a passage to edit or a path through code to explain. Both skills wait for an explicit request.
 
 ## Choose the source
 
-Bring a paragraph to **Humanizer** or a codebase to **Archify**.
-Both run on explicit request.
+Paste a paragraph for [Humanizer](humanizer/README.md) or open a repository for [Archify](archify/README.md).
 
 > /humanizer Please be advised that the review is now complete.
 

@@ -1,5 +1,7 @@
 # Repository automation
 
+[Heman Skills](../README.md) · [Operations](../docs/operations.md) · [Signed application rollout](owner-sensitive/README.md)
+
 Run the repository tools from an authenticated GitHub CLI session. Pass explicit repositories to each command.
 
 ```sh

@@ -1,8 +1,8 @@
 # Project Showcase
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Give visitors one thing to try. The [offline Whisper example](assets/whisper.html) lets them compare two versions of the same sentence.
+Build a local page where visitors can try one feature. In the [offline Whisper example](assets/whisper.html), a switch shows what changes when a transcript is cleaned up.
 
 ## Try the example locally
 
