@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="34" viewBox="0 -2 134 34" role="img" aria-labelledby="title">
+  <title id="title">Engineering</title>
+  <g font-family="Arial, sans-serif" font-size="12" font-weight="bold">
+    <rect width="134" height="30" rx="5" fill="#9ed0ff"/>
+    <path transform="translate(11 7)" d="M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15" fill="none" stroke="#0c292d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="78" y="19" text-anchor="middle" letter-spacing=".8" fill="#0c292d">ENGINEERING</text>
+  </g>
+</svg>

@@ -1,19 +1,10 @@
 # Migration Runbook
 
-[All skills](../../../README.md#catalog) / [Situational](../README.md)
+[![Situational](../../../docs/images/nav/situational.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Plan a move with a measurable decision at every phase. Operators can see when to proceed, who decides and how long rollback remains possible.
+Plan each stage of a migration with a named decision maker, a measurable check and a way back. The runbook leaves execution to your team.
 
-**Use when**<br>
-You are planning a database, platform or streaming migration and need a cutover checklist.
-
-**Not for**<br>
-Executing a live migration or investigating a past incident. See [Incident RCA](../incident-rca/README.md) for the latter.
-
-**Invoke**<br>
-Describe the source and destination, dependencies, acceptable downtime, data volume, recovery goals and freeze dates. Include any tested recovery procedure.
-
-## Switch readers before writers
+## When can we redirect readers?
 
 > Plan a move for our read-only reporting service. The old database stays authoritative. We require matching daily totals and replication lag below 30 seconds before redirecting readers.
 
@@ -25,5 +16,16 @@ Describe the source and destination, dependencies, acceptable downtime, data vol
 | Redirect pilot readers | Lag is below 30 seconds and totals match | Return pilot readers to the source. |
 
 These thresholds belong to the example. A real plan identifies the owner and timing of each check, rehearses rollback in a lower environment and schedules source retirement for a separate window.
+
+## When to use this skill
+
+**Use when**<br>
+You are planning a database, platform or streaming migration and need a cutover checklist.
+
+**Not for**<br>
+Executing a live migration or investigating a past incident. See [Incident RCA](../incident-rca/README.md) for the latter.
+
+**Invoke**<br>
+Describe the source and destination, dependencies, acceptable downtime, data volume, recovery goals and freeze dates. Include any tested recovery procedure.
 
 [Runbook template](../tech-doc/templates/runbook.md) · [Skill instructions](SKILL.md)

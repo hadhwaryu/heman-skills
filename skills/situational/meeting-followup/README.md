@@ -1,17 +1,8 @@
 # Meeting Follow-up
 
-[All skills](../../../README.md#catalog) / [Situational](../README.md)
+[![Situational](../../../docs/images/nav/situational.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Turn rough notes into a recap for the record and a short email for attendees.
-
-**Use when**<br>
-You need to separate decisions, commitments, unresolved questions and risks after a meeting.
-
-**Not for**<br>
-An [executive brief](../exec-summary/README.md) covering the entire project.
-
-**Invoke**<br>
-Paste the notes or transcript. Give the date, audience and any names or details that must stay internal.
+Get a recap for your records and an email draft for attendees. A task with no owner stays open until someone takes it.
 
 ## One decision, two tasks, one missing owner
 
@@ -28,6 +19,17 @@ Paste the notes or transcript. Give the date, audience and any names or details 
 
 > Thanks for settling on Denver for the pilot. Alex will share the test plan by Friday. Who can book the training room, and when can you confirm the reservation?
 
-Missing owners and deadlines stay open. If the notes disagree, the recap flags the conflict. The email is a draft for you to review.
+If the notes disagree, the recap flags the conflict. Review the email before sending it, especially if the meeting included internal details.
+
+## When to use this skill
+
+**Use when**<br>
+You need to separate decisions, commitments, unresolved questions and risks after a meeting.
+
+**Not for**<br>
+An [executive brief](../exec-summary/README.md) covering the entire project.
+
+**Invoke**<br>
+Paste the notes or transcript. Give the date, audience and any names or details that must stay internal.
 
 [Skill instructions](SKILL.md)

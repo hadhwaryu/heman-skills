@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="34" viewBox="0 -2 94 34" role="img" aria-labelledby="title">
+  <title id="title">Human</title>
+  <g font-family="Arial, sans-serif" font-size="12" font-weight="bold">
+    <rect width="94" height="30" rx="5" fill="#d4bafe"/>
+    <path transform="translate(11 7)" d="M1 15l1-4L12 1l3 3-10 10zM9 4l3 3M9 15h6" fill="none" stroke="#0c292d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="58.0" y="19" text-anchor="middle" letter-spacing=".8" fill="#0c292d">HUMAN</text>
+  </g>
+</svg>

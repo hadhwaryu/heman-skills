@@ -1,8 +1,8 @@
 # API and Interface Design
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Decide what a caller needs to know before choosing how a module will work.
+Compare two callers and write down what each can rely on, including how the operation fails.
 
 ## One operation for two callers
 

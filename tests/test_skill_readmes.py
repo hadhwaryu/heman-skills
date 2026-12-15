@@ -241,3 +241,29 @@ def test_mobile_workflow_markers_share_the_static_and_animated_rail():
     paths = svg.findall(".//{*}path")
     assert {path.get("class") for path in paths} == {None, "trace"}
     assert all(path.get("d") == rail for path in paths)
+
+
+def test_guide_category_links_and_install_path():
+    for directory in _product_skill_dirs():
+        page = (directory / "README.md").read_text()
+        personal = directory.name in {"heman-dev", "heman-design", "heman-readme"}
+        group = "personal" if personal else directory.parent.name
+        root = "../../" if directory.parent == SKILLS else "../../../"
+        target = root + "README.md#mine" if personal else "../README.md"
+        assert f"({root}docs/images/nav/{group}.svg)]({target})" in page, directory
+        assert f"]({root}README.md#install)" in page, directory
+
+
+def test_catalog_badges_are_accessible_and_local():
+    import re
+    import xml.etree.ElementTree as ET
+
+    intro = README.read_text().split("## Catalog")[0]
+    for name in ("skills", "clients", "python", "personal", "extras", "situational", "human", "install"):
+        src = f"docs/images/nav/{name}.svg"
+        match = re.search(rf'<a href="([^"]+)"><img src="{re.escape(src)}" alt="([^"]+)"></a>', intro)
+        assert match and not match[1].startswith("http"), name
+        svg = ET.parse(ROOT / src).getroot()
+        assert svg.find("{*}title").text == match[2]
+        assert int(svg.get("width")) <= 256
+        assert not svg.findall(".//{*}script")

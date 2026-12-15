@@ -1,8 +1,8 @@
 # Browser Testing with DevTools
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Follow a real interaction from the first click to the visible result, checking the console and network along the way.
+Reproduce a UI bug and match what appears on screen to the requests and console messages from the same run.
 
 ## Does a filter survive a reload?
 

@@ -1,8 +1,8 @@
 # Heman README
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Personal](../../../docs/images/nav/personal.svg)](../../../README.md#mine) · [Engineering](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Help a new reader get one useful result from your repository. The skill infers the audience, checks what shipped and reviews the result.
+Turn a working example from your repository into a quick start. Show readers what to run, what success looks like and how to recover if it fails.
 
 > Heman README, update the README with the latest changes.
 
@@ -27,7 +27,7 @@ python3 skills/heman-dev/scripts/install.py doctor --agent codex
 
 A line such as `codex heman-dev: ok` means that link points to the expected skill. A conflict needs investigation. The check covers the local installation. Your client’s routing rules still determine when a skill runs.
 
-An audit could flag an install guide that omits this check. A refresh could put the command and expected result beside the install step.
+If the check passes but the skill is missing, restart the client and try naming the skill directly. For automatic coding requests, check [Heman Dev routing](../../heman-dev/README.md#automatic-routing).
 
 ## Choose how much to change
 

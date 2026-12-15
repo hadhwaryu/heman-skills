@@ -1,8 +1,8 @@
 # Code Simplification
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Remove unnecessary branches and duplication from a working change while keeping its behavior intact.
+Pin the edge cases with tests, then remove duplicate logic. Here, two checks become one expression that still accepts zero.
 
 ## Keep the meaning of zero
 

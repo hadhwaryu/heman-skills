@@ -1,17 +1,8 @@
 # Code Review
 
-[All skills](../../../README.md#catalog) / [Situational](../README.md)
+[![Situational](../../../docs/images/nav/situational.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Get a verdict on a change and the smallest concrete example that explains each finding.
-
-**Use when**<br>
-You want a read-only check of a diff, branch, pull request or named files.
-
-**Not for**<br>
-Choosing a system design. Use [Architecture Review](../architecture-review/README.md).
-
-**Invoke**<br>
-Name the revision or supply the diff. Include the expected behavior and any linked acceptance criteria.
+Get a read-only verdict on a change. Each finding points to a line, shows how it fails and suggests a fix you can test.
 
 ## What would break?
 
@@ -22,6 +13,17 @@ Name the revision or supply the diff. Include the expected behavior and any link
 **Blocker** · `results.py:42` sorts by timestamp alone and fetches records strictly older than the last timestamp on the page. If three records share a timestamp and the page holds two, the third disappears.
 
 **Suggested fix** · Order by timestamp and a unique ID. Use both in the cursor and test that all three IDs appear once across two pages.
+
+## When to use this skill
+
+**Use when**<br>
+You want to check a diff, branch, pull request or named files against the intended behavior.
+
+**Not for**<br>
+Choosing a system design. Use [Architecture Review](../architecture-review/README.md).
+
+**Invoke**<br>
+Name the revision or supply the diff. Include the expected behavior and any linked acceptance criteria.
 
 ## Standalone and delivery reviews
 

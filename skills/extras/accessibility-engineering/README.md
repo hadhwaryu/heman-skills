@@ -1,8 +1,8 @@
 # Accessibility Engineering
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Find the point where someone loses access to a page, then check the fix against WCAG 2.2 AA.
+Trace a task with a keyboard or screen reader. The audit shows which step fails, what to fix and which WCAG 2.2 AA checks still need verification.
 
 ## Can someone leave this dialog?
 

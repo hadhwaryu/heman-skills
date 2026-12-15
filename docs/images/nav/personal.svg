@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="113" height="34" viewBox="0 -2 113 34" role="img" aria-labelledby="title">
+  <title id="title">Personal</title>
+  <g font-family="Arial, sans-serif" font-size="12" font-weight="bold">
+    <rect width="113" height="30" rx="5" fill="#78ebc5"/>
+    <path transform="translate(11 7)" d="M8 1l7 7-7 7-7-7zM8 6l2 2-2 2-2-2z" fill="none" stroke="#0c292d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="67.5" y="19" text-anchor="middle" letter-spacing=".8" fill="#0c292d">PERSONAL</text>
+  </g>
+</svg>

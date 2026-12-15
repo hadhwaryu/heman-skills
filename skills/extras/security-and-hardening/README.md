@@ -1,8 +1,8 @@
 # Security and Hardening
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Review a specific data flow and identify protections that can be checked with safe, repeatable tests.
+Follow one piece of sensitive data through a feature. Identify where it could leak and how to test that boundary with synthetic data.
 
 ## What belongs in an error log?
 

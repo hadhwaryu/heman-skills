@@ -1,6 +1,6 @@
 # Heman Design
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Personal](../../../docs/images/nav/personal.svg)](../../../README.md#mine) · [Engineering](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
 Start with the screen that gives people trouble. Name what they’re trying to do and where they get stuck.
 
@@ -8,7 +8,7 @@ Start with the screen that gives people trouble. Name what they’re trying to d
 
 ## What a review looks like
 
-An illustrative finding for a settings form might read like this.
+In this example, a failed save causes two separate problems.
 
 | Observation | Why it matters | Suggested change |
 |---|---|---|

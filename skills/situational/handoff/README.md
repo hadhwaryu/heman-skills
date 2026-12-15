@@ -1,17 +1,8 @@
 # Handoff
 
-[All skills](../../../README.md#catalog) / [Situational](../README.md)
+[![Situational](../../../docs/images/nav/situational.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Give the next person or agent one place to find the goal, the last reliable result and the first thing to do next.
-
-**Use when**<br>
-You are switching chats, pausing work or bringing in a fresh reviewer.
-
-**Not for**<br>
-Granting new permissions or sharing private credentials. A handoff preserves existing limits.
-
-**Invoke**<br>
-Ask for a handoff in the current conversation. Identify any decisions that must stay fixed. You get Markdown to paste elsewhere. Request a saved file explicitly if you need one.
+Give the next agent a Markdown brief with the last passing check, the unresolved problem and the next action. Ask explicitly to save a file.
 
 ## Example at a failing test
 
@@ -29,5 +20,16 @@ Ask for a handoff in the current conversation. Identify any decisions that must 
 **Next action** · Reproduce the quoted-comma failure in the importer test before changing the parser.
 
 The complete handoff adds relevant paths, unfinished plan items, commands and trimmed failure output when available. Omit secrets and private configuration values.
+
+## When to use this skill
+
+**Use when**<br>
+You are switching chats, pausing work or bringing in a fresh reviewer.
+
+**Not for**<br>
+Granting new permissions or sharing private credentials. A handoff preserves existing limits.
+
+**Invoke**<br>
+Ask for a handoff in the current conversation. Name any decisions that must stay fixed, then paste the brief into the new chat.
 
 [Skill instructions](SKILL.md)

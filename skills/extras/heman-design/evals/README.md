@@ -1,5 +1,7 @@
 # Heman Design evaluations
 
+[Heman Design](../README.md) · [Skill instructions](../SKILL.md)
+
 ## Blind decision trial
 
 1. Freeze both skill revisions and this fixture revision. Use fresh agents with the same model, tool limits and response budget. Give each its assigned instructions and [the prompts](prompts.md) only. Keep the key, reviewer feedback and the other run private.

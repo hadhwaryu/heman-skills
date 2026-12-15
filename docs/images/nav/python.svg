@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="127" height="28" viewBox="0 -2 127 28" role="img" aria-labelledby="title">
+  <title id="title">Python 3.10+</title>
+  <g font-family="Arial, sans-serif" font-size="12" font-weight="bold">
+    <rect width="127" height="24" rx="4" fill="#9ed0ff"/>
+    <path fill="#26383f" d="M4 0H76v24H4Q0 24 0 20V4Q0 0 4 0"/>
+    <path transform="translate(8 5) scale(.85)" d="M2 3l5 5-5 5M9 13h5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+    <text x="27" y="16" fill="#fff">Python</text>
+    <text x="101.5" y="16" text-anchor="middle" fill="#0c292d">3.10+</text>
+  </g>
+</svg>

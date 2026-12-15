@@ -1,8 +1,8 @@
 # Humanizer
 
-[All skills](../../../README.md#catalog) / [Human](../README.md)
+[![Human](../../../docs/images/nav/human.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Keep the point and the writer’s voice. Trim the parts that get in the reader’s way.
+Paste a sentence for a rewrite in chat. Naming a file instead edits it in place, so use pasted text if you want to compare drafts first.
 
 ## Try it with a sentence
 

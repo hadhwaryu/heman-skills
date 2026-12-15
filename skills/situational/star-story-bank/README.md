@@ -1,17 +1,8 @@
 # STAR Story Bank
 
-[All skills](../../../README.md#catalog) / [Situational](../README.md)
+[![Situational](../../../docs/images/nav/situational.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Turn real project experience into interview answers you can deliver in a minute or expand into a longer conversation.
-
-**Use when**<br>
-You want to add one story or select distinct examples for an upcoming interview.
-
-**Not for**<br>
-Public profile copy. See [LinkedIn Profile Writer](../linkedin-profile-writer/README.md).
-
-**Invoke**<br>
-For a new story, share the problem, your personal responsibility, actions, result and lesson. For interview prep, bring a job description or a specific question.
+Turn a project into a 60-second interview answer and a two-minute version. The skill saves each story in `~/.agent-skills/career/stories/`, outside your project.
 
 ## A story about influencing a team
 
@@ -23,6 +14,17 @@ For a new story, share the problem, your personal responsibility, actions, resul
 
 The full entry separates situation, task, action and result, then adds the lesson and two spoken versions. Here the missing detail is what you would do differently next time.
 
-Stories belong in `~/.agent-skills/career/stories/`, outside public repositories. Use generic client descriptions and only figures you can disclose.
+For interview prep, the skill pairs likely questions with different saved stories and flags gaps. Use generic client descriptions and only figures you can disclose.
+
+## When to use this skill
+
+**Use when**<br>
+You want to add one story or select distinct examples for an upcoming interview.
+
+**Not for**<br>
+Public profile copy. See [LinkedIn Profile Writer](../linkedin-profile-writer/README.md).
+
+**Invoke**<br>
+For a new story, share the problem, your personal responsibility, actions, result and lesson. For interview prep, bring a job description or a specific question.
 
 [Story template](templates/story.md) · [Skill instructions](SKILL.md)

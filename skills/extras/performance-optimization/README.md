@@ -1,8 +1,8 @@
 # Performance Optimization
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Measure a slow path, isolate the work that dominates it and compare the result under the same conditions.
+Why might loading 50 projects take 51 queries? Measure where the time goes, change one thing and compare the same workload.
 
 ## Which change earned its place?
 

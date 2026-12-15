@@ -1,8 +1,8 @@
 # Domain Modeling
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Resolve ambiguous business terms with examples that hold up across the codebase and the conversations around it.
+Turn a disputed term into a glossary entry with a definition, an owner and a case where the term would be wrong.
 
 ## When is an order complete?
 

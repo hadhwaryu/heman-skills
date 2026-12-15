@@ -1,8 +1,8 @@
 # Frontend UI Engineering
 
-[All skills](../../../README.md#catalog) / [Extras](../README.md)
+[![Engineering](../../../docs/images/nav/extras.svg)](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
-Build an interface that handles loading, failure and recovery as carefully as the populated screen.
+Build the whole interaction, from the first click through a failed attempt and a successful retry.
 
 ## Design for the second attempt
 
