@@ -26,6 +26,8 @@ depth to risk. A low-risk change still needs an independent verdict.
    tests where applicable, reruns checks, commits the fixes and requests a fresh independent
    review of the entire candidate. After three remediation attempts without
    approval, stop and escalate. Keep the count across retries and resumes.
+   Only the owner-confirmed prepublication exception in [recovery](recovery.md)
+   permits a further correction. Repeat independent review of the entire result.
 6. Record the target branch, base and head SHAs, reviewer identity, round, verdict, checks,
    findings and resolutions in the PR description or linked review. Redact
    secrets. Recheck the target and revisions before push, PR publication and

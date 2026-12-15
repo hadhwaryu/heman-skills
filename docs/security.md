@@ -314,3 +314,16 @@ against exact line substitutions from the base. Limit each encoded blob to
 GitHub reader. Missing content or ambiguous evidence never permits merge.
 No new writer, deployment permission or bypass is introduced. Exercise
 mixed changes, stale evidence and malformed responses in tests/test_patch_release.py.
+
+## Owner-confirmed local corrections
+
+The owner-review action trusts the local Mac account owner and a trusted
+installed helper. It uses macOS device owner authentication through the
+system Swift toolchain, with a fixed program, separate prompt argument and
+100-second timeout. No credentials enter Python, the repository or the
+journal. The journal keeps the session, revision, branch, target, base, head,
+ordinal, time and named correction. The receipt records local consent only.
+It cannot establish GitHub identity or authorize delivery. A missing toolchain,
+refusal, unsupported platform or stale verification fails closed. Never run
+candidate code to obtain a real approval. Tests in tests/test_owner_retry.py
+mock authentication and check invalid requests and changes during approval.
