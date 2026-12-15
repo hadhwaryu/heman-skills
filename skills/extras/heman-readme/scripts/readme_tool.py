@@ -38,11 +38,27 @@ def check(root):
     if len(text) > LIMIT:
         return {"errors": ["README oversized"], "external_links": 0}
     errors = []
-    if not re.search(r"^#\s+\S", text, re.M):
+    if not re.search(r"^#[ 	]+\S", text, re.M):
         errors.append("Missing H1")
     external = 0
     # Basic inline Markdown links only; full Markdown rendering is a separate check.
-    prose = re.sub(r"(?ms)^ {0,3}(\x60{3,}|~{3,}).*?^ {0,3}\1[ \t]*$", "", text)
+    prose = re.sub(r"(?ms)^ {0,3}(\x60{3,}|~{3,}).*?^ {0,3}\1[ \t]*$", lambda m: "code" + "\n" * m[0].count("\n"), text)
+    # Retain a content marker for code-only sections, including nested guides.
+    pending = None
+    for number, line in enumerate(prose.splitlines(), 1):
+        if not line.strip():
+            continue
+        heading = re.match(r"^(#{1,6})[ \t]+\S", line)
+        level = len(heading[1]) if heading else 0
+        if pending and level and level <= pending[0]:
+            errors.append(f"Empty section at line {pending[1]}")
+        pending = (level, number) if heading else None
+        if line.strip().lower() in {"tbd", "todo", "coming soon", "placeholder"}:
+            errors.append(f"Placeholder at line {number}")
+        if re.search(r"\]\([ \t]*\)", line):
+            errors.append(f"Empty link at line {number}")
+    if pending:
+        errors.append(f"Empty section at line {pending[1]}")
     for i, target in enumerate(re.findall(r"\]\(([^)\s]+)\)", prose), 1):
         try:
             url = urlsplit(target.strip("<>"))

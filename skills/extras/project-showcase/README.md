@@ -25,12 +25,12 @@ Expect a local page, preview instructions and a record of checks covering the ma
 
 ## Keep a release page current
 
-Ask for an audit to identify stale screenshots, download links and claims without editing files. For shared evidence across a site and README, see the [release impact guide](../readme-engineering/references/refresh.md).
+Ask for an audit to identify stale screenshots, download links and claims without editing files. For shared evidence across a site and README, see the [release impact guide](../heman-readme/references/refresh.md).
 
 **Use when** you want a local product demo, portfolio page or site review.
 
 **Not for** deployment, visibility changes or replacing an existing site without permission.
 
-**Invoke** `$project-showcase` with the project and the visitor’s main task. For README-only work, use [README Engineering](../readme-engineering/README.md).
+**Invoke** `$project-showcase` with the project and the visitor’s main task. For README-only work, use [Heman README](../heman-readme/README.md).
 
 [Skill instructions](SKILL.md)

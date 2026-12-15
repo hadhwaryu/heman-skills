@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/extras/readme-engineering/scripts/readme_tool.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/extras/heman-readme/scripts/readme_tool.py"
 spec = importlib.util.spec_from_file_location("readme_tool", SCRIPT)
 tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
@@ -42,3 +42,14 @@ def test_symlink_readme_is_rejected(tmp_path):
     (tmp_path / "other").write_text("# Secret")
     (tmp_path / "README.md").symlink_to(tmp_path / "other")
     assert tool.check(tmp_path)["errors"]
+
+
+@pytest.mark.parametrize("body", ["## Install\n\n## Demo\nWorks", "## Demo\nTBD", "[ ]()", "![preview]()"])
+def test_unfinished_content(tmp_path, body):
+    (tmp_path / "README.md").write_text("# Project\n" + body)
+    assert tool.check(tmp_path)["errors"]
+
+
+def test_examples_are_not_empty_sections(tmp_path):
+    (tmp_path / "README.md").write_text("# Project\n## Guide\n### Try\n```md\n## Empty\nTBD\n```")
+    assert not tool.check(tmp_path)["errors"]

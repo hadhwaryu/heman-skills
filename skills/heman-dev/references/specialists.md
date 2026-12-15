@@ -35,7 +35,7 @@ to the lead once. Never initiate another approval interview.
   If a required step cannot run safely, report the gap. For an approved UI
   change, coordinate shared setup once and check final renders at requested
   sizes. Heman Design's publishing restriction applies to that specialist.
-- Heman README passes the existing brief to readme-engineering. A requested
+- Heman README uses the existing brief and its own playbook. A requested
   README refresh grants no site creation, deployment or publication. Keep a
   project-showcase preview local unless additional action was authorized.
 - If a requested specialist is unavailable, report which checks or work

@@ -10,7 +10,7 @@
   </g>
   <g transform="translate(195 15)">
     <path d="M12 8L0 20L12 32 M28 8L40 20L28 32 M24 2L16 38" transform="scale(0.76)" fill="none" stroke="#9ed0ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="148" y="27" text-anchor="end" font-size="24" fill="#9ed0ff" font-weight="600">16</text>
+    <text x="148" y="27" text-anchor="end" font-size="24" fill="#9ed0ff" font-weight="600">15</text>
     <text y="61" font-size="17" fill="#f4fffc" font-weight="600">Engineering</text>
     <text y="82" font-size="13" fill="#c6deda">Build, test, debug</text>
   </g>

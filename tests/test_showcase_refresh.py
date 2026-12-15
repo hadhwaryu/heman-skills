@@ -6,7 +6,7 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "skills/extras/readme-engineering/scripts/impact.py"
+SCRIPT = ROOT / "skills/extras/heman-readme/scripts/impact.py"
 
 
 def run(payload):
@@ -51,7 +51,8 @@ def test_discover_both(tmp_path):
     subprocess.run([sys.executable, str(ROOT / "skills/heman-dev/scripts/install.py"),
                     "install", "--home", str(tmp_path)], check=True, timeout=15)
     for adapter in (".agents", ".cursor", ".claude"):
-        for name in ("readme-engineering", "project-showcase"):
+        assert not (tmp_path / adapter / "skills/readme-engineering").is_symlink()
+        for name in ("heman-readme", "project-showcase"):
             link = tmp_path / adapter / "skills" / name
             assert link.resolve() == ROOT / "skills/extras" / name
             assert (link / "SKILL.md").is_file()

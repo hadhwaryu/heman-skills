@@ -49,16 +49,44 @@ flowchart TD
     class E pending;
 ```
 
-## Quality rubric
-| Dimension | Points | Full-credit evidence |
-|---|---:|---|
-| Technical accuracy | 20 | Claims trace to implementation and tests |
-| Architecture | 15 | Real boundaries and meaningful design decisions |
-| Visual presentation | 15 | Clear hierarchy, accessible assets, responsive preview |
-| Reproducibility | 15 | Safe quick start actually verified |
-| Value proposition | 10 | Specific audience, problem and outcome |
-| Security/privacy | 10 | No sensitive material, clear trust boundaries |
-| Demonstrations | 10 | Real or explicitly synthetic reproducible example |
-| Navigation/maintenance | 5 | Valid links, focused structure, license preserved |
+## Make the reader’s decision visible
 
-Score each dimension 0 to its maximum, citing evidence and deductions. Unknown is not full credit. Critical blockers override total. A score is a review judgment, not an automated certification.
+- In ten seconds a visitor should know the outcome and fit. In a minute
+  they should see proof and the next action. In five minutes they should
+  know how to try it, recognize success and recover. Link deeper material.
+- Replace feature labels with actions and visible results. “Select a name
+  and say its replacement” teaches more than “inline editing support”.
+  Read aloud, remove generic superlatives and keep one home for each fact.
+- Borrow the directed captions in [bat](https://github.com/sharkdp/bat),
+  the maturity signal in [AeroSpace](https://github.com/nikitabobko/AeroSpace)
+  or symptom-based help in [Maccy](https://github.com/p0deje/Maccy) only
+  where they solve a similar problem.
+- A clip shows motion. A comparison shows the difference for identical input.
+  A decision diagram shows alternatives. A data-flow diagram shows where
+  private data goes. A component diagram explains ownership. Use static
+  local SVG for precise stable artwork and Mermaid for changing flows where
+  supported. Supply a caption explaining what to notice. Keep text useful
+  with images disabled and motion off.
+- Match badges to real evidence and a useful destination. Verify CI against
+  an active workflow, release against a published artifact, platform against
+  requirements and license against the actual file. Separate model terms
+  from software terms. Omit unsupported badges and empty sections.
+
+## Quality rubric
+
+| Dimension | Points | Evidence |
+|---|---:|---|
+| Product clarity and differentiation | 20 | A reader explains the distinctive result |
+| Writing and editing | 15 | Specific verbs, consistent examples, no repetition |
+| Visual storytelling | 15 | Accessible proof sized for the reader’s device |
+| First success | 15 | Verified steps, expected result and recovery |
+| Technical depth | 10 | Real design tradeoffs and paths into source |
+| Trust and transparency | 10 | Relevant limits, permissions, data and costs |
+| Navigation and readability | 10 | Readers can find setup and deeper material |
+| Maintainability | 5 | Changed facts traced across examples and assets |
+
+Adapt weights before scoring when a profile warrants it. Keep 100 total
+and the same weights for both readings. Cite evidence and deductions.
+Target 90. Unknowns cannot earn full credit. False claims, misleading
+media, missing required notices, privacy leaks, broken links or setup,
+empty sections and unresolved placeholders block readiness at any score.
