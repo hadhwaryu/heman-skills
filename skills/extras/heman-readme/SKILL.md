@@ -6,7 +6,7 @@ description: >-
   Heman Read Me, Human README or /heman-readme. Research, write, check
   and review the result in one request.
 metadata:
-  version: "3.2.0"
+  version: "3.3.0"
 ---
 
 # Heman README
@@ -26,7 +26,9 @@ Use the playbook’s ten-second test and remove repeated explanations before sco
 
 ## Presentation and accuracy on every pass
 
-Use compact linked badges with recognizable icons, paired labels and values, consistent height and accessible names. Show demos and diagrams immediately in expanded, collapsible sections where supported. Check indentation and test closing and reopening them. Follow the playbook for markup and layout.
+Choose a project palette from existing artwork or product colors. Separate compact linked badges for verified facts from action links when both help the reader. Keep recognizable icons, paired labels and values, consistent height and accessible names. Check the header in both themes at phone and desktop widths. Preserve the requested scope on narrow edits.
+
+Show demos and diagrams immediately in expanded, collapsible sections where supported. Check indentation and test closing and reopening them. Follow the playbook for markup and layout.
 
 Verify each reader-facing statement against the current implementation, including key symbols, setup order and failure behavior. Follow the refresh guide for defaults and exceptions. Remove unsupported instructions.
 

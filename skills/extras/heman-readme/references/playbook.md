@@ -24,7 +24,9 @@ Review current examples if accessible; never copy branding or claim affiliation.
 | Infrastructure | Topology | Requirements, deploy locally, operations, failure modes, security |
 
 ## Visual system
-Use a restrained single accent (teal, blue, amber or slate), strong hierarchy, generous space, and a local SVG banner only when it improves recognition. Keep diagrams readable at 320px, split complex graphs, use descriptive alt text and do not rely on color alone. Use real screenshots with sensitive information removed. Label synthetic examples. Prefer GitHub-native Markdown and Mermaid, avoid scripts, trackers, remote fonts and badge walls. Never fake CI passing or downloads. Keep the first screen useful without images. Verify actual rendered README in both themes where possible.
+Start with the project’s logo, interface or existing diagrams. Choose a primary color for the next step and add complementary colors only where they distinguish useful groups. Reuse each color for the same purpose across navigation and diagrams. Reserve status colors for verified states when readers could mistake them for health indicators. A quiet palette works well for a short guide.
+
+Leave room around the title and use a local SVG banner only when it improves recognition. Keep diagrams readable at 320px, split complex graphs, use descriptive alt text and do not rely on color alone. Use real screenshots with sensitive information removed. Label synthetic examples. Prefer GitHub-native Markdown and Mermaid, avoid scripts, trackers, remote fonts and badge walls. Never fake CI passing or downloads. Keep the first screen useful without images. Verify actual rendered README in both themes where possible.
 
 ## Example: One outing, from bill to repayment
 
@@ -74,7 +76,14 @@ flowchart TD
 
 ## Badge row and expandable visuals
 
-Use a compact two-tone repository badge style. Pair a familiar icon with a short label and value, such as License and MIT. Use a local static SVG for fixed facts when appropriate. Link each badge to its evidence. Check the row at phone width and allow wrapping between badges. Keep icon size, text baseline, spacing and contrast consistent. Never use an icon as the only label.
+Under the title and one-line promise, group facts and actions by what readers need first. Center the rows under a centered wordmark or follow the existing left alignment. Omit empty rows.
+
+- **Fact row** — Use a compact two-tone repository badge style. Pair a familiar icon and neutral label with a colored value, such as License and MIT. Link each badge to its evidence. Use a local static SVG for fixed facts when appropriate.
+- **Action row** — Put useful destinations on a separate line with a little more space. Use short verbs, solid fills and consistent heights. Give the primary action the strongest contrast. For one action, a plain text link beside the first example often works better.
+
+For example, a desktop app could pair charcoal labels with blue version and violet platform values, then offer **Download** in blue and **View demo** in slate. Verify the release and demo first. A small CLI with a working install command can skip both rows. Remove repeated links and keep the first result easy to find.
+
+Check the rendered header at 320px and desktop widths in light and dark themes. Allow wrapping between badges. Keep icon size, text baseline, spacing and contrast consistent. Never use an icon as the only label. Give linked images meaningful alt text, follow each destination and confirm the next step stays clear with images disabled. Report any unverified views.
 
 Place a diagram or demo in one disclosure with a descriptive summary. Keep headings, setup steps, warnings and equivalent text visible outside it. Use this pattern on GitHub with real project assets.
 

@@ -9,7 +9,7 @@ def test_personal_commands():
         assert f"[{name}]" in section
     entry = (ROOT / "skills/extras/heman-readme/SKILL.md").read_text()
     assert "name: heman-readme\n" in entry and "Heman README" in entry
-    assert 'version: "3.2.0"' in entry and "readme-engineering" not in entry
+    assert 'version: "3.3.0"' in entry and "readme-engineering" not in entry
     assert not (ROOT / "skills/extras/readme-engineering/SKILL.md").exists()
     for path in ("references/playbook.md", "references/refresh.md", "scripts/readme_tool.py", "scripts/impact.py"):
         assert path in entry and (ROOT / "skills/extras/heman-readme" / path).is_file()
@@ -23,3 +23,16 @@ def test_engineering_count_follows_catalog():
     assert f"Engineering · {count}" in (ROOT / "README.md").read_text()
     for asset in ("collection", "collection-mobile"):
         assert f">{count}</text>" in (ROOT / f"docs/images/{asset}.svg").read_text()
+
+
+def test_readme_header_guidance():
+    skill = ROOT / "skills/extras/heman-readme"
+    entry = (skill / "SKILL.md").read_text()
+    playbook = (skill / "references/playbook.md").read_text()
+    assert "single accent" not in playbook
+    assert "project palette" in entry and "action links" in entry
+    header = playbook.split("## Badge row and expandable visuals", 1)[1].split("Place a diagram", 1)[0]
+    for rule in ("Fact row", "Action row", "Link each badge to its evidence",
+                 "Omit empty rows", "one action", "320px", "desktop",
+                 "light and dark", "images disabled", "wrapping between badges"):
+        assert rule in header, rule
