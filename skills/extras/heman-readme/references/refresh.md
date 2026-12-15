@@ -10,6 +10,30 @@ Use one harmless sentence from setup through insertion. Show the ready state, li
 
 ## Refresh review
 
+Start with the last revision supported by review evidence. A README-only
+commit is insufficient. Without a reliable baseline, inspect the current
+implementation end to end and disclose the limit. Separate released behavior
+from pending PRs and local changes. Never infer distribution from a tag.
+
+For each changed behavior, ask which existing promise it invalidates and
+which new promise has no entry at all. Check removed paths, exceptions,
+defaults and failure cases. Map each to keep, edit, add, remove or report
+out of scope. Follow inbound anchors and all uses in captions, transcripts,
+text alternatives and related guides. If no reader decision changes and
+the evidence still matches, leave the page untouched on a repeat run.
+
+### Replay a missed change
+
+Start at Whisper #45. Read the behavior and tests from #46 through #48
+before reading newer copy. A complete review distinguishes a confirmed
+manual edit from automatic cleanup, checks streaming prerequisites, warns
+about a queued recording and preserves both Return and tap-again. Compare
+identical unedited inputs before demonstrating a human correction separately.
+Check whether the tour illustrates that exact path. A second pass on the
+same verified state should produce no churn.
+
+### Compare known facts
+
 Compare the last verified revision with current source, tests and release evidence. Track facts independently of wording. A spelling-only edit leaves the facts unchanged. Check UI changes against capture dates and current screens even if labels stayed the same. Compare both surfaces, including poster text and embedded demo defaults. Identify exact paths and reasons. Change only the requested scope. Report other stale material, unchanged parts and checks still needed.
 
 For larger comparisons, pass two JSON objects in a single array to the optional offline helper from this skill directory. Each key is a non-sensitive fact ID. Its value pairs a canonical fact string with the surfaces that use it. Use readme, guide, site, screenshot, video or diagram. Provide both complete snapshots, including unchanged facts.

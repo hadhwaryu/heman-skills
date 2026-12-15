@@ -2,9 +2,12 @@
 
 [All skills](../../../README.md#catalog) / [Extras](../README.md)
 
-Help a new reader get one useful result from your repository. Name the reader and what they should be able to do.
+Help a new reader get one useful result from your repository. The skill infers the audience, checks what shipped and reviews the result.
 
-> Heman README, audit the setup guide for someone installing this skills pack in Codex. Can they tell whether installation worked?
+> Heman README, update the README with the latest changes.
+
+One request covers research, copy, diagrams, rendered checks and reader feedback.
+If the last release only refactored internals, the best result may be no edit.
 
 ## From a finding to a fix
 
@@ -30,6 +33,14 @@ An audit could flag an install guide that omits this check. A refresh could put 
 
 **Not for** publishing, building a website or changing application behavior.
 
-**Invoke** `/heman-readme` or say “Heman README”. The command requires the installed [README Engineering v2](../readme-engineering/README.md) skill. It stops if the installed version is missing or incompatible.
+**Invoke** `/heman-readme` or say “Heman README”.
+
+## Upgrading
+
+Heman README includes the [playbook](references/playbook.md), [refresh
+review](references/refresh.md) and offline checks. Existing installations
+can retire the old README Engineering link after verifying that it points
+to this pack. Preserve custom files and unrelated links. Restart the client
+to refresh discovery.
 
 [Skill instructions](SKILL.md)

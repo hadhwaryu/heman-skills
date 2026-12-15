@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/extras/readme-engineering/scripts/readme_tool.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/extras/heman-readme/scripts/readme_tool.py"
 spec = importlib.util.spec_from_file_location("readme_tool", SCRIPT)
 tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
@@ -42,3 +42,46 @@ def test_symlink_readme_is_rejected(tmp_path):
     (tmp_path / "other").write_text("# Secret")
     (tmp_path / "README.md").symlink_to(tmp_path / "other")
     assert tool.check(tmp_path)["errors"]
+
+
+@pytest.mark.parametrize("body", ["## Install\n\n## Demo\nWorks", "## Demo\nTBD", "[ ]()", "![preview]()"])
+def test_unfinished_content(tmp_path, body):
+    (tmp_path / "README.md").write_text("# Project\n" + body)
+    assert tool.check(tmp_path)["errors"]
+
+
+def test_examples_are_not_empty_sections(tmp_path):
+    (tmp_path / "README.md").write_text("# Project\n## Guide\n### Try\n```md\n## Empty\nTBD\n```")
+    assert not tool.check(tmp_path)["errors"]
+
+
+@pytest.mark.parametrize("body", [
+    "Write `[text]()` for an empty link.",
+    "Use ``literal ` and [text](missing)`` here.",
+    "```md\nTBD\n````",
+    "~~~md\n[example](missing)\n~~~~",
+    "```md\nTBD",
+    "    TBD",
+])
+def test_markdown_examples_are_opaque(tmp_path, body):
+    (tmp_path / "README.md").write_text("# Example\n\n" + body)
+    assert not tool.check(tmp_path)["errors"]
+
+
+def test_real_errors_after_code_still_count(tmp_path):
+    (tmp_path / "README.md").write_text(
+        "# Project\n```md\nTBD\n````\n`[ok]()` [bad]()\n## Empty\n"
+    )
+    assert tool.check(tmp_path)["errors"] == ["Empty link at line 5", "Empty section at line 6"]
+
+
+@pytest.mark.parametrize("body", [
+    "```literal `` example```\n\n[broken](missing-file)",
+    "1. Install\n    - [broken](missing-file)",
+    "- Setup\n\n    Follow [broken](missing-file)",
+])
+def test_prose_links_after_spans_and_in_lists(tmp_path, body):
+    (tmp_path / "README.md").write_text("# Project\n" + body + "\n## Empty\n")
+    errors = tool.check(tmp_path)["errors"]
+    assert any("missing or outside" in error for error in errors)
+    assert any("Empty section" in error for error in errors)

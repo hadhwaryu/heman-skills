@@ -1,6 +1,6 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg"><img src="docs/images/wordmark-light.svg" width="100%" alt="Heman Skills"></picture>
 
-<p align="center"><strong>32 skills for Codex, Claude Code and Cursor</strong><br>
+<p align="center"><strong>31 skills for Codex, Claude Code and Cursor</strong><br>
 A personal collection for building software, explaining decisions and writing in your own voice.</p>
 
 <p align="center"><a href="#mine">Personal</a> · <a href="skills/extras/README.md">Engineering</a> · <a href="skills/situational/README.md">Situational</a> · <a href="skills/human/README.md">Human</a> · <a href="#install">Install</a></p>
@@ -17,7 +17,7 @@ Heman Dev, add offline search.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/images/collection-mobile.svg">
-  <img width="100%" src="docs/images/collection.svg" alt="The 32 skills by purpose. 3 personal tools, 16 engineering specialists, 11 situational skills and 2 for writing and visualization.">
+  <img width="100%" src="docs/images/collection.svg" alt="The 31 skills by purpose. 3 personal tools, 15 engineering specialists, 11 situational skills and 2 for writing and visualization.">
 </picture>
 
 See [Heman Dev’s walkthrough](skills/heman-dev/README.md) for the test, review and delivery steps behind this request.
@@ -33,7 +33,7 @@ Some skills run only when you name them. Each guide shows how to start.
 |---|---|
 | [heman-dev](skills/heman-dev/README.md) | “The app crashes when the cache is empty. Fix it and show me the regression test.” |
 | [heman-design](skills/extras/heman-design/README.md) | “Heman Design, review the search results on mobile. Leave the code alone.” |
-| [heman-readme](skills/extras/heman-readme/README.md) | “Heman README, show a new user how to run their first search.” |
+| [heman-readme](skills/extras/heman-readme/README.md) | “Heman README, update the README with the latest changes.” |
 
 ### Find a skill by task
 
@@ -46,7 +46,7 @@ Some skills run only when you name them. Each guide shows how to start.
 | A draft that sounds stiff | A rewrite in my voice | [Humanizer](skills/human/humanizer/README.md) |
 
 <details>
-<summary><strong>Engineering · 16</strong> — Design, debugging, testing and performance</summary>
+<summary><strong>Engineering · 15</strong> — Design, debugging, testing and performance</summary>
 
 **Extra skills** focus on individual engineering tasks. The [Extras index](skills/extras/README.md) also includes Heman Design and Heman README, listed above under Mine.
 
@@ -66,7 +66,6 @@ Some skills run only when you name them. Each guide shows how to start.
 | [browser-testing-with-devtools](skills/extras/browser-testing-with-devtools/README.md) | Verify a user journey in a live browser |
 | [accessibility-engineering](skills/extras/accessibility-engineering/README.md) | Check WCAG 2.2 AA accessibility and fix barriers |
 | [performance-optimization](skills/extras/performance-optimization/README.md) | Find slow pages and expensive queries |
-| [readme-engineering](skills/extras/readme-engineering/README.md) | Build and validate a README from repository evidence |
 | [project-showcase](skills/extras/project-showcase/README.md) | Create a local project site with verified examples |
 
 </details>

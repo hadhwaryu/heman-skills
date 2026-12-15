@@ -28,6 +28,52 @@ def banner(title, subtitle, accent="teal"):
 </svg>'''
 
 
+def prose_lines(text):
+    """Keep line numbers and content markers while hiding Markdown examples."""
+    fence = None
+    list_indent = 0
+    for line in text.splitlines():
+        if fence:
+            if fence.fullmatch(line):
+                fence = None
+            yield ""
+            continue
+        opener = re.match(r"^ {0,3}(\x60{3,}|~{3,})", line)
+        # Backtick fences cannot have backticks in their info string.
+        if opener and (opener[1][0] == "~" or "\x60" not in line[opener.end():]):
+            run = opener[1]
+            fence = re.compile(r" {0,3}" + run[0] + "{" + str(len(run)) + r",}[ \t]*")
+            yield "code"
+            continue
+        # List content can start in column five. Preserve its links, even
+        # across blank lines, until unindented prose ends the list.
+        expanded = line.expandtabs(4)
+        marker = re.match(r"^ {0,3}(?:[-+*]|\d{1,9}[.)]) +", expanded)
+        if marker:
+            list_indent = marker.end()
+        elif expanded.strip() and not expanded.startswith(" " * list_indent):
+            list_indent = 0
+        if not list_indent and expanded.startswith("    ") and expanded.strip():
+            yield "code"
+        else:
+            # Pair equal-length runs. An unmatched backtick is literal text.
+            runs = list(re.finditer(r"\x60+", line))
+            closing = {}
+            pairs = {}
+            for idx in reversed(range(len(runs))):
+                size = runs[idx].end() - runs[idx].start()
+                if size in closing:
+                    pairs[idx] = closing[size]
+                closing[size] = idx
+            parts = []
+            start = 0
+            for idx, end in reversed(pairs.items()):
+                if runs[idx].start() >= start:
+                    parts.extend((line[start:runs[idx].start()], "code"))
+                    start = runs[end].end()
+            yield "".join(parts) + line[start:]
+
+
 def check(root):
     root = Path(root).resolve()
     readme = root / "README.md"
@@ -38,11 +84,26 @@ def check(root):
     if len(text) > LIMIT:
         return {"errors": ["README oversized"], "external_links": 0}
     errors = []
-    if not re.search(r"^#\s+\S", text, re.M):
+    prose = "\n".join(prose_lines(text))
+    if not re.search(r"^ {0,3}#[ \t]+\S", prose, re.M):
         errors.append("Missing H1")
     external = 0
-    # Basic inline Markdown links only; full Markdown rendering is a separate check.
-    prose = re.sub(r"(?ms)^ {0,3}(\x60{3,}|~{3,}).*?^ {0,3}\1[ \t]*$", "", text)
+    # Retain a content marker for code-only sections, including nested guides.
+    pending = None
+    for number, line in enumerate(prose.splitlines(), 1):
+        if not line.strip():
+            continue
+        heading = re.match(r"^ {0,3}(#{1,6})[ \t]+\S", line)
+        level = len(heading[1]) if heading else 0
+        if pending and level and level <= pending[0]:
+            errors.append(f"Empty section at line {pending[1]}")
+        pending = (level, number) if heading else None
+        if line.strip().lower() in {"tbd", "todo", "coming soon", "placeholder"}:
+            errors.append(f"Placeholder at line {number}")
+        if re.search(r"\]\([ \t]*\)", line):
+            errors.append(f"Empty link at line {number}")
+    if pending:
+        errors.append(f"Empty section at line {pending[1]}")
     for i, target in enumerate(re.findall(r"\]\(([^)\s]+)\)", prose), 1):
         try:
             url = urlsplit(target.strip("<>"))
@@ -60,7 +121,7 @@ def check(root):
         except (ValueError, OSError, RuntimeError):
             errors.append(f"Link {i}: invalid target")
     return {"errors": errors, "external_links": external,
-            "limitations": "Inline links only; external URLs, anchors, HTML, accuracy and credential exposure not verified."}
+            "limitations": "Basic Markdown only. Check nested lists, multiline code, anchors, HTML, external URLs, accuracy and credential exposure separately."}
 
 
 def main():

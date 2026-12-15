@@ -24,7 +24,7 @@ For a fix, name the same panel and ask for the changes. The agent checks the res
 | Settings, dashboards and native apps | Impeccable checks controls, state and recovery. The Trade Researcher board has its own [desk profile](SKILL.md#trade-researcher-desk-only). |
 | A new launch site or portfolio | Hallmark sets the visual direction. Impeccable checks how visitors find and use the main action. |
 | An existing interface | Refinement preserves the current identity unless you request a redesign. |
-| A repository landing page | [README Engineering](../readme-engineering/README.md) checks the examples and evidence. Impeccable checks the reading experience. |
+| A repository landing page | [Heman README](../heman-readme/README.md) checks the examples and evidence. Impeccable checks the reading experience. |
 
 **Use when** you want a design review or changes to a specific surface.
 

@@ -30,6 +30,5 @@ The [main catalog](../../README.md#mine) groups them with Heman Dev.
 | [accessibility-engineering](accessibility-engineering/README.md) | Check WCAG 2.2 AA accessibility and fix barriers |
 | [performance-optimization](performance-optimization/README.md) | Find slow pages and expensive queries |
 | [heman-design](heman-design/README.md) | Refine a screen or redesign a repository README |
-| [heman-readme](heman-readme/README.md) | Audit, refresh or create a README with README Engineering v2 |
-| [readme-engineering](readme-engineering/README.md) | Build and validate a README from repository evidence |
+| [heman-readme](heman-readme/README.md) | Research, write, illustrate and verify a README |
 | [project-showcase](project-showcase/README.md) | Create a local project site with verified examples |

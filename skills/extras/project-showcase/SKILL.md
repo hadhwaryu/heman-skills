@@ -3,7 +3,7 @@ name: project-showcase
 description: >-
   Build, review or refresh a project website from a repository, README or product
   brief. Use for interactive demos, portfolio project pages and local GitHub Pages
-  previews. Leave README-only editing to readme-engineering.
+  previews. Leave README-only editing to heman-readme.
 metadata:
   version: "1.0.0"
 ---
@@ -32,4 +32,4 @@ Choose a visitor question the page can answer immediately. Put the result and a 
 
 Open the result at the intended hosting subpath. Exercise the main action, keyboard order, focus, reduced motion, phone and desktop widths, contrast, missing media and no-script fallback. Inspect requests and console errors. Give videos captions and a text alternative. Report untested environments separately.
 
-For a refresh, compare previous and current facts and their uses. Trace each change to exact sections, assets and calls to action across the site and README. Limit edits to requested surfaces. Preserve unrelated work. Report affected paths, evidence, unchanged areas, preview location and remaining checks. If available, readme-engineering's optional impact helper can compare two supplied maps. No other skill is required to build a preview.
+For a refresh, compare previous and current facts and their uses. Trace each change to exact sections, assets and calls to action across the site and README. Limit edits to requested surfaces. Preserve unrelated work. Report affected paths, evidence, unchanged areas, preview location and remaining checks. If available, heman-readme's optional impact helper can compare two supplied maps. No other skill is required to build a preview.
