@@ -127,5 +127,5 @@ def test_code_marker_is_not_a_label(tmp_path, sample):
 
 @pytest.mark.parametrize("label", ["", "   ", "a" * 121])
 def test_invalid_public_label_is_redacted(tmp_path, label):
-    (tmp_path / "README.md").write_text("# Demo")
+    (tmp_path / "README.md").write_text("# Demo\nChoose a command.")
     assert tool.check(tmp_path, ["Demo", label])["errors"] == ["Invalid label 2"]
