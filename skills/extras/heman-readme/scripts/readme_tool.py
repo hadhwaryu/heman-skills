@@ -29,7 +29,7 @@ def banner(title, subtitle, accent="teal"):
 </svg>'''
 
 
-def prose_lines(text):
+def prose_lines(text, code_token="code"):
     """Keep line numbers and content markers while hiding Markdown examples."""
     fence = None
     list_indent = 0
@@ -44,7 +44,7 @@ def prose_lines(text):
         if opener and (opener[1][0] == "~" or "\x60" not in line[opener.end():]):
             run = opener[1]
             fence = re.compile(r" {0,3}" + run[0] + "{" + str(len(run)) + r",}[ \t]*")
-            yield "code"
+            yield code_token
             continue
         # List content can start in column five. Preserve its links, even
         # across blank lines, until unindented prose ends the list.
@@ -55,7 +55,7 @@ def prose_lines(text):
         elif expanded.strip() and not expanded.startswith(" " * list_indent):
             list_indent = 0
         if not list_indent and expanded.startswith("    ") and expanded.strip():
-            yield "code"
+            yield code_token
         else:
             # Pair equal-length runs. An unmatched backtick is literal text.
             runs = list(re.finditer(r"\x60+", line))
@@ -70,7 +70,7 @@ def prose_lines(text):
             start = 0
             for idx, end in reversed(pairs.items()):
                 if runs[idx].start() >= start:
-                    parts.extend((line[start:runs[idx].start()], "code"))
+                    parts.extend((line[start:runs[idx].start()], code_token))
                     start = runs[end].end()
             yield "".join(parts) + line[start:]
 
@@ -107,7 +107,7 @@ class VisualPanels(HTMLParser):
             self.closed[0] = 0
 
 
-def check(root):
+def check(root, required_labels=()):
     root = Path(root).resolve()
     readme = root / "README.md"
     if readme.is_symlink() or not readme.is_file() or readme.stat().st_size > LIMIT:
@@ -120,6 +120,12 @@ def check(root):
     prose = "\n".join(prose_lines(text))
     if not re.search(r"^ {0,3}#[ \t]+\S", prose, re.M):
         errors.append("Missing H1")
+    label_text = "\n".join(prose_lines(text, code_token=" ")) if required_labels else ""
+    for index, label in enumerate(required_labels, 1):
+        if not label.strip() or len(label) > 120:
+            errors.append(f"Invalid label {index}")
+        elif not re.search(r"(?<!\w)" + re.escape(label) + r"(?!\w)", label_text, re.I):
+            errors.append(f"Verified label {index} missing from prose")
     panels = VisualPanels(errors)
     try:
         panels.feed(prose)
@@ -168,6 +174,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     c = sub.add_parser("check")
     c.add_argument("root", type=Path)
+    c.add_argument("--require-label", action="append", default=[], help="Verified public label to look for in prose (repeatable)")
     b = sub.add_parser("banner")
     b.add_argument("title")
     b.add_argument("subtitle")
@@ -177,7 +184,7 @@ def main():
         if args.command == "banner":
             print(banner(args.title, args.subtitle, args.accent))
             return 0
-        result = check(args.root)
+        result = check(args.root, args.require_label)
         print(json.dumps(result, indent=2))
         return int(bool(result["errors"]))
     except (OSError, ValueError, RuntimeError):

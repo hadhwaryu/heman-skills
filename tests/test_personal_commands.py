@@ -9,7 +9,7 @@ def test_personal_commands():
         assert f"[{name}]" in section
     entry = (ROOT / "skills/extras/heman-readme/SKILL.md").read_text()
     assert "name: heman-readme\n" in entry and "Heman README" in entry
-    assert 'version: "3.1.0"' in entry and "readme-engineering" not in entry
+    assert 'version: "3.2.0"' in entry and "readme-engineering" not in entry
     assert not (ROOT / "skills/extras/readme-engineering/SKILL.md").exists()
     for path in ("references/playbook.md", "references/refresh.md", "scripts/readme_tool.py", "scripts/impact.py"):
         assert path in entry and (ROOT / "skills/extras/heman-readme" / path).is_file()

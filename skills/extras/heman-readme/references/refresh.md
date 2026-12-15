@@ -6,6 +6,18 @@ Keep a short brief in the conversation unless the user requests a file. Include 
 
 For every command, shortcut and UI label, trace the shipping platform and fresh profile through initialization, binding registration and the action handler. Compare with tests and current UI. A migration, alternate backend, fixture or personal setting cannot establish a default. Keep alternate key combinations out of the main path. Point customized users to their displayed binding. Verify spoken examples, captions, badge values, diagrams and alt text against the same facts. When sources disagree, narrow the claim or flag it for confirmation.
 
+## Find what the page forgot
+
+Start from the user interface, registered actions, CLI help or public API and their tests. Trace one ordinary path, one interruption and one failure. Record each consequential action, its observable result and the closest README passage. Check omissions even when the implementation has not changed. Prioritize gaps that could cost work, privacy or a successful first attempt. Link rarely used controls to a reference.
+
+For example, a Mac guide that mentions starting and finishing a take may omit the Escape binding for cancellation. Once confirmed in code and tests, check the public labels in the target language from this skill directory.
+
+```sh
+python3 scripts/readme_tool.py check /path/to/repo --require-label Control --require-label Option --require-label Escape
+```
+
+Supply only known public labels as literal arguments. The optional check looks for case-insensitive text outside code examples. A label in markup, a link or an unrelated paragraph can pass. Inline code can be missed. Read the passage and check the actual outcome. Do not require a literal label when a verified synonym or a different platform is appropriate.
+
 ## Worked example
 
 A Mac user wants to dictate into an editor. On Heman Whisper revision 71afe82, check the default shortcut in src-tauri/src/settings.rs and the model readiness and cleanup deadlines in src-tauri/src/actions.rs. Confirm availability separately against current releases. If only source is available, lead with the local build and offer a release link. Keep development commands in the build guide.

@@ -9,6 +9,10 @@ Help a new reader get one useful result from your repository. The skill infers t
 One request covers research, copy, diagrams, rendered checks and reader feedback.
 If the last release only refactored internals, the best result may be no edit.
 
+## What a new reader should learn
+
+A dictation guide can explain every model and still leave someone wondering how to cancel a recording. Version 3.2 checks what a reader can do from the page. It puts verified everyday actions near the first example, separates optional setup and keeps advanced exceptions out of the way.
+
 ## From a finding to a fix
 
 For this pack, a reader can check the installation from the repository root with the same [installer](../../heman-dev/scripts/install.py) that created the links.
