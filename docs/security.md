@@ -364,3 +364,16 @@ whole diff. Reuse existing publication, GitHub review, check, squash and
 retirement channels with separate credentials and no new permissions.
 Tests in test_owner_sensitive.py cover altered input, expiration and
 withdrawal. The staged operator smoke test exercises the provider boundary.
+
+### Signed hotkeys and isolated consent pilot
+
+Treat native key interception as sensitive. Require signed purpose, explicit
+paths and specialist review. Reject standalone coordinator edits and any
+unlisted native path. Test proposals in tests/test_owner_sensitive.py and
+local and provider path checks in the staged sensitive_smoke.py suite.
+The disposable pilot reads a separate owner signature, session snapshot
+and independently pinned synthetic README manifest. Revalidate before
+each pilot GitHub check, approval and single squash. Keep all receipts
+and attempt markers isolated. Test stale state, revocation, scope and
+identity mismatch in tests/test_owner_sensitive.py and provider failures
+with the pinned pilot gate tests. No pilot credential belongs in production.

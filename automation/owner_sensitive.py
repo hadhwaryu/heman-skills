@@ -35,15 +35,19 @@ def authorize(grant, repo, session, base):
     """Re-read on every operation. Removing the external grant revokes consent."""
     name = identity(repo, session, base)
     record = ROOT / name / (session + ".json")
+    signed = read_signed(record, "heman-sensitive-v1")
+    return validate(signed, grant, repo, session, base)
+
+
+def read_signed(record, namespace):
     with record.open("rb") as stream:
         data = stream.read(16385)
     require(0 < len(data) <= 16384)
     subprocess.run(
         ["/usr/bin/ssh-keygen", "-Y", "verify", "-f", str(record.parent / "owners"),
-         "-I", "hadhwaryu", "-n", "heman-sensitive-v1", "-s", str(record) + ".sig"],
+         "-I", "hadhwaryu", "-n", namespace, "-s", str(record) + ".sig"],
         input=data, capture_output=True, check=True, timeout=10, env={"PATH": "/usr/bin:/bin"})
-    signed = json.loads(data.decode("utf-8"), object_pairs_hook=unique)
-    return validate(signed, grant, repo, session, base)
+    return json.loads(data.decode("utf-8"), object_pairs_hook=unique)
 
 
 def validate(signed, grant, repo, session, base):
@@ -64,6 +68,14 @@ def validate(signed, grant, repo, session, base):
                 and re.fullmatch(r"[\w-][\w.-]*(?:/[\w-][\w.-]*)*", path, re.ASCII)
                 and not re.search(r"policy|operator|approval|workflow|\.env|credential|secret|"
                                   r"deploy|signing|migration|infra|AGENTS\.md", path, re.I))
+    if repo == "hadhwaryu/heman-whisper":
+        native = {"src-tauri/src/shortcut/native_keys.rs",
+                  "src-tauri/src/shortcut/native_keys/finish.rs"}
+        coordinator = "src-tauri/src/transcription_coordinator.rs"
+        prefix = PREFIX + "native-hotkeys "
+        if native.intersection(paths) or coordinator in paths or signed["scope"].startswith(prefix):
+            require(signed["scope"].startswith(prefix) and signed["scope"][len(prefix):].strip()
+                    and native.intersection(paths))
     return set(paths)
 
 
