@@ -664,6 +664,11 @@ def verify_evidence(workspace, state, values):
     if (tips != {values[0]} or git(workspace, "rev-parse", "HEAD") != values[1]
             or git(workspace, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none")):
         raise ValueError("evidence requires the current base and HEAD and a clean workspace")
+    if (base == "main" and state.get("delivery_authorization", {}).get("repository")
+            == "hadhwaryu/heman-skills"):
+        from release_version import check_commit
+
+        check_commit(git, workspace, values[0], values[1])
 
 
 def confirm_owner(prompt):
