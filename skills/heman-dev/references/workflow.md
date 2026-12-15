@@ -34,7 +34,7 @@ Give a short update before a potentially long operation. Name the last
 confirmed result, what is running or uncertain, and what you'll check next.
 During active work aim for an update about once a minute at a natural
 checkpoint. Report new evidence, a changed approach or a missed checkpoint
-without waiting for the user to ask. Skip repeated phase labels and identical
+without waiting for the user to ask. Keep the phase prefix and skip identical
 updates. Never count elapsed time, retries or polls as completed work.
 
 If output goes quiet, check available evidence at the next opportunity.

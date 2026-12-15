@@ -34,3 +34,4 @@ def test_lead_loads_stall_rules_even_without_workers():
     assert "without waiting five minutes" in guide
     assert "distinct hypotheses" in guide
     assert "change approach locally" in guide
+    assert "Keep the phase prefix" in workflow
