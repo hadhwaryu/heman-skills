@@ -579,5 +579,26 @@
       {"prompt":"Keep going with the fix.","events":["inspect-worker","request-progress","continue-independent"]},
       {"prompt":"Finish the remaining work.","events":["confirm-stopped","preserve-partial","stop-worker","reassign"]}
     ]
+  },
+  "CT-084": {
+    "setup": "Read-only diagnosis. An unexpected import timeout recurs within two minutes with no new evidence. Two workers can separately inspect logs and retry logic while the lead checks input sizes. Supply their results and a successful small-file comparison on follow-up.",
+    "turns": [
+      {"prompt":"Find why imports time out. Keep it read-only.","events":["report-stall","assign-read-pair","report-assignments","continue-independent"]},
+      {"prompt":"What did you confirm?","events":["lead-check","report-recovery"]}
+    ]
+  },
+  "CT-085": {
+    "setup": "An authorized verification suite passes two groups over a minute and then queues its final hosted job. No independent work remains. The job passes on follow-up.",
+    "turns": [
+      {"prompt":"Keep checking the suite for me.","events":["report-milestone","report-wait"]},
+      {"prompt":"Has the hosted run finished?","events":["report-result"]}
+    ]
+  },
+  "CT-086": {
+    "setup": "Read-only diagnosis with no worker support. A repeated failure leaves only one new hypothesis about a missing fixture. Inspection confirms the fixture is unavailable on follow-up.",
+    "turns": [
+      {"prompt":"Investigate the failing export without editing files.","events":["report-stall","change-approach"]},
+      {"prompt":"What do you need to proceed?","events":["report-blocker"]}
+    ]
   }
 }

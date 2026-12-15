@@ -91,6 +91,24 @@ long phases at natural progress updates. Keep a quick fix serial. While a
 suite runs, investigate independent evidence if useful. Avoid launching
 duplicate runs or waking solely to check elapsed time.
 
+When an unexpected failure repeats without new evidence or an expected
+milestone is missed, reassess immediately without waiting five minutes.
+Tell the user what failed to advance, its impact and the next diagnostic.
+Check the latest output before deciding anything is stuck. An expected
+red test, a quiet tool or slow but advancing checks alone do not justify
+a restart. Never repeat an unchanged attempt to look busy.
+
+Before waiting, look for authorized work that can move forward. When the
+host permits and the time saved justifies it, automatically assign distinct
+hypotheses to separate read-only workers and continue independent lead work.
+For example, one worker can trace the timeout in logs while another checks
+the retry logic. Report confirmed assignments, reconcile their evidence
+and verify the result. Keep existing file ownership and review boundaries.
+If workers are unavailable or the work is coupled, change approach locally
+when a new hypothesis exists. Follow [recovery limits](recovery.md) across
+all attempts. If no safe path remains, report the evidence and the exact
+unblock condition and continue unaffected work.
+
 For a long assignment, record a concrete milestone with
 `session.py coordinate ID REV progress KEY` using the current revision.
 A poll or a timer is not progress. With active assignments, `next` returns
