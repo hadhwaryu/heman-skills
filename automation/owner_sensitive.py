@@ -24,11 +24,16 @@ def unique(items):
     return result
 
 
-def authorize(grant, repo, session, base):
-    """Re-read on every operation. Removing the external grant revokes consent."""
+def identity(repo, session, base):
     name = repo.removeprefix("hadhwaryu/")
     require(name in REPOS and repo == "hadhwaryu/" + name
             and re.fullmatch("[a-f0-9]{32}", session) and re.fullmatch("[a-f0-9]{40}", base))
+    return name
+
+
+def authorize(grant, repo, session, base):
+    """Re-read on every operation. Removing the external grant revokes consent."""
+    name = identity(repo, session, base)
     record = ROOT / name / (session + ".json")
     with record.open("rb") as stream:
         data = stream.read(16385)
@@ -38,6 +43,10 @@ def authorize(grant, repo, session, base):
          "-I", "hadhwaryu", "-n", "heman-sensitive-v1", "-s", str(record) + ".sig"],
         input=data, capture_output=True, check=True, timeout=10, env={"PATH": "/usr/bin:/bin"})
     signed = json.loads(data.decode("utf-8"), object_pairs_hook=unique)
+    return validate(signed, grant, repo, session, base)
+
+
+def validate(signed, grant, repo, session, base):
     require(type(signed) is dict)
     paths = signed.pop("paths", None)
     require(signed == {k: grant[k] for k in FIELDS}
@@ -77,7 +86,12 @@ def proposal(state, paths):
             and state["held"] is False and state["pr"] is None)
     grant = state["delivery_authorization"]
     require(grant["session"] == state["id"])
-    return dict({k: grant[k] for k in FIELDS}, paths=paths)
+    repo, session, base = grant["repository"], state["id"], grant["base_commit"]
+    identity(repo, session, base)
+    payload = dict({k: grant[k] for k in FIELDS}, paths=paths)
+    validate(payload.copy(), grant, repo, session, base)
+    require(len(json.dumps(payload, sort_keys=True, indent=2)) < 16384)
+    return payload
 
 
 def main():
@@ -96,7 +110,15 @@ def main():
     require(state["id"] == args.session and state["held"] is False
             and Path(state["workspace"]).resolve() == Path.cwd())
     if args.command == "propose":
-        print(json.dumps(proposal(state, args.paths), sort_keys=True, indent=2))
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import routine
+        payload = proposal(state, args.paths)
+        paths = set(args.paths)
+        docs = {"README.md", "CHANGELOG.md", "CONTRIBUTING.md"}
+        require(paths - docs and all(routine.eligible(payload["repository"], path, docs, paths)
+                                     for path in paths))
+        print(json.dumps(payload, sort_keys=True, indent=2))
     else:
         require(not args.paths)
         grant = state["delivery_authorization"]

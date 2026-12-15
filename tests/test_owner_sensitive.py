@@ -116,3 +116,15 @@ def test_workflow_requires_separate_approval_and_protected_delivery():
     for marker in ("verify-sensitive", "attest-sensitive", "deliver-sensitive",
                    "check-delivery", "human review and merge", "counted approval"):
         assert marker in template
+
+
+@pytest.mark.parametrize("paths", [[], ["AGENTS.md"], ["../bad"], ["x", "x"]])
+def test_invalid_proposal_before_signing(job, paths):
+    state = dict(delivery_authorization=job.grant, id="a"*32, held=False,
+                 revision=1, phase="build", pr=None)
+    with pytest.raises(ValueError):
+        gate.proposal(state, paths)
+    job.grant["expires_at"] = 115
+    with pytest.raises(ValueError):
+        gate.proposal(state, job.manifest["paths"])
+    assert not job.calls

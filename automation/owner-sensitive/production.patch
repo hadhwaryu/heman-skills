@@ -91,9 +91,14 @@
 + application=sensitive or mode in ('attest-app','check-app','deliver-app')
   assert mode in ('check','deliver','attest-docs') or application
   if 'hadhwaryu/'+name not in g.ALLOWED:
-@@ -69,16 +73,25 @@
+@@ -68,17 +72,29 @@
+  get=lambda p:gh('api',root+p)
   def session_read(cmd,*a):
-   return json.loads(subprocess.run([sys.executable,'-EBS',S,cmd,session,*a],capture_output=True,timeout=25,check=True).stdout)
+-  return json.loads(subprocess.run([sys.executable,'-EBS',S,cmd,session,*a],capture_output=True,timeout=25,check=True).stdout)
++  result=json.loads(subprocess.run([sys.executable,'-EBS',S,cmd,session,*a],capture_output=True,timeout=25,check=True).stdout)
++  if cmd=='check-delivery':
++   g.require(result['scope'].startswith('owner-sensitive-v1 ')==sensitive,'sensitive route mismatch')
++  return result
 + owner_paths=None
   if application:
    for value in (base,head,tree):g.oid(value)
@@ -121,7 +126,7 @@
 +   evidence(a,s,mode!='verify-sensitive')
     return
   if mode=='attest-docs':
-@@ -118,17 +131,19 @@
+@@ -118,17 +134,19 @@
   def counted():
    return gh('pr','view',str(n),'-R',repo,'--json','reviewDecision,mergeStateStatus,baseRefOid,headRefOid')==dict(reviewDecision='APPROVED',mergeStateStatus='CLEAN',baseRefOid=base,headRefOid=head)
 - g.check(j,get)
@@ -144,14 +149,14 @@
 +  if sensitive:grant()
    c=api(root+'/check-runs',token,'POST',dict(name=g.MARK,head_sha=head,status='completed',conclusion='success',output=dict(title='Reviewed '+label,summary='Checked exact tree, CI, protections and session authorization.')))
    assert c['app']['id']==6219893
-@@ -139,5 +154,5 @@
+@@ -139,5 +157,5 @@
   print('counted',flush=True)
   with identity('merge',j['repo_id']) as token:
 -  g.check(j,get,True)
 +  g.check(j,get,True,owner_paths=owner_paths)
    current()
    assert counted() and grant()==(a,branch) and time.time()+15<j['expires']
-@@ -148,4 +163,5 @@
+@@ -148,4 +166,5 @@
   p=get(path)
   commit=get('/git/commits/'+sha)
 + if sensitive:assert p['head']['sha']==head and p['number']==n
