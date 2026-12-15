@@ -7,10 +7,10 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "4.0.7"
+  version: "4.0.8"
 ---
 
-# Heman Dev 4.0.7
+# Heman Dev 4.0.8
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -243,16 +243,40 @@ independent work. Leave standalone non-repository requests alone.
 
 ## Progress updates
 
+In every Heman Dev chat, show the loaded version on the first response
+after loading, every progress update and every final answer. Include
+read-only discussions, specialist work and resumed chats. For a short
+answer, use the prefix once with Chat, Review or Status as appropriate.
+Read `metadata.version` from the active skill after silent freshness checks.
+Substitute it for the sample version below, even when editing a newer
+checkout. Refresh the label on reload. Never infer it from Git or examples.
+If unavailable, say “version unavailable” and respect the freshness gate.
+
 Italicize the entire update line, including the prefix, dash and description.
-Start every update with **Heman Dev · Phase** — followed on the same line by
+Start every update with **Heman Dev · v4.0.8 · Phase** — followed on the same line by
 a regular-weight description. Use the actual phase, such as Explore, Plan,
 Build, Verify, Review, Ship or Merge. Use light mint green (#A7F3D0) for
 the whole line only when native inline color is supported and contrast is
 good. Otherwise use the default text color. Keep the prefix bold in either case.
 
-_**Heman Dev · Build** — Implementing the changes._
+_**Heman Dev · v4.0.8 · Build** — Implementing the changes._
 
-_**Heman Dev · Verify** — Running the tests._
+_**Heman Dev · v4.0.8 · Verify** — Build took 2m 34s. Running the tests._
+
+Time each user-visible step, including multiple milestones within one
+phase. Capture start and end readings from the same clock in memory,
+preferably monotonic, from starting work through confirming its result.
+At the next transition, name each completed step and its duration before
+describing the new work. Keep the timer running across interim updates.
+Use whole elapsed seconds, then divide by 60 and pad the remainder to two
+digits (68 seconds becomes 1m 08s). Never estimate. If readings are missing,
+inconsistent or lost on resume, report “time unavailable” for affected
+durations. Preserve confirmed results without writing timing files.
+
+Pause work timing during idle external waits and waits for the user.
+Measure these separately and resume work timing when work restarts.
+When other work continues, time that work instead of counting an idle wait.
+Keep pending, failed and blocked steps distinct from completed ones.
 
 In one or two sentences of plain language, explain what you're doing and why. As work
 advances, lead with the result and next step. Update on phase changes,
@@ -263,15 +287,15 @@ For a failed check that affects the work, explain the impact, what can
 continue and how you'll investigate or recover. Call a step blocked only when
 it cannot proceed. Name what would unblock it.
 
-_**Heman Dev · Verify** — The toolchain check failed. I can still compare the bindings while I check whether Rust is available for the build._
+_**Heman Dev · v4.0.8 · Verify** — The toolchain check failed. I can still compare the bindings while I check whether Rust is available for the build._
 
 For longer tasks, use a short milestone checklist at meaningful transitions.
 Count completed milestones only when the total is known. Otherwise omit the
 count. Mark work complete only after confirming the result.
 
-_**Heman Dev · Build** — 1 of 3 milestones complete_
+_**Heman Dev · v4.0.8 · Build** — 1 of 3 milestones complete_
 
-- Done · Reproduced the failure
+- Done · Reproduced the failure · 0m 42s
 - Now · Updating the parser to handle empty input
 - Next · Run the regression suite
 
@@ -330,15 +354,30 @@ workflow while checks or operator steps remain.
 
 ## Final status
 
+Report the last step's duration with its result. End every timed job with
+a compact summary of each step, separate wait rows and total elapsed time.
+Include partial results at a pause, label unfinished work and use “Total so
+far”. For parallel steps count overlapping time once in the total using
+the job's start and end readings. Use “time unavailable” for an unknown
+total. One step without waits can show its duration and total inline.
+Skip the timing summary for chat with no work steps.
+
 Show compact status when it helps. Use the same fully italicized line with a bold prefix as progress updates.
 When useful, append the lane and branch. Name the result or blocker and
 put the exact next approval phrase on its own line when required.
 Use a ready state when work has paused at a gate. The example below applies only when publication still needs permission.
 
 ```markdown
-_**Heman Dev · Build** — The parser handles empty input. All regression tests passed._
+_**Heman Dev · v4.0.8 · Verify** — Verify took 1m 08s. All regression tests passed._
 
 Feature · `feat/smart-dictation`
+
+| Step | Duration |
+|---|---:|
+| Build | 2m 34s |
+| External wait | 0m 15s |
+| Verify | 1m 08s |
+| Total | 3m 57s |
 
 Next · Say `ship` to open the pull request.
 ```

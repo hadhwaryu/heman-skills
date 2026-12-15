@@ -10,8 +10,8 @@ def test_portable_workflow_contract():
                     "audit", "specs approved", "plan approved", "let's build",
                     "ship", "merge", "status", "resume", "abort", "sync main"):
         assert f"`{command}`" in text
-    assert '  version: "4.0.7"' in text.splitlines()
-    assert "# Heman Dev 4.0.7" in text.splitlines()
+    assert '  version: "4.0.8"' in text.splitlines()
+    assert "# Heman Dev 4.0.8" in text.splitlines()
     assert "session.py" in text
     assert ".cursor/work.md" not in text
     assert "<span" not in text
@@ -76,7 +76,7 @@ def test_progress_updates_explain_impact_and_track_real_milestones():
         "plain language", "what you're doing and why", "result and next step",
         "failed check", "what can continue", "blocked only when",
         "milestone checklist", "only when the total is known",
-        "Skip routine tool calls", "_**Heman Dev · Verify** — Running the tests._",
+        "Skip routine tool calls", "_**Heman Dev · v4.0.8 · Verify** — Build took 2m 34s. Running the tests._",
     ):
         assert phrase in guidance
 
@@ -143,14 +143,15 @@ def test_text_phase_headers():
     text = (CORE / "SKILL.md").read_text()
     progress = text.split("## Progress updates", 1)[1].split("## Delivery", 1)[0]
     final = text.split("## Final status", 1)[1]
-    assert "_**Heman Dev · Build** — Implementing the changes._" in progress
-    assert "_**Heman Dev · Build** —" in final
+    assert "_**Heman Dev · v4.0.8 · Build** — Implementing the changes._" in progress
+    assert "_**Heman Dev · v4.0.8 · Verify** —" in final
     for line in (progress + final).splitlines():
         if line.startswith(("_**Heman Dev ·", "**Heman Dev ·")):
+            assert line.startswith("_**Heman Dev · v4.0.8 · ")
             assert line.startswith("_**") and line.endswith("_")
     assert "light mint green (#A7F3D0)" in progress and "default text color" in progress
     assert "Review" in progress and "Ship" in progress
-    assert "**Heman Dev · Phase**" in progress
+    assert "**Heman Dev · v4.0.8 · Phase**" in progress
     assert "*Him*" not in progress + final
     for old in ("![", "avatar", "amber", "`Heman`", "*Heman ·", "🟠", "🟢", "✅", "<span", "◉", "○"):
         assert old not in progress + final
@@ -175,3 +176,35 @@ def test_natural_language_routing_and_scoped_continuation():
         assert "Continue by default" in text
         assert "Interactive is the default" not in text
         assert "Interactive remains the default" not in text
+
+
+def test_chat_version_and_measured_step_boundaries():
+    text = (CORE / "SKILL.md").read_text()
+    progress, final = text.split("## Final status")
+    guidance = " ".join(progress.split("## Progress updates")[1].split())
+    for rule in (
+        "metadata.version", "read-only", "resumed", "first response",
+        "start and end", "same clock", "each completed step",
+        "time unavailable", "Never estimate", "external waits",
+    ):
+        assert rule in guidance
+    assert "parallel" in final and "count overlapping time once" in final
+    assert "Verify took 1m 08s" in final
+    for guide in ("workflow", "agent-orchestration"):
+        lines = (CORE / "references" / f"{guide}.md").read_text().splitlines()
+        headers = [line for line in lines if line.startswith("_**Heman Dev")]
+        assert headers and all(line.startswith("_**Heman Dev · v4.0.8 · ") for line in headers)
+
+
+def test_timing_summary_example_accounts_for_waits_once():
+    final = (CORE / "SKILL.md").read_text().split("## Final status")[1]
+    rows = [line.split("|")[1:3] for line in final.splitlines() if line.startswith("| ")]
+    assert rows[0] == [" Step ", " Duration "]
+    assert [name.strip() for name, _ in rows[1:]] == ["Build", "External wait", "Verify", "Total"]
+    durations = []
+    for _, value in rows[1:]:
+        minutes, seconds = value.strip().removesuffix("s").split("m ")
+        assert len(seconds) == 2 and 0 <= int(seconds) < 60
+        durations.append(60 * int(minutes) + int(seconds))
+    assert durations[:3] == [154, 15, 68]
+    assert sum(durations[:-1]) == durations[-1]

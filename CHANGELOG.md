@@ -1,5 +1,9 @@
 # Changelog
 
+## Heman Dev 4.0.8 — unreleased
+
+- Show the loaded version in every Heman Dev chat and report measured step durations, idle waits and a final timing summary.
+
 ## Heman Dev 4.0.7 — unreleased
 
 - Distinguish external waits from user actions, group related requests and verify the result before resuming work.

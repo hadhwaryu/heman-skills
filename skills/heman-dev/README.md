@@ -64,9 +64,14 @@ See the [optional commands](SKILL.md#start-from-intent) and
 
 ## What you’ll see
 
-_**Heman Dev · Build** — Implementing the changes._
+_**Heman Dev · v4.0.8 · Build** — Implementing the changes._
 
-_**Heman Dev · Verify** — Running the tests._
+_**Heman Dev · v4.0.8 · Verify** — Build took 2m 34s. Running the tests._
+
+The version comes from the skill loaded in your chat. Each completed step
+shows its measured duration. The final summary lists the steps, idle waits
+and total elapsed time, counting parallel work only once in the total.
+Missing clock readings appear as “time unavailable”.
 
 The phase label is bold and the entire line is italic. If the client supports
 inline color and the text stays legible, the line can appear in soft mint
