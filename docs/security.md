@@ -327,3 +327,12 @@ It cannot establish GitHub identity or authorize delivery. A missing toolchain,
 refusal, unsupported platform or stale verification fails closed. Never run
 candidate code to obtain a real approval. Tests in tests/test_owner_retry.py
 mock authentication and check invalid requests and changes during approval.
+
+## Delivery endpoint assertion
+
+The lead derives `start --expect-endpoint` from trusted user instructions.
+Only local, publish and merge are valid. A disagreement with explicit flags
+stops before reconciliation and workspace changes. The assertion cannot
+grant permission, establish ownership or certify operator controls. Existing
+grant validation remains mandatory. The offline matrix in
+`tests/test_delivery_authorization.py` covers omissions and expansions.

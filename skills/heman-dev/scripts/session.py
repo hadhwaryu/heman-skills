@@ -944,6 +944,8 @@ def main():
     begin.add_argument("--base")
     begin.add_argument("--host-workspace", action="store_true")
     begin.add_argument("--manual-attachment", action="store_true")
+    begin.add_argument("--expect-endpoint", choices=("local", "publish", "merge"),
+                       help="Check the intended endpoint against explicit flags without granting authority")
     begin.add_argument("--scope")
     begin.add_argument("--operation", action="append", choices=("publish", "remediate"), default=[])
     begin.add_argument("--eligible-merge", action="store_true")
@@ -1007,6 +1009,12 @@ def main():
         if args.command == "reconcile":
             result = reconcile(root, repo)
         elif args.command == "start":
+            if args.expect_endpoint:
+                endpoint = "merge" if args.eligible_merge else (
+                    "publish" if "publish" in args.operation else "local")
+                if args.expect_endpoint != endpoint:
+                    raise ValueError(f"delivery endpoint mismatch: expected {args.expect_endpoint}, "
+                                     f"flags select {endpoint}. Recheck trusted instructions.")
             if args.lane not in READ_ONLY:
                 outcomes = reconcile(root, repo)
                 if outcomes:

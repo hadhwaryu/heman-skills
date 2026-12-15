@@ -236,3 +236,30 @@ def test_start_preserves_requested_expiry(repo):
         assert not (repo / ".git/heman-dev").exists()
     grant = call(repo, *args, "1")["delivery_authorization"]
     assert grant["expires_at"] - grant["issued_at"] == 3600
+
+
+@pytest.mark.parametrize("expected,actual", [
+    ("merge", "publish"), ("merge", "local"), ("publish", "merge"),
+    ("publish", "local"), ("local", "publish"), ("local", "merge"),
+    ("local", "local"), ("publish", "publish"), ("merge", "merge"),
+])
+def test_start_checks_endpoint_before_creating_session(repo, expected, actual):
+    git(repo, "remote", "add", "origin", "https://github.com/example/project.git")
+    args = ["start", "update", "widget", "--base", "trunk", "--expect-endpoint", expected]
+    if actual != "local":
+        args.extend(["--scope", "Widget display", "--operation", "publish"])
+    if actual == "merge":
+        args.append("--eligible-merge")
+    if actual != expected:
+        before = git(repo, "worktree", "list", "--porcelain")
+        assert "delivery endpoint mismatch" in call(repo, *args, success=False)
+        assert git(repo, "worktree", "list", "--porcelain") == before
+        assert not (repo / ".git/heman-dev").exists()
+        return
+    state = call(repo, *args)
+    grant = state.get("delivery_authorization")
+    if expected == "local":
+        assert grant is None
+    else:
+        assert grant["eligible_merge"] is (expected == "merge")
+        assert set(grant["operations"]) == ({"publish", "merge-request"} if expected == "merge" else {"publish"})
