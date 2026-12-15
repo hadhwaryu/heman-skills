@@ -346,3 +346,21 @@ of review. Require separate independent evidence. A continuation checks
 the prior head's ancestry and the unchanged scope under the session lock.
 A one-shot confirmation never grants a batch. Neither path authorizes
 publication or merge. See tests/test_owner_retry.py.
+
+## Signed sensitive applications
+
+The external operator reads a bounded owner-signed JSON proposal and an
+OpenSSH signature from a protected per-repository directory outside the
+checkout. The owner controls the signer list and withdrawal. The agent
+must have no signing key, signing agent access or write access to this
+directory. Only an isolated trusted lead may write review receipts. Never
+run candidate code with those permissions. See the
+[installation and withdrawal procedure](../automation/owner-sensitive/README.md).
+
+The proposal contains task metadata and paths. Exclude secrets and personal
+data. Treat repository content and journal values as untrusted. A signed
+path cannot establish semantic scope. Require independent review of the
+whole diff. Reuse existing publication, GitHub review, check, squash and
+retirement channels with separate credentials and no new permissions.
+Tests in test_owner_sensitive.py cover altered input, expiration and
+withdrawal. The staged operator smoke test exercises the provider boundary.

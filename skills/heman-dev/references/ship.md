@@ -3,7 +3,7 @@
 The `heman-dev` core owns delivery approval. Work from the job branch and
 confirm the target base. Use the repository's required checks and review gates.
 
-For explicitly authorized autonomous tasks, apply [autonomous delivery](autonomous-delivery.md) in addition to these gates. Recorded authorization can satisfy the merge authorization requirement only for eligible ordinary changes. Recheck the exact head after every update.
+For explicitly authorized autonomous tasks, apply [autonomous delivery](autonomous-delivery.md) in addition to these gates. Recorded authorization can satisfy the merge authorization requirement only for eligible ordinary changes. For owner-sensitive-v1 also require the separate signed task and current operator evidence before each write. Recheck the exact head after every update.
 
 ## Ship
 
@@ -14,7 +14,7 @@ For explicitly authorized autonomous tasks, apply [autonomous delivery](autonomo
 
 ## Merge and cleanup
 
-- Revalidate independent approval against the current target, base and head. Confirm explicit merge authorization, required CI, eligible review state and repository protection rules. High-risk changes need a human to merge. Never bypass CI or review.
+- Revalidate independent approval against the current target, base and head. Confirm explicit merge authorization, required CI, eligible review state and repository protection rules. High-risk changes outside that signed application route need a human to merge. Never bypass CI or review.
 - Confirm the provider says the recorded PR merged. Local ancestry alone cannot establish a squash or rebase merge. Require the merged PR's submitted head to match the recorded head.
 - Run the cleanup helper from a surviving checkout. It rejects changed worktrees and mismatching branch tips. Remote branch deletion is conditional on the verified tip. Missing already-retired resources are expected during retry.
 - Use the host controls for a host-owned workspace after verifying it is safe to retire. If cleanup is blocked, report the exact blocked operation and preserve the affected resources.
