@@ -1,5 +1,9 @@
 # Changelog
 
+## Heman Dev 4.0.9 — unreleased
+
+- Show elapsed time or “Elapsed time unavailable” on every reply, including short chats. Include transitions in the turn total and show idle waits separately.
+
 ## Heman Dev 4.0.8 — unreleased
 
 - Show the loaded version in every Heman Dev chat and report measured step durations, idle waits and a final timing summary.

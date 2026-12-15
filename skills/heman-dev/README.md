@@ -64,11 +64,13 @@ See the [optional commands](SKILL.md#start-from-intent) and
 
 ## What you’ll see
 
-_**Heman Dev · v4.0.8 · Build** — Implementing the changes._
+_**Heman Dev · v4.0.9 · Build** — Implementing the changes. Elapsed 0m 02s._
 
-_**Heman Dev · v4.0.8 · Verify** — Build took 2m 34s. Running the tests._
+_**Heman Dev · v4.0.9 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
 
-The version comes from the skill loaded in your chat. Each completed step
+The version comes from the skill loaded in your chat. Every reply includes
+elapsed time for this turn, even a short answer. Before measurements are
+available, the label reads “Elapsed time unavailable”. Each completed step
 shows its measured duration. The final summary lists the steps, idle waits
 and total elapsed time, counting parallel work only once in the total.
 Missing clock readings appear as “time unavailable”.
