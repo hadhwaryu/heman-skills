@@ -7,10 +7,10 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "4.0.12"
+  version: "4.0.13"
 ---
 
-# Heman Dev 4.0.12
+# Heman Dev 4.0.13
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -171,12 +171,16 @@ Check merge eligibility when authorized. If a human must act, leave the PR
 ready for review with passing checks where possible and state the exact
 remaining gate. A draft alone is not the requested delivery endpoint.
 
-## Releasing Heman Dev
+## Releasing skills
 
-In hadhwaryu/heman-skills targeting main, include versioning in the same
-change whenever anything under `skills/heman-dev/` changes. Include the
-core, examples and matching test pins in the plan. Get any required core
-approval up front. Keep the risk of the entire change and all human gates.
+In hadhwaryu/heman-skills targeting main, version each changed skill in
+the same change. Include scripts, examples and references under the skill
+directory. Cover Heman Dev and all installed extras, human and situational
+skills. Keep untouched versions unchanged. Start an unversioned skill at
+1.0.0 on its first change. Retain explicit higher versions. Include affected
+metadata and test pins in the plan. Only Heman Dev changes require its
+core version and progress examples. Get required approvals up front and
+preserve the risk classification and human gates for the entire change.
 
 Before verification, automatically run
 `python3 -B skills/heman-dev/scripts/release_version.py BASE_SHA --apply`
@@ -188,7 +192,7 @@ in place. Standalone metadata releases retain their separate patch policy.
 
 After a confirmed merge, including a manual merge observed on resume,
 check the existing release watcher without waiting for another request.
-Verify the merged revision, tree, version and PR in the activation evidence
+Verify the merged revision, tree, changed skill_versions and PR in the receipt
 at `~/.agents/heman-last-activation.json`, then check the active pointer,
 host links and installed doctor. Allow the next five-minute poll when
 needed. Distinguish merged, installed and observed host pickup. Report
@@ -289,15 +293,15 @@ checkout. Refresh the label on reload. Never infer it from Git or examples.
 If unavailable, say “version unavailable” and respect the freshness gate.
 
 Italicize the entire update line, including the prefix, dash and description.
-Start every update with **Heman Dev · v4.0.12 · Phase** — followed on the same line by
+Start every update with **Heman Dev · v4.0.13 · Phase** — followed on the same line by
 a regular-weight description. Use the actual phase, such as Explore, Plan,
 Build, Verify, Review, Ship or Merge. Use light mint green (#A7F3D0) for
 the whole line only when native inline color is supported and contrast is
 good. Otherwise use the default text color. Keep the prefix bold in either case.
 
-_**Heman Dev · v4.0.12 · Build** — Implementing the changes. Elapsed 0m 02s._
+_**Heman Dev · v4.0.13 · Build** — Implementing the changes. Elapsed 0m 02s._
 
-_**Heman Dev · v4.0.12 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
+_**Heman Dev · v4.0.13 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
 
 Start at the turn start when available, otherwise the first reliable clock
 reading. Read that clock again just before each reply. Append “Elapsed”
@@ -333,13 +337,13 @@ For a failed check that affects the work, explain the impact, what can
 continue and how you'll investigate or recover. Call a step blocked only when
 it cannot proceed. Name what would unblock it.
 
-_**Heman Dev · v4.0.12 · Verify** — The toolchain check failed. I can still compare the bindings while I check whether Rust is available for the build. Elapsed 0m 12s._
+_**Heman Dev · v4.0.13 · Verify** — The toolchain check failed. I can still compare the bindings while I check whether Rust is available for the build. Elapsed 0m 12s._
 
 For longer tasks, use a short milestone checklist at meaningful transitions.
 Count completed milestones only when the total is known. Otherwise omit the
 count. Mark work complete only after confirming the result.
 
-_**Heman Dev · v4.0.12 · Build** — 1 of 3 milestones complete. Elapsed 0m 42s._
+_**Heman Dev · v4.0.13 · Build** — 1 of 3 milestones complete. Elapsed 0m 42s._
 
 - Done · Reproduced the failure · 0m 42s
 - Now · Updating the parser to handle empty input
@@ -409,9 +413,9 @@ total. One step without waits can show its duration and total inline.
 For a short chat without steps, the inline elapsed label is the summary.
 If a duration cannot be measured, keep the label and state the gap.
 
-_**Heman Dev · v4.0.12 · Chat** — The default branch is main. Elapsed 0m 03s._
+_**Heman Dev · v4.0.13 · Chat** — The default branch is main. Elapsed 0m 03s._
 
-_**Heman Dev · v4.0.12 · Chat** — No edits requested. Elapsed time unavailable._
+_**Heman Dev · v4.0.13 · Chat** — No edits requested. Elapsed time unavailable._
 
 Show compact status when it helps. Use the same fully italicized line with a bold prefix as progress updates.
 When useful, append the lane and branch. Name the result or blocker and
@@ -419,7 +423,7 @@ put the exact next approval phrase on its own line when required.
 Use a ready state when work has paused at a gate. The example below applies only when publication still needs permission.
 
 ```markdown
-_**Heman Dev · v4.0.12 · Verify** — Verify took 1m 08s. All regression tests passed. Elapsed 3m 57s._
+_**Heman Dev · v4.0.13 · Verify** — Verify took 1m 08s. All regression tests passed. Elapsed 3m 57s._
 
 Feature · `feat/smart-dictation`
 
