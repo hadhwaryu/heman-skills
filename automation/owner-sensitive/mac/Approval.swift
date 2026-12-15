@@ -72,7 +72,7 @@ struct Approval {
         let expected = formatted.replacingOccurrences(
             of: #"(?m)^(  "[a-z_]+") : "#, with: "$1: ", options: .regularExpression
         ) + "\n"
-        let repos = ["claimiq", "engineering-portfolio", "heman-whisper", "hisaab-ai", "streamops-ai"]
+        let repos = ["claimiq", "engineering-portfolio", "whisperpace", "hisaab-ai", "streamops-ai"]
         let prefix = "owner-sensitive-v1 "
         guard Data(expected.utf8) == data,
               repos.contains(where: { p.repository == "hadhwaryu/" + $0 }),

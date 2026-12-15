@@ -218,7 +218,7 @@ class Sensitive(unittest.TestCase):
 
 class NativeHotkeys(unittest.TestCase):
     def test_signed_whisper_only(self):
-        repo = "hadhwaryu/heman-whisper"
+        repo = "hadhwaryu/whisperpace"
         for path in ("src-tauri/src/shortcut/native_keys.rs",
                      "src-tauri/src/shortcut/native_keys/finish.rs",
                      "src-tauri/src/transcription_coordinator.rs"):

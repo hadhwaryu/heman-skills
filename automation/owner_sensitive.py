@@ -7,7 +7,7 @@ from pathlib import Path
 from time import time
 
 ROOT = Path("/etc/heman-sensitive")
-REPOS = {"claimiq", "engineering-portfolio", "heman-whisper", "hisaab-ai", "streamops-ai"}
+REPOS = {"claimiq", "engineering-portfolio", "whisperpace", "hisaab-ai", "streamops-ai"}
 PREFIX = "owner-sensitive-v1 "
 FIELDS = ("repository", "session", "base_branch", "base_commit", "scope", "mode",
           "operations", "eligible_merge", "issued_at", "expires_at")
@@ -69,7 +69,7 @@ def validate(signed, grant, repo, session, base, *, required_prefix=PREFIX):
                 and re.fullmatch(r"[\w-][\w.-]*(?:/[\w-][\w.-]*)*", path, re.ASCII)
                 and not re.search(r"policy|operator|approval|workflow|\.env|credential|secret|"
                                   r"deploy|signing|migration|infra|AGENTS\.md", path, re.I))
-    if repo == "hadhwaryu/heman-whisper":
+    if repo == "hadhwaryu/whisperpace":
         native = {"src-tauri/src/shortcut/native_keys.rs",
                   "src-tauri/src/shortcut/native_keys/finish.rs"}
         coordinator = "src-tauri/src/transcription_coordinator.rs"

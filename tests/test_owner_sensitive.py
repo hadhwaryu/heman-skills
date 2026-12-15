@@ -131,7 +131,7 @@ def test_invalid_proposal_before_signing(job, paths):
 
 
 def test_native_keys_require_explicit_purpose(job):
-    grant = dict(job.grant, repository="hadhwaryu/heman-whisper")
+    grant = dict(job.grant, repository="hadhwaryu/whisperpace")
     paths = ["src-tauri/src/shortcut/native_keys.rs", "src-tauri/src/transcription_coordinator.rs"]
     state = dict(delivery_authorization=grant, id=grant["session"], held=False,
                  revision=1, phase="plan", pr=None)

@@ -1,5 +1,9 @@
 # Changelog
 
+## Heman Dev 4.0.10 — unreleased
+
+- Follow the WhisperPace repository rename in delivery checks and reject a different GitHub repository ID at the new address.
+
 ## Heman Dev 4.0.9 — unreleased
 
 - Show elapsed time or “Elapsed time unavailable” on every reply, including short chats. Include transitions in the turn total and show idle waits separately.
