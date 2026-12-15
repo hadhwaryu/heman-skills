@@ -1,6 +1,6 @@
 # Heman Design
 
-[![Personal](../../../docs/images/nav/personal.svg)](../../../README.md#mine) · [Engineering](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
+[![Personal](../../../docs/images/nav/personal.svg)](../../../README.md#personal) · [Engineering](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
 Start with the screen that gives people trouble. Name what they’re trying to do and where they get stuck.
 

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" role="img" aria-labelledby="title desc">
+  <title id="title">Where should the work stop?</title>
+  <desc id="desc">Review leaves files alone. A build can stop after local checks. Publishing requires permission and review. Merge and cleanup follow only when approved and checks pass.</desc>
+  <style>text {font-family:"Helvetica Neue",Arial,sans-serif}</style>
+
+  <rect width="900" height="550" rx="20" fill="#112435"/>
+  <text x="32" y="46" fill="#f6fbff" font-size="30" font-weight="700">Where should the work stop?</text>
+  <rect x="32" y="76" width="374" height="76" rx="12" fill="#19354a" stroke="#92ceff" stroke-width="1.5"/>
+  <text x="49" y="107" fill="#92ceff" font-size="20" font-weight="700">Read-only review</text>
+  <text x="49" y="133" fill="#e0ebf3" font-size="17" font-weight="400">Inspect the code. Return findings.</text>
+  <rect x="454" y="76" width="414" height="76" rx="12" fill="#19354a" stroke="#ffd084" stroke-width="1.5"/>
+  <text x="471" y="107" fill="#ffd084" font-size="20" font-weight="700">Stop with a plan</text>
+  <text x="471" y="133" fill="#e0ebf3" font-size="17" font-weight="400">Propose a test. Leave files alone.</text>
+  <text x="32" y="194" fill="#92ceff" font-size="16" font-weight="700">BUILD IN AN ISOLATED WORKTREE</text>
+  <text x="637" y="194" fill="#ceafff" font-size="16" font-weight="700">Specialist help is optional.</text>
+  <rect x="32" y="212" width="230" height="76" rx="12" fill="#19354a" stroke="#92ceff" stroke-width="1.5"/>
+  <text x="49" y="243" fill="#92ceff" font-size="20" font-weight="700">Failing test</text>
+  <text x="49" y="269" fill="#e0ebf3" font-size="17" font-weight="400">Reproduce the bug.</text>
+  <path d="M267 250h39m-7 -7l7 7-7 7" fill="none" stroke="#95bace" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="312" y="212" width="255" height="76" rx="12" fill="#19354a" stroke="#92ceff" stroke-width="1.5"/>
+  <text x="329" y="243" fill="#92ceff" font-size="20" font-weight="700">Repair and verify</text>
+  <text x="329" y="269" fill="#e0ebf3" font-size="17" font-weight="400">If checks fail, fix and retry.</text>
+  <path d="M572 250h39m-7 -7l7 7-7 7" fill="none" stroke="#95bace" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="618" y="212" width="250" height="76" rx="12" fill="#19354a" stroke="#ffd084" stroke-width="1.5"/>
+  <text x="635" y="243" fill="#ffd084" font-size="20" font-weight="700">Stop locally</text>
+  <text x="635" y="269" fill="#e0ebf3" font-size="17" font-weight="400">Keep the tested change.</text>
+  <path d="M742 288v34m-7 -7l7 7 7-7" fill="none" stroke="#95bace" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="32" y="318" fill="#ffd084" font-size="16" font-weight="700">WITH PERMISSION TO PUBLISH</text>
+  <rect x="510" y="330" width="358" height="76" rx="12" fill="#19354a" stroke="#ceafff" stroke-width="1.5"/>
+  <text x="527" y="361" fill="#ceafff" font-size="20" font-weight="700">Independent review</text>
+  <text x="527" y="387" fill="#e0ebf3" font-size="17" font-weight="400">Check the exact change before push.</text>
+  <path d="M504 368h-42m7 -7l-7 7 7 7" stroke="#95bace" stroke-width="2.5" fill="none"/>
+  <rect x="32" y="330" width="424" height="76" rx="12" fill="#19354a" stroke="#ffd084" stroke-width="1.5"/>
+  <text x="49" y="361" fill="#ffd084" font-size="20" font-weight="700">Open PR and monitor CI</text>
+  <text x="49" y="387" fill="#e0ebf3" font-size="17" font-weight="400">Stop here if asked. CI must pass.</text>
+  <path d="M147 406v34m-7 -7l7 7 7-7" fill="none" stroke="#95bace" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="32" y="448" width="424" height="76" rx="12" fill="#19354a" stroke="#ffd084" stroke-width="1.5"/>
+  <text x="49" y="479" fill="#ffd084" font-size="20" font-weight="700">Merge only with approval</text>
+  <text x="49" y="505" fill="#e0ebf3" font-size="17" font-weight="400">Require passing checks and review.</text>
+  <path d="M462 486h39m-7 -7l7 7-7 7" fill="none" stroke="#95bace" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="510" y="448" width="358" height="76" rx="12" fill="#19354a" stroke="#71ecc3" stroke-width="1.5"/>
+  <text x="527" y="479" fill="#71ecc3" font-size="20" font-weight="700">Cleanup</text>
+  <text x="527" y="505" fill="#e0ebf3" font-size="17" font-weight="400">Verify merge, then retire owned work.</text>
+</svg>

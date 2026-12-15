@@ -123,7 +123,16 @@ Keep the first demo open. Hide optional text such as legacy migrations when it c
 | Navigation and readability | 10 | Readers can find setup and deeper material |
 | Maintainability | 5 | Changed facts traced across examples and assets |
 
-Adapt weights before scoring when a profile warrants it. Keep 100 total
+For visual storytelling, award up to five points each for a legible first
+screen, a demonstrable result on this page and a clear path through the
+example at both sizes and in both themes. Deduct for each observed gap.
+A simple input/output pair can carry all three without artwork. For a
+GitHub target, verify the actual page as described in the [design review](redesign.md).
+A score of 95 or higher requires verified views and at least 14/15 here.
+Otherwise cap the reported score at 94, show the raw sum and explain the
+limiting factor. Label incomplete rendering evidence provisional.
+
+Keep visual storytelling at 15 points. Adapt other weights before scoring when a profile warrants it. Keep 100 total
 and the same weights for both readings. Cite evidence and deductions.
 Aim for 95 when evidence supports it. A missing first action, cancellation or recovery step that risks data loss blocks readiness regardless of score. Unknowns cannot earn full credit. False claims, misleading
 media, missing required notices, privacy leaks, broken links or setup,

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 583" role="img" aria-labelledby="title desc">
+  <title id="title">Who checks the change?</title>
+  <desc id="desc">The developer sets scope. Heman Dev coordinates an isolated workspace and optional specialists. A separate reviewer checks the exact change before publication.</desc>
+  <style>text {font-family:"Helvetica Neue",Arial,sans-serif}</style>
+  <rect width="340" height="583" rx="18" fill="#112435"/>
+  <text x="21" y="28" fill="#71ecc3" font-size="13" font-weight="700">DIVISION OF WORK</text>
+  <text x="21" y="56" fill="#f6fbff" font-size="21" font-weight="700">Who checks the change?</text>
+  <path d="M26 105v82" fill="none" stroke="#7092a7" stroke-width="2" stroke-linecap="round"/>
+  <path d="M26 86l11 11-11 11-11-11Z" fill="#ffd084"/>
+  <text x="48" y="103" fill="#ffd084" font-size="18" font-weight="700">Developer</text>
+  <text x="48" y="129" fill="#f6fbff" font-size="16" font-weight="600">Sets scope and permissions</text>
+  <text x="48" y="152" fill="#c4d7e4" font-size="15" font-weight="400">“Keep the change local.”</text>
+  <path d="M48 171H318" fill="none" stroke="#294254" stroke-width="1" stroke-linecap="round"/>
+  <path d="M26 203v82" fill="none" stroke="#7092a7" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="26" cy="195" r="8" fill="#112435" stroke="#71ecc3" stroke-width="4"/>
+  <text x="48" y="201" fill="#71ecc3" font-size="18" font-weight="700">Heman Dev</text>
+  <text x="48" y="227" fill="#f6fbff" font-size="16" font-weight="600">Coordinates the change</text>
+  <text x="48" y="250" fill="#c4d7e4" font-size="15" font-weight="400">One lead keeps the plan.</text>
+  <path d="M48 269H318" fill="none" stroke="#294254" stroke-width="1" stroke-linecap="round"/>
+  <path d="M26 301v82" fill="none" stroke="#7092a7" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6"/>
+  <circle cx="26" cy="293" r="8" fill="#112435" stroke="#92ceff" stroke-width="4"/>
+  <text x="48" y="299" fill="#92ceff" font-size="18" font-weight="700">Isolated worktree</text>
+  <text x="48" y="325" fill="#f6fbff" font-size="16" font-weight="600">Keeps edits separate</text>
+  <text x="48" y="348" fill="#c4d7e4" font-size="15" font-weight="400">The session helper sets it up.</text>
+  <path d="M48 367H318" fill="none" stroke="#294254" stroke-width="1" stroke-linecap="round"/>
+  <path d="M26 399v82" fill="none" stroke="#7092a7" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="26" cy="391" r="8" fill="#112435" stroke="#ceafff" stroke-width="4"/>
+  <text x="48" y="397" fill="#ceafff" font-size="18" font-weight="700">Specialist</text>
+  <text x="48" y="423" fill="#f6fbff" font-size="16" font-weight="600">Helps with a specific task</text>
+  <text x="48" y="446" fill="#c4d7e4" font-size="15" font-weight="400">Optional · Test offline search.</text>
+  <path d="M48 465H318" fill="none" stroke="#294254" stroke-width="1" stroke-linecap="round"/>
+  <path d="M26 478l11 11-11 11-11-11Z" fill="#ffd084"/>
+  <text x="48" y="495" fill="#ffd084" font-size="18" font-weight="700">Independent reviewer</text>
+  <text x="48" y="521" fill="#f6fbff" font-size="16" font-weight="600">Checks the proposed commit</text>
+  <text x="48" y="544" fill="#c4d7e4" font-size="15" font-weight="400">A separate check before upload.</text>
+</svg>

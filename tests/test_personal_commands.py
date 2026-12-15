@@ -4,12 +4,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_personal_commands():
-    section = (ROOT / "README.md").read_text().split("### Mine", 1)[1].split("### ", 1)[0]
+    section = (ROOT / "README.md").read_text().split("### Personal", 1)[1].split("### ", 1)[0]
     for name in ("heman-dev", "heman-design", "heman-readme"):
         assert f"[{name}]" in section
     entry = (ROOT / "skills/extras/heman-readme/SKILL.md").read_text()
     assert "name: heman-readme\n" in entry and "Heman README" in entry
-    assert 'version: "3.4.0"' in entry and "readme-engineering" not in entry
+    assert 'version: "3.5.0"' in entry and "readme-engineering" not in entry
     assert not (ROOT / "skills/extras/readme-engineering/SKILL.md").exists()
     for path in ("references/playbook.md", "references/refresh.md", "scripts/readme_tool.py", "scripts/impact.py"):
         assert path in entry and (ROOT / "skills/extras/heman-readme" / path).is_file()
@@ -52,3 +52,19 @@ def test_redesign_has_evidence_and_a_stop_condition():
     cases = (skill / "evals/README.md").read_text()
     for case in ("Badge-only", "Broken demo", "Narrow edit", "Second pass"):
         assert case in cases
+
+
+def test_high_scores_require_evidence_on_the_target_page():
+    skill = ROOT / "skills/extras/heman-readme"
+    entry = (skill / "SKILL.md").read_text()
+    review = (skill / "references/redesign.md").read_text()
+    rubric = (skill / "references/playbook.md").read_text()
+    cases = (skill / "evals/README.md").read_text()
+    assert "GitHub" in entry and "provisional" in entry
+    for check in ("24px", "arrow labels", "observed output", "candidate revision",
+                  "GitHub repository homepage", "linked guide", "first copyable"):
+        assert check in review
+    assert "14/15" in rubric and "14/15" in review
+    for case in ("Wrong revision", "Tiny mark", "Detached workflow", "Invented output",
+                 "Visual floor"):
+        assert f"| {case} |" in cases

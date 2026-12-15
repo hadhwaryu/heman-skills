@@ -1,28 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 172" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 146" role="img" aria-labelledby="title desc">
   <title id="title">Heman Skills</title>
-  <desc id="desc">Four colored paths meet a folded H.</desc>
-  <style>text {font-family:"Helvetica Neue",Arial,sans-serif}</style>
-  <defs>
-    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.35" fill="#325269"/></pattern>
-  </defs>
-  <rect width="900" height="172" rx="20" fill="#102334"/>
-  <path d="M0 20H174V152H0ZM726 20H900V152H726Z" fill="url(#dots)"/>
-  <g transform="translate(0 0)" fill="none" stroke-width="3" stroke-linecap="round">
-    <path d="M0 32H48L84 65H160" stroke="#70efc2"/><circle cx="164" cy="65" r="4" fill="#70efc2"/>
-    <path d="M0 68H60L96 79H160" stroke="#94cfff"/><circle cx="164" cy="79" r="4" fill="#94cfff"/>
-    <path d="M0 104H72L108 93H160" stroke="#ffd180"/><circle cx="164" cy="93" r="4" fill="#ffd180"/>
-    <path d="M0 140H84L120 107H160" stroke="#ccb7ff"/><circle cx="164" cy="107" r="4" fill="#ccb7ff"/>
+  <desc id="desc">A check mark forms the crossbar of the H.</desc>
+  <g id="monogram" transform="translate(166 19)">
+    <path fill="#f1f6fa" d="M0 14Q0 2 12 2H26V106H0Z"/>
+    <path fill="#7ceac6" d="M74 2H100V94Q100 106 88 106H74Z"/>
+    <path fill="#19b994" d="M13 38H32L45 51L74 22V52L45 81L13 49Z"/>
   </g>
-  <g transform="translate(900 0) scale(-1 1)" fill="none" stroke-width="3" stroke-linecap="round">
-    <path d="M0 32H48L84 65H160" stroke="#70efc2"/><circle cx="164" cy="65" r="4" fill="#70efc2"/>
-    <path d="M0 68H60L96 79H160" stroke="#94cfff"/><circle cx="164" cy="79" r="4" fill="#94cfff"/>
-    <path d="M0 104H72L108 93H160" stroke="#ffd180"/><circle cx="164" cy="93" r="4" fill="#ffd180"/>
-    <path d="M0 140H84L120 107H160" stroke="#ccb7ff"/><circle cx="164" cy="107" r="4" fill="#ccb7ff"/>
-  </g>
-  <g transform="translate(200 38)">
-    <path d="M0 16L26 1V35L72 9V78L46 93V59L0 85Z" fill="#70efc2"/>
-    <path d="M0 16L26 1V35L0 50ZM46 59L72 44V78L46 93Z" fill="#f5faff"/>
-    <path d="M0 50L26 35V45L0 60ZM46 49L72 34V44L46 59Z" fill="#102334"/>
-  </g>
-  <text x="299" y="111" font-weight="750" font-size="73" letter-spacing="-3" fill="#f5faff">Heman<tspan fill="#70efc2"> Skills</tspan></text>
+  <text x="304" y="101" font-family="Helvetica Neue,Arial,sans-serif" font-weight="bold" font-size="80" letter-spacing="-3" fill="#f1f6fa">Heman<tspan fill="#7ceac6"> Skills</tspan></text>
 </svg>

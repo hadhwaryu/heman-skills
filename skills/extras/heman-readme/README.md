@@ -1,6 +1,6 @@
 # Heman README
 
-[![Personal](../../../docs/images/nav/personal.svg)](../../../README.md#mine) · [Engineering](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
+[![Personal](../../../docs/images/nav/personal.svg)](../../../README.md#personal) · [Engineering](../README.md) · [All skills](../../../README.md#catalog) · [Install](../../../README.md#install)
 
 Turn a working example from your repository into a quick start. Show readers what to run, what success looks like and how to recover if it fails.
 
@@ -16,6 +16,10 @@ If the last release only refactored internals, the best result may be no edit.
 The skill compares two ways to tell the story, checks the current artwork and tests the result with a new reader when available. A diagram can stay if it helps the reader make a decision. A row of badges cannot stand in for a working example.
 
 For example, a guide that says “supports offline search” leaves a user guessing whether it needs the network. A stronger version asks the reader to save *Cedar trail*, disconnect, search for `cedar` and check that the saved note appears. This is an illustrative acceptance test. Run it against the actual product before claiming it works.
+
+> Heman README, audit the rendered GitHub homepage. Can a reader recognize the logo at icon size, trace the workflow and safely paste the first example? Leave files alone.
+
+The review names the revision and views inspected. A local preview gives a provisional assessment. A 95/100 rating requires at least 14/15 for visual storytelling and verification on the target page. A short library guide can earn full credit with a clear example alone.
 
 See the [design review](references/redesign.md) and [acceptance exercises](evals/README.md). The score is an editorial assessment with evidence and deductions. The offline checker only catches structural problems.
 

@@ -71,13 +71,8 @@ def test_section_indexes_list_their_skills():
 def test_root_readme_catalog_lists_every_skill():
     text = README.read_text(encoding="utf-8")
     assert "## Catalog" in text, "root README needs a ## Catalog section first for cold open"
-    # Catalog should appear before the coding-loop deep dive.
-    catalog_at = text.index("## Catalog")
-    loop_markers = [m for m in ("## How a coding chat moves", "## Install") if m in text]
-    assert loop_markers, "root README should still document install or the coding loop"
-    assert catalog_at < min(text.index(m) for m in loop_markers), (
-        "## Catalog must appear before Install / coding-loop sections"
-    )
+    assert text.index("## Try a skill") < text.index("## Install") < text.index("## Catalog")
+    assert text.index("## Catalog") < text.index("## Permissions and recovery")
     absent = [n for n in _skill_names() if n not in text]
     assert not absent, "root README catalog missing skills:\n" + "\n".join(absent)
 
@@ -102,8 +97,8 @@ def test_catalog_links_point_to_skill_cards():
 def test_heman_progress_examples_match_the_skill():
     core = SKILLS / "heman-dev"
     examples = {
-        "_**Heman Dev · v4.0.11 · Build** — Implementing the changes. Elapsed 0m 02s._",
-        "_**Heman Dev · v4.0.11 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._",
+        "_**Heman Dev · v4.0.12 · Build** — Implementing the changes. Elapsed 0m 02s._",
+        "_**Heman Dev · v4.0.12 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._",
     }
     assert examples.isdisjoint(README.read_text().splitlines())
     for path in (core / "SKILL.md", DEV_GUIDE):
@@ -183,7 +178,10 @@ def test_overview_shows_one_request_and_delivery_limits():
 
 def test_collection_and_individual_examples():
     root = README.read_text()
-    assert "offline-search" not in root
+    assert root.count('src="docs/images/offline-search.svg"') == 1
+    assert root.count('srcset="docs/images/offline-search-mobile.svg"') == 1
+    assert root.index("Illustration") < root.index("offline-search.svg")
+    assert root.index("## How it works") < root.index("lifecycle.svg") < root.index("## Install")
     assert "## Engineering workflow" not in root
     assert "## Review and merge" not in root
     for directory in _product_skill_dirs():
@@ -221,8 +219,9 @@ def test_first_request_is_visible_and_copyable_before_the_workflow():
     workflow, _ = DEV_GUIDE.read_text().split("docs/images/offline-search-mobile.svg", 1)
     assert "Add offline search for saved notes and open a pull request" in workflow
     assert "<details>" not in workflow
-    assert "```text\nHeman Dev, add offline search.\n```" in opening
-    assert "<details>" not in opening
+    assert "```text\nHeman Dev, add offline search.\nUse only notes on this device.\nBuild and verify locally.\nLeave the change unpublished.\n```" in opening
+    assert max(map(len, opening.split("```text\n", 1)[1].split("```", 1)[0].splitlines())) <= 30
+    assert "<details>" not in opening.split("## Install", 1)[0]
     assert "Heman Design, review" in text
     assert "He-Man Design" not in text
 
@@ -249,7 +248,7 @@ def test_guide_category_links_and_install_path():
         personal = directory.name in {"heman-dev", "heman-design", "heman-readme"}
         group = "personal" if personal else directory.parent.name
         root = "../../" if directory.parent == SKILLS else "../../../"
-        target = root + "README.md#mine" if personal else "../README.md"
+        target = root + "README.md#personal" if personal else "../README.md"
         assert f"({root}docs/images/nav/{group}.svg)]({target})" in page, directory
         assert f"]({root}README.md#install)" in page, directory
 
@@ -301,3 +300,42 @@ def test_reader_can_follow_each_example_without_opening_the_index():
     assert "$heman-dev" in opening and "locally" in opening
     assert "Heman Dev 4.0.4 requires" not in dev
     assert "automation/README.md#heman-dev-patch-releases" in dev
+
+
+def test_first_example_and_reproducible_checker_output(tmp_path):
+    import json
+    import subprocess
+    import sys
+
+    page = README.read_text()
+    assert '<a name="mine"></a>' in page and "### Personal" in page
+    assert page.index("</details>") < page.index('href="#personal"')
+    assert 'href="#how-it-works"' in page
+    checker = "skills/extras/heman-readme/scripts/readme_tool.py"
+    assert f"python3 {checker} check" in page
+    (tmp_path / "README.md").write_text("# Notes\n\n[Setup](setup.md)\n")
+    for code in (1, 0):
+        if not code:
+            (tmp_path / "setup.md").write_text("# Setup\n")
+        result = subprocess.run([sys.executable, ROOT / checker, "check", tmp_path],
+                                capture_output=True, text=True, timeout=10)
+        assert result.returncode == code
+        errors = json.loads(result.stdout)["errors"]
+        assert errors == (["Link 1: missing or outside repository"] if code else [])
+        assert json.dumps(errors) in page
+
+
+def test_visuals_use_safe_local_sources_and_paired_layouts():
+    from xml.etree import ElementTree as ET
+
+    page = README.read_text()
+    for family in ("lifecycle", "collection", "offline-search"):
+        for suffix in ("", "-mobile"):
+            path = f"docs/images/{family}{suffix}.svg"
+            assert path in page
+            svg = ET.parse(ROOT / path).getroot()
+            assert svg.find("{*}title").text and svg.find("{*}desc").text
+            assert not svg.findall(".//{*}script")
+    for theme in ("dark", "light"):
+        svg = ET.parse(ROOT / f"docs/images/wordmark-{theme}.svg").getroot()
+        assert svg.find(".//*[@id='monogram']") is not None
