@@ -412,8 +412,13 @@ authority and review. See tests/test_adaptive_checkpoints.py.
 
 The lead supplies the verified 40-character main commit to
 `skills/heman-dev/scripts/release_version.py`. The helper checks the local
-origin/main tip. Only `--apply` writes the fixed core, progress examples
-and corresponding tests. It rejects linked, oversized or inconsistent
+origin/main tip. Only `--apply` writes metadata in changed skill directories,
+the corresponding test pins and Heman Dev progress examples when applicable.
+Directory names come from the base catalog with strict slug validation.
+The watcher compares Git manifests and reads changed skill metadata as data.
+Catalog changes need operator inspection. Activation still requires review
+and CI for intervening merges and verification of the installed links.
+See tests/test_catalog_versions.py and tests/test_catalog_watcher.py. It rejects linked, oversized or inconsistent
 inputs before editing. No fetch, staging, credential use or activation
 occurs here. For heman-skills publication sessions, verification compares
 the committed skill with the selected main base and checks the heading

@@ -114,7 +114,7 @@ and independent review before recording the PR. Do not republish blindly.
 ## Prepare a Heman Dev release
 
 In the authorized job checkout, refresh origin/main and use its verified
-full SHA as BASE_SHA. For changes anywhere under `skills/heman-dev/`, run
+full SHA as BASE_SHA. For changes in any installed skill directory, run
 the following before verification. The lead does this as part of the change.
 
 ```sh
@@ -122,8 +122,13 @@ python3 -B skills/heman-dev/scripts/release_version.py BASE_SHA --apply
 python3 -B skills/heman-dev/scripts/release_version.py BASE_SHA
 ```
 
-The first command updates the current version, heading, test pins and
-progress examples. Inspect the diff and include those edits in the same
+The first command versions changed skills under skills/heman-dev and
+skills/{extras,human,situational}/NAME. A new version starts at 1.0.0
+for a previously unversioned skill. Otherwise the patch increases once.
+This includes changes to nested scripts and references. The helper updates
+the Heman Design and Heman README test pins when affected. Only a change
+to Heman Dev updates its heading, progress examples and test pins.
+Adding, renaming or removing an installed skill needs manual link review. Inspect the diff and include those edits in the same
 commit. The second command checks without writing. Repeat it after commit.
 A newer explicit version is retained. Recheck on base drift. A stale release
 blocks verified delivery for this repository. Never use a separate patch to
@@ -152,8 +157,12 @@ that script after its first run. The previous legacy status may be stale.
 Check active, main, version and checked (Unix time). The watcher runs at
 login and every 300 seconds during the login session. New errors request a
 macOS notification. Inspect errors locally and retry after correcting the
-cause. A matching version skips activation even when main advances.
-A numeric X.Y.Z increase triggers verification of up to 100 intervening
+cause. Compare the installed and candidate skill directories. Each changed
+skill needs a higher numeric version. The receipt's `version` is Heman Dev's
+version and `skill_versions` lists changed skills. A release can activate
+without changing Heman Dev. Upgrade the watcher once using the installer
+above after merging this migration. An older watcher checks only Heman Dev.
+A release triggers verification of up to 100 intervening
 first-parent commits. Each must have a unique merged PR, matching submitted
 tree, passing checks and acceptable review and merger evidence. Long or
 ambiguous histories, unresolved review evidence, missing links or catalog

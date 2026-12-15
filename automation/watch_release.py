@@ -37,9 +37,9 @@ def oid(value):
     return value
 
 
-def read_version(text):
+def read_version(text, name="heman-dev"):
     header = text.split("\n---\n", 1)
-    require(len(header) == 2 and text.startswith("---\nname: heman-dev\n"), "invalid core")
+    require(len(header) == 2 and text.startswith(f"---\nname: {name}\n"), "invalid core")
     versions = re.findall(r'^  version: "([^"]+)"$', header[0], re.M)
     require(len(versions) == 1 and re.fullmatch(
         r"(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}", versions[0]),
@@ -181,6 +181,53 @@ def recover(home, pending, old, previous, current):
     pending.unlink()
 
 
+def catalog(files):
+    roots = {}
+    for path in files:
+        if path == Path(CORE) or (len(path.parts) == 4 and path.parts[0] == "skills"
+                                  and path.parts[1] in ("extras", "human", "situational")
+                                  and path.name == "SKILL.md"):
+            name = path.parent.name
+            require(re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", name) and name not in roots,
+                    "ambiguous skill catalog")
+            roots[name] = path.parent
+    require("heman-dev" in roots, "missing core")
+    return roots
+
+
+def skill_version(files, folder):
+    blob = files[folder / "SKILL.md"][0]
+    require(int(git("cat-file", "-s", blob)) <= 1024 * 1024, "oversized skill")
+    text = engine.git("cat-file", "blob", blob).decode()
+    if folder.name == "heman-dev":
+        return read_version(text)
+    header, end, _ = text.partition("\n---\n")
+    require(end and header.startswith("---\n")
+            and re.findall(r"^name: (.*)$", header, re.M) == [folder.name], "invalid skill name")
+    if not re.search(r"^\s*(?:metadata|version)\s*:", header, re.M):
+        return None
+    require(header.splitlines().count("metadata:") == 1
+            and len(re.findall(r"^\s*version\s*:", header, re.M)) == 1
+            and re.search(r'^metadata:\n  version: "', header, re.M), "invalid metadata")
+    return read_version(text, folder.name)
+
+
+def changed_versions(previous, sha):
+    before, after = engine.manifest(previous), engine.manifest(sha)
+    roots = catalog(before)
+    require(roots == catalog(after), "catalog change requires operator inspection")
+    changed = {path for path in before.keys() | after.keys() if before.get(path) != after.get(path)}
+    versions = {}
+    for name, folder in roots.items():
+        if any(path.is_relative_to(folder) for path in changed):
+            old = skill_version(before, folder)
+            new = skill_version(after, folder)
+            require(new and tuple(map(int, new.split("."))) > tuple(map(int, (old or "0.0.0").split("."))),
+                    "changed skill requires a newer version")
+            versions[name] = new
+    return versions
+
+
 def run(home):
     source = home / ".agents/skill-sources"
     old = (source / "heman-skills-active").readlink()
@@ -195,12 +242,20 @@ def run(home):
     record = dict(active=previous, main=sha, version=current)
     if sha == previous:
         return record
+    # Reuse a negative result only for the same installed revision and live
+    # GitHub commit/tree. This shortcut can never authorize a switch.
+    try:
+        last = json.loads(Path(__file__).with_name("status.json").read_bytes())
+    except (OSError, ValueError):
+        last = {}
+    if isinstance(last, dict):
+        last.pop("checked", None)
+        if last == dict(record, unchanged_tree=tree):
+            return last
     content = api(f"contents/{CORE}?ref={sha}")
     require(content["encoding"] == "base64" and len(content["content"]) <= 524288, "invalid core")
     candidate = read_version(base64.b64decode(content["content"].replace("\n", ""), validate=True).decode())
-    if candidate == current:
-        return record
-    require(tuple(map(int, candidate.split("."))) > tuple(map(int, current.split("."))),
+    require(tuple(map(int, candidate.split("."))) >= tuple(map(int, current.split("."))),
             "version rollback")
 
     def last_check():
@@ -214,9 +269,13 @@ def run(home):
             engine.confirm(sha, tree)
             chain = git("rev-list", "--first-parent", sha).splitlines()
             require(previous in chain and chain.index(previous) <= 100, "unrelated or long history")
+            versions = changed_versions(previous, sha)
+            if not versions:
+                return dict(record, unchanged_tree=tree)
             prs = [review(chain[i], chain[i+1]) for i in reversed(range(chain.index(previous)))]
             require(read_version(engine.git("show", sha + ":" + CORE).decode()) == candidate, "version mismatch")
-            record.update(previous=previous, active=sha, version=candidate, prs=prs, tree=tree)
+            record.update(previous=previous, active=sha, version=candidate, prs=prs, tree=tree,
+                          skill_versions=versions)
             save(pending, record)
             engine.activate(home, old, sha, tree, expected_version=candidate, last_check=last_check)
         finally:

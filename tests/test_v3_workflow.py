@@ -10,8 +10,8 @@ def test_portable_workflow_contract():
                     "audit", "specs approved", "plan approved", "let's build",
                     "ship", "merge", "status", "resume", "abort", "sync main"):
         assert f"`{command}`" in text
-    assert '  version: "4.0.12"' in text.splitlines()
-    assert "# Heman Dev 4.0.12" in text.splitlines()
+    assert '  version: "4.0.13"' in text.splitlines()
+    assert "# Heman Dev 4.0.13" in text.splitlines()
     assert "session.py" in text
     assert ".cursor/work.md" not in text
     assert "<span" not in text
@@ -76,7 +76,7 @@ def test_progress_updates_explain_impact_and_track_real_milestones():
         "plain language", "what you're doing and why", "result and next step",
         "failed check", "what can continue", "blocked only when",
         "milestone checklist", "only when the total is known",
-        "Skip routine tool calls", "_**Heman Dev · v4.0.12 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._",
+        "Skip routine tool calls", "_**Heman Dev · v4.0.13 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._",
     ):
         assert phrase in guidance
 
@@ -143,15 +143,15 @@ def test_text_phase_headers():
     text = (CORE / "SKILL.md").read_text()
     progress = text.split("## Progress updates", 1)[1].split("## Delivery", 1)[0]
     final = text.split("## Final status", 1)[1]
-    assert "_**Heman Dev · v4.0.12 · Build** — Implementing the changes. Elapsed 0m 02s._" in progress
-    assert "_**Heman Dev · v4.0.12 · Verify** —" in final
+    assert "_**Heman Dev · v4.0.13 · Build** — Implementing the changes. Elapsed 0m 02s._" in progress
+    assert "_**Heman Dev · v4.0.13 · Verify** —" in final
     for line in (progress + final).splitlines():
         if line.startswith(("_**Heman Dev ·", "**Heman Dev ·")):
-            assert line.startswith("_**Heman Dev · v4.0.12 · ")
+            assert line.startswith("_**Heman Dev · v4.0.13 · ")
             assert line.startswith("_**") and line.endswith("_")
     assert "light mint green (#A7F3D0)" in progress and "default text color" in progress
     assert "Review" in progress and "Ship" in progress
-    assert "**Heman Dev · v4.0.12 · Phase**" in progress
+    assert "**Heman Dev · v4.0.13 · Phase**" in progress
     assert "*Him*" not in progress + final
     for old in ("![", "avatar", "amber", "`Heman`", "*Heman ·", "🟠", "🟢", "✅", "<span", "◉", "○"):
         assert old not in progress + final
@@ -193,7 +193,7 @@ def test_chat_version_and_measured_step_boundaries():
     for guide in ("workflow", "agent-orchestration"):
         lines = (CORE / "references" / f"{guide}.md").read_text().splitlines()
         headers = [line for line in lines if line.startswith("_**Heman Dev")]
-        assert headers and all(line.startswith("_**Heman Dev · v4.0.12 · ") for line in headers)
+        assert headers and all(line.startswith("_**Heman Dev · v4.0.13 · ") for line in headers)
 
 
 def test_timing_summary_example_accounts_for_waits_once():

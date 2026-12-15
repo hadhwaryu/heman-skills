@@ -84,9 +84,9 @@ See the [optional commands](SKILL.md#start-from-intent) and
 
 ## What you’ll see
 
-_**Heman Dev · v4.0.12 · Build** — Implementing the changes. Elapsed 0m 02s._
+_**Heman Dev · v4.0.13 · Build** — Implementing the changes. Elapsed 0m 02s._
 
-_**Heman Dev · v4.0.12 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
+_**Heman Dev · v4.0.13 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
 
 The version comes from the skill loaded in your chat. Every reply includes
 elapsed time for this turn, even a short answer. Before measurements are
@@ -130,10 +130,11 @@ explains which actions a bounded grant can cover. See the
 [V3.1 pilot results](../../docs/features/autonomous-delivery-v31.md#native-organization-pilot)
 and [automation guide](../../automation/README.md) for merge queues and remediation.
 
-## When Heman Dev changes
+## When a skill changes
 
-For changes under `skills/heman-dev/`, the lead prepares the next patch
-before running tests. An explicit higher version takes precedence. Another
+The lead prepares a patch for each changed skill before testing. Skills
+without versions start at 1.0.0 on their first change. Other skills keep
+their versions, including Heman Dev when only a specialist changes. An explicit higher version takes precedence. Another
 run against the same main revision keeps the chosen version. The session
 checks the committed release before publication. After merge the Mac watcher
 verifies the release and updates the shared links on its next successful
