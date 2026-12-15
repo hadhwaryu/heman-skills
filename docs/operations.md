@@ -111,6 +111,29 @@ for verification. Never clear flags or discard user changes automatically.
 If the open PR base has moved, refresh the target and repeat verification
 and independent review before recording the PR. Do not republish blindly.
 
+## Prepare a Heman Dev release
+
+In the authorized job checkout, refresh origin/main and use its verified
+full SHA as BASE_SHA. For changes anywhere under `skills/heman-dev/`, run
+the following before verification. The lead does this as part of the change.
+
+```sh
+python3 -B skills/heman-dev/scripts/release_version.py BASE_SHA --apply
+python3 -B skills/heman-dev/scripts/release_version.py BASE_SHA
+```
+
+The first command updates the current version, heading, test pins and
+progress examples. Inspect the diff and include those edits in the same
+commit. The second command checks without writing. Repeat it after commit.
+A newer explicit version is retained. Recheck on base drift. A stale release
+blocks verified delivery for this repository. Never use a separate patch to
+avoid review of instruction changes. A standalone metadata-only patch follows
+the [patch policy](../automation/README.md#heman-dev-patch-releases).
+
+After merge check the running watcher's status and activation record below.
+On a failed check, report the error and preserve the current installation.
+Use the current tracked skill catalog to check doctor counts for each host.
+
 ## Install or upgrade automatic activation on macOS
 
 Use a trusted, reviewed checkout after human merge. This is a separate

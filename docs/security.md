@@ -407,3 +407,15 @@ The lead must independently confirm unchanged test inputs and environment.
 A label alone cannot establish either. Only explicit matching suite reuse
 updates the evidence revision. Publication still requires current checks,
 authority and review. See tests/test_adaptive_checkpoints.py.
+
+### Heman Dev version preparation
+
+The lead supplies the verified 40-character main commit to
+`skills/heman-dev/scripts/release_version.py`. The helper checks the local
+origin/main tip. Only `--apply` writes the fixed core, progress examples
+and corresponding tests. It rejects linked, oversized or inconsistent
+inputs before editing. No fetch, staging, credential use or activation
+occurs here. For heman-skills publication sessions, verification compares
+the committed skill with the selected main base and checks the heading
+and test pins. A version grants no delivery permission. Exercise stale
+bases, links, invalid versions and activation in tests/test_dev_release_flow.py.
