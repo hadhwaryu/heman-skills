@@ -11,10 +11,11 @@ import tempfile
 import time
 
 if __package__:
-    from . import activate_release as engine
+    from . import activate_release as engine, confirmed_skill
 else:  # The installed pair is run with python3 -IBS
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import activate_release as engine
+    import confirmed_skill
 
 REPO = "hadhwaryu/heman-skills"
 CORE = "skills/heman-dev/SKILL.md"
@@ -144,7 +145,7 @@ def selected_reviewer(pr, base, sha, head, tree, reviews, rows):
                     and pr[side]["repo"]["full_name"] == REPO for side in ("base", "head")),
             "unexpected selected merger or repository")
     record = selected_record(head)
-    require(isinstance(record, dict) and record.get("mode") == "docs"
+    require(isinstance(record, dict) and record.get("mode") in ("docs", "confirmed")
             and record.get("merge") == sha and isinstance(record.get("job"), dict)
             and type(record.get("review")) is int and type(record.get("check")) is int
             and isinstance(record.get("session"), str) and isinstance(record.get("reviewer"), str)
@@ -162,17 +163,19 @@ def selected_reviewer(pr, base, sha, head, tree, reviews, rows):
     gates = [row for row in rows if row["name"] == "heman-production-gate"]
     require(len(gates) == 1 and gates[0]["app"]["id"] == job["app_id"]
             and gates[0]["id"] == record["check"], "missing selected gate")
+    label = confirmed_skill.LABEL if record["mode"] == "confirmed" else "low-risk docs"
     require(len(reviews) == 1 and reviews[0]["id"] == record["review"]
             and reviews[0]["body"].splitlines()[:1] ==
-            [f"Independent review by {record['reviewer']} for low-risk docs."],
+            [f"Independent review by {record['reviewer']} for {label}."],
             "selected review mismatch")
-    return reviewer
+    return reviewer, record["mode"]
 
 
 def automatic(pr, base, sha, head, tree, reviews, rows):
     if "HEMAN_OPERATOR_RECEIPTS" not in os.environ and pr["merged_by"].get("id") == 369138438:
-        reviewer = selected_reviewer(pr, base, sha, head, tree, reviews, rows)
+        reviewer, mode = selected_reviewer(pr, base, sha, head, tree, reviews, rows)
     else:
+        mode = "docs"
         reviewer = receipt_reviewer(pr, base, sha, head, tree)
     if pr["auto_merge"] is not None:
         require(pr["auto_merge"]["merge_method"] == "squash", "expected squash")
@@ -181,11 +184,23 @@ def automatic(pr, base, sha, head, tree, reviews, rows):
                 for r in reviews), "missing independent review")
     require(git("rev-list", "-1", "--parents", sha) == f"{sha} {base}", "expected single parent")
     changes = git("diff", "--no-renames", "--name-status", base, sha, "--").splitlines()
-    require(changes and set(changes) <= DOCS, "human merge required")
+    if mode == "confirmed":
+        require(len(changes) == 2 and all(re.fullmatch(
+            r"M\tskills/situational/[a-z-]+/(?:README|SKILL)\.md", row) for row in changes),
+            "unexpected confirmed paths")
+    else:
+        require(mode == "docs" and changes and set(changes) <= DOCS, "human merge required")
+    blobs = {}
     for row in changes:
         for rev in (base, sha):
             require(git("ls-tree", rev, "--", row[2:]).startswith("100644 blob "),
                     "expected ordinary documentation")
+            if mode == "confirmed":
+                spec = rev + ":" + row[2:]
+                require(int(git("cat-file", "-s", spec)) <= 65536, "oversized guide")
+                blobs.setdefault(row[2:], []).append(engine.git("show", spec).decode())
+    if mode == "confirmed":
+        confirmed_skill.validate(blobs)
 
 
 def review(sha, base):

@@ -464,3 +464,13 @@ test selection. They cannot grant publication, disable scans or waive CI.
 Coverage goes to private temporary storage. The macOS assertion prevents
 idle system sleep only and expires automatically. Tests in
 tests/test_efficient_delivery.py cover profile selection and scan failures.
+
+## Confirmed skill guides
+
+The separately installed operator displays the PR and exact base, head and
+tree on macOS. Only an explicit owner choice within 90 seconds permits the
+protected review, gate and squash. Cancellation, errors and changed revisions
+stop delivery. The watcher independently checks the exact guide and metadata
+blobs, local record, matching review label, GitHub identities, CI and history.
+Changed-line filtering supplements human review. Never rely on keywords to
+classify risk. See tests/test_confirmed_skill.py and tests/test_watch_release.py.

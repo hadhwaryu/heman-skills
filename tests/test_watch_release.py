@@ -137,7 +137,7 @@ def test_auto_squash_requires_regular_docs_and_one_parent(evidence, monkeypatch,
     None, "missing", "symlink", "writable", "oversized", "duplicate", "parent",
     "mode", "merge", "tree", "base", "head", "branch", "number", "repo_id",
     "actor", "author", "fork", "review", "reviewer", "check", "gate", "app",
-    "ci", "code", "configured",
+    "ci", "code", "configured", "label",
 ])
 def test_selected_docs_operator(evidence, monkeypatch, tmp_path, fault):
     monkeypatch.setenv("HOME", str(tmp_path))
@@ -161,7 +161,9 @@ def test_selected_docs_operator(evidence, monkeypatch, tmp_path, fault):
                checks=["tests", "security", "secret-scan"])
     record = dict(mode="docs", session="a"*32, reviewer="/root/review",
                   merge=MERGE, job=job, review=45, check=47)
-    if fault in job:
+    if fault == "label":
+        approval["body"] = approval["body"].replace("low-risk docs", "owner-confirmed skill guide")
+    elif fault in job:
         job[fault] = "wrong"
     elif fault in record:
         record[fault] = "wrong"
@@ -198,3 +200,42 @@ def test_selected_docs_operator(evidence, monkeypatch, tmp_path, fault):
     else:
         with pytest.raises(ValueError):
             w.review(MERGE, BASE)
+
+
+@pytest.mark.parametrize("fault", [None, "diff", "metadata", "other"])
+def test_owner_confirmed_activation(monkeypatch, fault):
+    from automation import confirmed_skill as c
+
+    root = "skills/situational/meeting-followup/"
+    name = root + "SKILL.md"
+    old = "---\nname: meeting-followup\ndescription: Sample\n---\nbody"
+    new = old.replace("\n---\n", '\nmetadata:\n  version: "1.0.0"\n---\n')
+    before = {name: old, root+"README.md": "Old"}
+    after = {name: new, root+"README.md": "New"}
+    if fault == "metadata":
+        after[name] += "body"
+    if fault == "diff":
+        after["automation/file.py"] = "extra"
+
+    def git(cmd, *args):
+        if cmd == "diff":
+            return "\n".join("M\t" + path for path in after)
+        if cmd == "show":
+            rev, path = args[0].split(":", 1)
+            return (before if rev == BASE else after).get(path, "")
+        if cmd == "cat-file":
+            return "100"
+        return docs_git(cmd)
+    monkeypatch.setattr(w, "git", git)
+    monkeypatch.setattr(w.engine, "git", lambda *args: git(*args).encode())
+    monkeypatch.delenv("HEMAN_OPERATOR_RECEIPTS", raising=False)
+    monkeypatch.setattr(w, "selected_record", lambda head: {"mode": "confirmed" if fault != "other" else "manual"})
+    monkeypatch.setattr(w, "selected_reviewer", lambda *args: (369138152, "confirmed" if fault != "other" else "manual"))
+    reviews = [dict(user=dict(id=369138152), state="APPROVED", commit_id=HEAD,
+                    body=f"Heman-Base: {BASE}")]
+    pr = dict(auto_merge=None, merged_by=dict(id=369138438))
+    if fault:
+        with pytest.raises(ValueError):
+            w.automatic(pr, BASE, MERGE, HEAD, TREE, reviews, [])
+    else:
+        w.automatic(pr, BASE, MERGE, HEAD, TREE, reviews, [])

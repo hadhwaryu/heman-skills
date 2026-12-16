@@ -1,4 +1,4 @@
-"""Install the two reviewed watcher modules as an isolated macOS user agent."""
+"""Install the reviewed watcher modules as an isolated macOS user agent."""
 import os
 from pathlib import Path
 import plistlib
@@ -76,7 +76,7 @@ def install(home, source):
         plist = agents / (LABEL + ".plist")
         old = previous_config(home, root, plist)
         with tempfile.TemporaryDirectory(dir=root) as temp:
-            for name in ("watch_release.py", "activate_release.py"):
+            for name in ("watch_release.py", "activate_release.py", "confirmed_skill.py"):
                 path = source / name
                 if not path.is_file() or path.is_symlink() or path.stat().st_size > 1024 * 1024:
                     raise ValueError("missing or invalid watcher module")

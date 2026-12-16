@@ -1,0 +1,107 @@
+--- a/selected_policy.py
++++ b/selected_policy.py
+@@ -87,5 +87,7 @@
+         else r'docs/plans/[a-z0-9-]+\.md',n)}
+     primary=names-plans
+-    if mode=='docs':
++    if mode=='confirmed':
++        require(repo==SKILLS and names==primary,'invalid guide repository or plans')
++    elif mode=='docs':
+         require(primary and primary<=DOCS,'only ordinary docs')
+     elif mode=='patch':
+@@ -97,5 +99,7 @@
+     require(grant['repository']==repo and repo in PROFILES and grant['base_branch']=='main'
+             and 0 < enrolled < grant['issued_at'], 'new selected session required')
+-    auto = mode in ('docs','app','patch')
++    auto = mode in ('docs','app','patch','confirmed')
++    if mode=='confirmed':
++        require(repo==SKILLS and enrolled < grant['issued_at'],'wrong confirmed target')
+     prefix = 'selected-'+mode+'-v1 '
+     require((auto or mode=='manual') and grant['scope'].startswith(prefix)
+@@ -107,4 +111,7 @@
+     a = s['delivery_authorization']
+     authority(repo,mode, a, enrolled)
++    if mode=='confirmed':
++        from confirmed_skill import require_hotfix
++        require_hotfix(s)
+     suite = s['coordination']['checks']['suite']
+     require(repo in PROFILES and s['id'] == sid == a['session'] and a['repository'] == repo
+@@ -121,5 +128,5 @@
+     return dict(repository=repo,session=sid,branch=s['branch'],target='main',base=base,
+                 head=head,tree=tree,reviewer=reviewer,verdict='approved',suite=suite,
+-                risk='human' if mode=='manual' else 'low',mode=mode,grant=a)
++                risk='human' if mode in ('manual','confirmed') else 'low',mode=mode,grant=a)
+
+
+@@ -166,4 +173,7 @@
+         elif in_hunk and line.startswith(('+','-')):
+             lines.append(line)
++    if mode=='confirmed':
++        from confirmed_skill import validate as validate_guide
++        validate_guide(blobs)
+     validate(repo,mode,names,chr(10).join(lines))
+     if mode=='patch':return patch(blobs)
+--- a/selected_operator.py
++++ b/selected_operator.py
+@@ -19,5 +19,5 @@
+
+ def decision(mode, action):
+-    require(mode in ('manual','app','docs','patch'), 'unknown mode')
++    require(mode in ('manual','app','docs','patch','confirmed'), 'unknown mode')
+     if action in ('attest','check'):
+         return 'read' if action == 'check' else 'attest'
+@@ -26,4 +26,6 @@
+     if mode in ('app','docs','patch') and action=='deliver':
+         return 'squash'
++    if (mode,action)==('confirmed','deliver'):
++        return 'owner-squash'
+     raise ValueError('manual decisions cannot trigger merge')
+
+@@ -78,4 +80,7 @@
+             and re.fullmatch('[0-9a-f]{32}',sid) and re.fullmatch('[0-9]{1,9}',number),
+             'invalid operator invocation')
++    if mode=='confirmed':
++        import confirmed_skill
++        require(REPO=='hadhwaryu/heman-skills','wrong confirmed repository')
+     n=int(number)
+     automatic=mode!='manual'
+@@ -111,4 +116,9 @@
+                     'wrong authority')
+         return key(s,REPO,sid,base,head,tree,reviewer,mode,j['enrolled_at'])
++    if mode=='confirmed':
++        # Only sessions created after this separately installed operator.
++        require(session('status')['delivery_authorization']['issued_at'] >
++                max(Path(__file__).stat().st_ctime, Path(confirmed_skill.__file__).stat().st_ctime),
++                'confirmed session predates enrollment')
+     k=evidence()
+     protections(j,get)
+@@ -134,4 +144,12 @@
+         protections(j,get)
+         p=get(path)
++        # GitHub can briefly return null while recomputing mergeability.
++        for delay in (1,2,4):
++            if REPO!='hadhwaryu/heman-skills' or p.get('mergeable',False) is not None:
++                break
++            require(p['state']=='open' and p['head']['sha']==head and p['base']['sha']==base,
++                    'revision moved')
++            time.sleep(delay)
++            p=get(path)
+         require(p['state']=='open' and p['number']==n and p['draft'] is False and
+                 p['merged'] is False and p['auto_merge'] is None and p['mergeable'] is True
+@@ -166,5 +184,8 @@
+         print('Preflight passed',mode,n,head)
+         return
+-    if not automatic:
++    if mode=='confirmed':
++        confirmed_skill.confirm(n,base,head,tree)
++        g.reviews_and_ci(j,get,path,False)
++    elif not automatic:
+         confirm(REPO,n,base,head)
+     current()
+@@ -178,4 +199,6 @@
+         g.reviews_and_ci(j,get,path,False)
+         label='low-risk '+mode if automatic else 'owner-reviewed change'
++        if mode=='confirmed':
++            label=confirmed_skill.LABEL
+         r=api(root+path+'/reviews',token,'POST',dict(event='APPROVE',commit_id=head,
+               body=f'Independent review by {reviewer} for {label}.\n\nHeman-Base: {base}'))
