@@ -5,7 +5,9 @@ from contextlib import contextmanager
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
+from threading import Event
 import sys
 import tempfile
 import time
@@ -91,11 +93,51 @@ def parallel(checks, run):
     return all(code == 0 for code in results)
 
 
+def run_check(command, env, cancelled, timeout=1200):
+    # The full test runner starts pytest as a grandchild. Own the entire
+    # process group so a failed verification cannot overlap the next run.
+    grouped = os.name == "posix"
+    process = subprocess.Popen(command, env=env, start_new_session=grouped)
+    deadline = time.monotonic() + timeout
+    try:
+        while not cancelled.is_set():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(command, timeout)
+            try:
+                return process.wait(timeout=min(remaining, 0.25))
+            except subprocess.TimeoutExpired:
+                continue
+        raise InterruptedError("verification cancelled")
+    except BaseException:
+        cancelled.set()
+        if grouped:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+                # Keep leader unreaped until escalation to avoid PID reuse.
+                time.sleep(0.5)
+                os.killpg(process.pid, signal.SIGKILL)
+            except PermissionError:
+                # Darwin can report EPERM when only zombies remain.
+                if process.poll() is None:
+                    raise
+            except ProcessLookupError:
+                pass
+        else:
+            process.kill()
+        process.wait(timeout=5)
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reviewed-readme-base")
     args = parser.parse_args()
     start = snapshot()
+    if git("status", "--porcelain", "--untracked-files=all"):
+        print("Commit or preserve pending edits before verification", file=sys.stderr)
+        return 1
+    cancelled = Event()
     with awake(), tempfile.TemporaryDirectory(prefix="delivery-") as temp:
         head = git("rev-parse", "HEAD")
         docs = eligible(args.reviewed_readme_base)
@@ -104,9 +146,19 @@ def main():
                    COVERAGE_FILE=os.path.join(temp, ".coverage"))
 
         def run(command):
-            return subprocess.run(command, env=env, timeout=1200, check=False).returncode
+            return run_check(command, env, cancelled)
 
-        passed = parallel(commands(docs), run)
+        signals = (signal.SIGINT, signal.SIGTERM)
+        previous = {sig: signal.getsignal(sig) for sig in signals}
+        try:
+            for sig in signals:
+                signal.signal(sig, lambda *_: cancelled.set())
+            passed = parallel(commands(docs), run)
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+        if cancelled.is_set():
+            return 1
         if head != git("rev-parse", "HEAD") or git("status", "--porcelain"):
             return 1
         if docs and not eligible(args.reviewed_readme_base):

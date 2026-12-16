@@ -75,3 +75,39 @@ def test_both_profiles_keep_security():
     assert "tests/security" in docs["tests"]
     assert "tests/test_skill_readmes.py" in docs["tests"]
     assert "tools/test_worktree.py" in full["tests"]
+
+
+def test_dirty_checkout_never_launches_checks(repo, monkeypatch):
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(v.sys, "argv", ["verify_delivery.py"])
+    monkeypatch.setattr(v, "parallel", lambda *_: pytest.fail("started dirty checks"))
+    (repo / "untracked").touch()
+    assert v.main() == 1
+
+
+@pytest.mark.skipif(v.os.name != "posix", reason="POSIX process groups")
+def test_timeout_stops_nested_process(tmp_path):
+    import time
+    from threading import Event
+
+    ready = tmp_path / "ready"
+    stopped = tmp_path / "stopped"
+    child = f"""
+import signal, time
+from pathlib import Path
+def stop(*args):
+    Path({str(stopped)!r}).touch()
+    raise SystemExit
+signal.signal(signal.SIGTERM, stop)
+Path({str(ready)!r}).touch()
+time.sleep(8)
+"""
+    parent = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {child!r}])"
+    with pytest.raises(subprocess.TimeoutExpired):
+        v.run_check([v.sys.executable, "-c", parent], v.os.environ, Event(), timeout=2)
+    assert ready.exists()
+    for _ in range(20):
+        if stopped.exists():
+            break
+        time.sleep(0.05)
+    assert stopped.exists()
