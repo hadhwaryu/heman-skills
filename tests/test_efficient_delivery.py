@@ -111,3 +111,75 @@ time.sleep(8)
             break
         time.sleep(0.05)
     assert stopped.exists()
+
+
+@pytest.mark.parametrize("case", [
+    "ok", "mixed", "dirty", "mode", "fork", "push", "stale", "metadata", "body",
+    "sensitive", "added", "foreign", "extra-commit", "tree", "head", "encoding",
+])
+def test_reviewed_guide(repo, monkeypatch, case):
+    monkeypatch.chdir(repo)
+    name = "exec-summary" if case != "foreign" else "another"
+    root = repo / "skills" / "situational" / name
+    root.mkdir(parents=True)
+    guide, skill = root / "README.md", root / "SKILL.md"
+    if case != "added":
+        guide.write_text("Original")
+    skill.write_text(f"---\nname: {name}\ndescription: Test\n---\nExample\n")
+    base = commit(repo)
+    git(repo, "remote", "add", "origin", v.ORIGIN if case != "fork" else "other")
+    if case == "push":
+        git(repo, "remote", "set-url", "--push", "origin", "other")
+    guide.write_text("New example" if case != "sensitive" else "Change permissions")
+    if case == "encoding":
+        guide.write_bytes(b"\xff")
+    if case == "mixed":
+        (repo / "other").touch()
+    if case == "mode":
+        guide.chmod(0o755)
+    if case == "extra-commit":
+        commit(repo)
+    version = "2.0.0" if case == "metadata" else "1.0.0"
+    skill.write_text(skill.read_text().replace("\n---", f'\nmetadata:\n  version: "{version}"\n---')
+                     + ("extra" if case == "body" else ""))
+    head = commit(repo)
+    tree = git(repo, "rev-parse", "HEAD^{tree}")
+    git(repo, "update-ref", "refs/remotes/origin/main", head if case == "stale" else base)
+    if case == "dirty":
+        (repo / "unexpected").touch()
+    review = [base, head if case != "head" else base, tree if case != "tree" else head]
+    assert v.guide_eligible(*review) == (case == "ok")
+    assert not v.guide_eligible("--help", head, tree)
+
+
+def test_guide_security_and_release_checks():
+    full, guide = v.commands(False), v.commands(False, guide=True)
+    assert full.keys() == guide.keys()
+    for scan in ("bandit", "history", "files"):
+        assert guide[scan] == full[scan]
+    assert set(v.commands(True)["tests"]) <= set(guide["tests"])
+    for suite in ("confirmed_skill", "catalog_versions", "watch_release", "catalog_watcher",
+                  "install_watcher", "dev_release_flow"):
+        assert f"tests/test_{suite}.py" in guide["tests"]
+
+
+@pytest.mark.parametrize("case", ["focused", "fallback", "drift", "failed"])
+def test_guide_runner(repo, monkeypatch, case):
+    monkeypatch.chdir(repo)
+    review = [x * 40 for x in "abc"]
+    monkeypatch.setattr(v.sys, "argv", ["verify_delivery.py", "--reviewed-guide", *review])
+    calls = []
+
+    def eligible(*args):
+        assert list(args) == review
+        calls.append(args)
+        return case != "fallback" and (case != "drift" or len(calls) == 1)
+
+    def run(checks, _):
+        assert ("tools/test_worktree.py" in checks["tests"]) == (case == "fallback")
+        return case != "failed"
+
+    monkeypatch.setattr(v, "guide_eligible", eligible)
+    monkeypatch.setattr(v, "parallel", run)
+    assert v.main() == int(case in ("drift", "failed"))
+    assert len(calls) == (1 if case == "fallback" else 2)

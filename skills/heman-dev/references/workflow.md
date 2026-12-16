@@ -70,13 +70,24 @@ candidate invalidates the earlier results. Keep a fresh reviewer independent.
 
 In hadhwaryu/heman-skills use the stable environment's Python to run
 `tools/verify_delivery.py` from a clean committed worktree. Default to full.
-The only reduced local profile is a low-risk selected-docs-v1 modification to
-existing root README.md alone, after independent approval of the exact main
+Use a focused profile only after independent approval of the exact main
 base, head and tree. Refresh origin/main and confirm full CI is required.
-Use `tools/verify_delivery.py --reviewed-readme-base BASE_SHA` with that base.
-Record the actual profile in the verification environment label. This profile
-satisfies local verification for this case only. Never describe it as a full
-local run. Require full CI before merge, unchanged security scans, independent
+Check the live grant, risk and file scope separately. Choose one route.
+
+- For low-risk selected-docs-v1 edits to the existing root README.md alone,
+  use `tools/verify_delivery.py --reviewed-readme-base BASE_SHA`.
+- For an enrolled selected-confirmed-v1 hotfix meeting every confirmed guide
+  rule in the ship guide, include the existing guide and its exact required
+  version in one commit. Obtain independent review before choosing the profile.
+  Use `tools/verify_delivery.py --reviewed-guide BASE_SHA HEAD_SHA TREE_SHA`
+  with the reviewed values. Keep the full security tests, coverage floor,
+  scans, guide, version, release and watcher tests. Require Mac confirmation
+  and protected delivery as before.
+
+Record the actual profile in the verification environment label. Reuse the
+review and passing local results only for that exact unchanged candidate.
+Always recheck live grants, CI and protection evidence at delivery gates.
+Never report focused tests as a full local run. Require full CI before merge, unchanged security scans, independent
 review, operator and delivery gates. Explicit full-run requirements, retries,
 sensitive edits or uncertainty require full local verification.
 
@@ -104,9 +115,9 @@ name it, explain what is finished and give the next check or resume condition.
 Use bounded waits when supported. Avoid extra polling just to send updates.
 On recovery, say which check confirmed progress and what remains.
 
-_**Heman Dev · v4.0.18 · Build** — Parser tests passed in 0m 12s. I’m checking why the import still times out with a large file. Elapsed 0m 12s._
+_**Heman Dev · v4.0.19 · Build** — Parser tests passed in 0m 12s. I’m checking why the import still times out with a large file. Elapsed 0m 12s._
 
-_**Heman Dev · v4.0.18 · Verify** — Local checks passed in 1m 08s. The hosted test job is queued, and I’ll check its result when a runner picks it up. Elapsed 1m 08s._
+_**Heman Dev · v4.0.19 · Verify** — Local checks passed in 1m 08s. The hosted test job is queued, and I’ll check its result when a runner picks it up. Elapsed 1m 08s._
 
 ## Make the next action clear
 
@@ -129,6 +140,6 @@ fails, report the remaining gap without repeating the original request.
 Close with verified results, relevant links and unfinished steps. Label
 simulations and pending checks explicitly.
 
-_**Heman Dev · v4.0.18 · Verify** — The test runner is queued. I’ll check again in two minutes. You don’t need to do anything. Elapsed 0m 18s._
+_**Heman Dev · v4.0.19 · Verify** — The test runner is queued. I’ll check again in two minutes. You don’t need to do anything. Elapsed 0m 18s._
 
-_**Heman Dev · v4.0.18 · Build** — The export still fails because the selected folder is read-only. In Settings → Export, choose a writable folder and reply here. I’ll verify access and rerun the export. Elapsed 0m 45s._
+_**Heman Dev · v4.0.19 · Build** — The export still fails because the selected folder is read-only. In Settings → Export, choose a writable folder and reply here. I’ll verify access and rerun the export. Elapsed 0m 45s._

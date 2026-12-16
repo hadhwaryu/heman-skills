@@ -458,7 +458,11 @@ Pin changes and watcher upgrades require human review. See test_watch_release.py
 
 The stable Python environment and installed scan tools are trusted. Run
 only in a reviewed checkout without operator credentials. The optional
-README base is a full lowercase Git SHA. Verify the live branch, exact
+README base and the mutually exclusive reviewed guide base, head and tree
+are full lowercase Git SHAs. Guide selection requires a clean single commit,
+matching main and both origin URLs, two existing regular files, bounded UTF-8
+blobs and the same guide and metadata checks as the watcher. Recheck after
+tests. Ineligible candidates default to full verification. Stop on drift. Verify the live branch, exact
 review and delivery grant separately. Local Git checks can only narrow
 test selection. They cannot grant publication, disable scans or waive CI.
 Coverage goes to private temporary storage. The macOS assertion prevents
