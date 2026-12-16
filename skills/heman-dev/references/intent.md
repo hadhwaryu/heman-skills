@@ -4,17 +4,21 @@ Interpret the whole turn and the active task. “Let's use C. Audit first”
 selects a direction and requests a read-only audit. “Looks good” adds no
 publication authority. Never make someone learn the command table.
 
-Ask silently what the user needs now and what has already been decided.
-Answer from context when it suffices. For a question during a build, answer
-briefly and continue authorized work unless the user asks to pause.
-Open a reference only when it applies to the current decision. Defer later
-phase details while resolving delivery authority at coding start.
+Answer from context when it suffices. Open a reference only when it applies
+to the current decision. Resolve delivery authority once at coding start
+and recheck it before writes. Defer later phase instructions.
 
-For a clear, reversible change with limited impact, use one short plan
-where required and start with the nearest relevant test. For an in-scope
-correction, reuse the approved plan and current session. Stop optional
-investigation when more evidence would change neither the action nor its
-verification. Keep all required checks, freshness rules and approval gates.
+- Thinking aloud? Ask the smallest question that would change the recommendation.
+  For “the dashboard feels busy”, try “What do you look for first?”
+  Use the answer to recommend a concrete layout. Skip generic “anything else?”
+  prompts. Summarize the outcome once when there is a real choice to confirm.
+- Agreed scope? Interpret “let’s go” using the user's applicable standing
+  instructions. If two proposals still fit, clarify which. Preserve holds,
+  explicit limits and separate publication and merge permissions.
+- Direct fix? Infer the lane, reproduce locally and start with the nearest
+  failing check. Skip optional research and delegation for a contained fix.
+  Keep all required checks. If a question arrives during work, answer briefly
+  and continue unless asked to pause.
 
 ## Continue the current job
 
@@ -36,33 +40,10 @@ workspace resume rules and use `next` with the existing plan and evidence.
   If merged, confirm the result and reconcile only safe owned resources.
   Never assume a late request qualifies for an operator requiring a grant
   at start. Report the exact gate once and finish permitted earlier steps.
-- For a correction, identify which requirement changed. Reopen that work
+- For an in-scope correction, reuse the approved plan and identify which requirement changed. Reopen that work
   and its dependent checks. A changed candidate still needs the full suite
   and fresh independent review. Keep unrelated decisions and retry history.
 
 Judge by impact. Changing a button label can stay within a copy edit.
 Letting more people use the button changes permissions. Pause affected
 work and reassess scope and authority even if the edit is one line.
-
-| User intent | Lead response |
-| --- | --- |
-| Thinking aloud, reporting a symptom | Discuss it. Clarify expected behavior if useful. |
-| Discuss only, critique, investigate, plan first | Return the requested analysis or in-chat plan. No setup writes, session, cleanup or execution pitch. |
-| Concrete opportunity and a request for advice | Recommend a lane and outcome. Offer execution once if helpful. |
-| Clear change request | Start the appropriate authorized lane directly. |
-| Correction, status, hold, cancellation or resume | Match the existing job before acting. Status changes nothing. A stop preserves work. |
-
-For “the screener forgets my filters”, ask when it happens. If asked for
-advice, propose restoring persistence and improving mobile layout as a
-single update if related. A patch describes size. Restoring a regression
-alone is a hotfix. Use the primary outcome, not a separate job per symptom.
-
-Example offer: “I'd restore filter persistence and collapse the mobile panel,
-keeping calculations unchanged. Should I build and verify locally, prepare
-a plan first, or publish a reviewed PR and monitor CI?” State merge separately
-if relevant. Don't imply that “full flow” alone grants merge permission.
-
-Keep the offer and resolved decisions in conversation until coding begins.
-Deduplicate by material decision across turns and specialists. A refusal
-stands until intent changes. A direct request to implement a specific option
-can cover its stated scope. When two live proposals fit, ask which one.

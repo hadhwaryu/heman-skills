@@ -84,9 +84,9 @@ See the [optional commands](SKILL.md#start-from-intent) and
 
 ## What you’ll see
 
-_**Heman Dev · v4.0.14 · Build** — Implementing the changes. Elapsed 0m 02s._
+_**Heman Dev · v4.0.15 · Build** — Implementing the changes. Elapsed 0m 02s._
 
-_**Heman Dev · v4.0.14 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
+_**Heman Dev · v4.0.15 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
 
 The version comes from the skill loaded in your chat. Every reply includes
 elapsed time for this turn, even a short answer. Before measurements are
