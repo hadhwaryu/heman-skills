@@ -7,10 +7,10 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "4.0.16"
+  version: "4.0.17"
 ---
 
-# Heman Dev 4.0.16
+# Heman Dev 4.0.17
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -206,7 +206,7 @@ criteria. Record nonempty spec and plan files in the current session before thei
 respective approvals. Entering verify starts checks. After committing the
 tested changes, confirm a clean checkout and record the lead's actual
 results with `coordinate ID REV verified suite BASE_SHA HEAD_SHA ENV`.
-Recheck the candidate before publication. Start each behavioral slice with a failing test and preserve existing
+Recheck the candidate before publication. Apply the [delivery performance rules](references/workflow.md#delivery-performance) for sleep prevention, parallel checks, local profile selection and timing. Start each behavioral slice with a failing test and preserve existing
 tests and controls. Use characterization tests before refactoring. Stop a slice
 on regression, reproduce and isolate it, then rerun its checks. Apply the repo's
 quality and security checks. Record the reason for non-trivial decisions.
@@ -285,15 +285,15 @@ checkout. Refresh the label on reload. Never infer it from Git or examples.
 If unavailable, say “version unavailable” and respect the freshness gate.
 
 Italicize the entire update line, including the prefix, dash and description.
-Start every update with **Heman Dev · v4.0.16 · Phase** — followed on the same line by
+Start every update with **Heman Dev · v4.0.17 · Phase** — followed on the same line by
 a regular-weight description. Use the actual phase, such as Explore, Plan,
 Build, Verify, Review, Ship or Merge. Use light mint green (#A7F3D0) for
 the whole line only when native inline color is supported and contrast is
 good. Otherwise use the default text color. Keep the prefix bold in either case.
 
-_**Heman Dev · v4.0.16 · Build** — Implementing the changes. Elapsed 0m 02s._
+_**Heman Dev · v4.0.17 · Build** — Implementing the changes. Elapsed 0m 02s._
 
-_**Heman Dev · v4.0.16 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
+_**Heman Dev · v4.0.17 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
 
 Start at the turn start when available, otherwise the first reliable clock
 reading. Read that clock again just before each reply. Append “Elapsed”
@@ -329,13 +329,13 @@ For a failed check that affects the work, explain the impact, what can
 continue and how you'll investigate or recover. Call a step blocked only when
 it cannot proceed. Name what would unblock it.
 
-_**Heman Dev · v4.0.16 · Verify** — The toolchain check failed. I can still compare the bindings while I check whether Rust is available for the build. Elapsed 0m 12s._
+_**Heman Dev · v4.0.17 · Verify** — The toolchain check failed. I can still compare the bindings while I check whether Rust is available for the build. Elapsed 0m 12s._
 
 For longer tasks, use a short milestone checklist at meaningful transitions.
 Count completed milestones only when the total is known. Otherwise omit the
 count. Mark work complete only after confirming the result.
 
-_**Heman Dev · v4.0.16 · Build** — 1 of 3 milestones complete. Elapsed 0m 42s._
+_**Heman Dev · v4.0.17 · Build** — 1 of 3 milestones complete. Elapsed 0m 42s._
 
 - Done · Reproduced the failure · 0m 42s
 - Now · Updating the parser to handle empty input
@@ -405,9 +405,9 @@ total. One step without waits can show its duration and total inline.
 For a short chat without steps, the inline elapsed label is the summary.
 If a duration cannot be measured, keep the label and state the gap.
 
-_**Heman Dev · v4.0.16 · Chat** — The default branch is main. Elapsed 0m 03s._
+_**Heman Dev · v4.0.17 · Chat** — The default branch is main. Elapsed 0m 03s._
 
-_**Heman Dev · v4.0.16 · Chat** — No edits requested. Elapsed time unavailable._
+_**Heman Dev · v4.0.17 · Chat** — No edits requested. Elapsed time unavailable._
 
 Show compact status when it helps. Use the same fully italicized line with a bold prefix as progress updates.
 When useful, append the lane and branch. Name the result or blocker and
@@ -415,7 +415,7 @@ put the exact next approval phrase on its own line when required.
 Use a ready state when work has paused at a gate. The example below applies only when publication still needs permission.
 
 ```markdown
-_**Heman Dev · v4.0.16 · Verify** — Verify took 1m 08s. All regression tests passed. Elapsed 3m 57s._
+_**Heman Dev · v4.0.17 · Verify** — Verify took 1m 08s. All regression tests passed. Elapsed 3m 57s._
 
 Feature · `feat/smart-dictation`
 

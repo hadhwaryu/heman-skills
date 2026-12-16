@@ -55,6 +55,37 @@ description and a non-draft PR. Distinguish verified implementation, PR
 readiness, confirmed merge and completed retirement. For a PR-only request
 leave it open. For missing independent review stop before publication.
 
+## Delivery performance
+
+Start a bounded macOS idle-sleep assertion during active coding or CI monitoring
+with `/usr/bin/caffeinate -i -t 1200` in a dedicated tool session. Track the
+owned process and release it on completion, interruption or a human wait.
+Use no display assertion or permanent power changes. Skip when unavailable.
+Do not start another guard if the verification runner already covers the work.
+
+Use the nearest regression test while iterating. Run independent scans in
+parallel with tests and schedule independent review of the clean committed
+candidate while checks run where permitted. Wait for all results. A changed
+candidate invalidates the earlier results. Keep a fresh reviewer independent.
+
+In hadhwaryu/heman-skills use the stable environment's Python to run
+`tools/verify_delivery.py` from a clean committed worktree. Default to full.
+The only reduced local profile is a low-risk selected-docs-v1 modification to
+existing root README.md alone, after independent approval of the exact main
+base, head and tree. Refresh origin/main and confirm full CI is required.
+Use `tools/verify_delivery.py --reviewed-readme-base BASE_SHA` with that base.
+Record the actual profile in the verification environment label. This profile
+satisfies local verification for this case only. Never describe it as a full
+local run. Require full CI before merge, unchanged security scans, independent
+review, operator and delivery gates. Explicit full-run requirements, retries,
+sensitive edits or uncertainty require full local verification.
+
+Measure end-to-end wall time alongside monotonic durations. Separate active
+engineering, tests, idle CI and human waits. Count overlapping work once.
+Use system power events to confirm sleep, subtract it only from overlapping
+intervals and keep unconfirmed gaps separate. Never infer sleep from clock
+drift alone. Report unknown durations as unavailable.
+
 ## Keep long work visible
 
 At the first sign of a stall and before waiting in any phase, apply the
@@ -73,9 +104,9 @@ name it, explain what is finished and give the next check or resume condition.
 Use bounded waits when supported. Avoid extra polling just to send updates.
 On recovery, say which check confirmed progress and what remains.
 
-_**Heman Dev · v4.0.16 · Build** — Parser tests passed in 0m 12s. I’m checking why the import still times out with a large file. Elapsed 0m 12s._
+_**Heman Dev · v4.0.17 · Build** — Parser tests passed in 0m 12s. I’m checking why the import still times out with a large file. Elapsed 0m 12s._
 
-_**Heman Dev · v4.0.16 · Verify** — Local checks passed in 1m 08s. The hosted test job is queued, and I’ll check its result when a runner picks it up. Elapsed 1m 08s._
+_**Heman Dev · v4.0.17 · Verify** — Local checks passed in 1m 08s. The hosted test job is queued, and I’ll check its result when a runner picks it up. Elapsed 1m 08s._
 
 ## Make the next action clear
 
@@ -98,6 +129,6 @@ fails, report the remaining gap without repeating the original request.
 Close with verified results, relevant links and unfinished steps. Label
 simulations and pending checks explicitly.
 
-_**Heman Dev · v4.0.16 · Verify** — The test runner is queued. I’ll check again in two minutes. You don’t need to do anything. Elapsed 0m 18s._
+_**Heman Dev · v4.0.17 · Verify** — The test runner is queued. I’ll check again in two minutes. You don’t need to do anything. Elapsed 0m 18s._
 
-_**Heman Dev · v4.0.16 · Build** — The export still fails because the selected folder is read-only. In Settings → Export, choose a writable folder and reply here. I’ll verify access and rerun the export. Elapsed 0m 45s._
+_**Heman Dev · v4.0.17 · Build** — The export still fails because the selected folder is read-only. In Settings → Export, choose a writable folder and reply here. I’ll verify access and rerun the export. Elapsed 0m 45s._

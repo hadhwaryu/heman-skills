@@ -453,3 +453,14 @@ Never fall back from a configured external receipt source.
 
 The watcher only reads evidence. It cannot grant publication or merge access.
 Pin changes and watcher upgrades require human review. See test_watch_release.py.
+
+## Local verification runner
+
+The stable Python environment and installed scan tools are trusted. Run
+only in a reviewed checkout without operator credentials. The optional
+README base is a full lowercase Git SHA. Verify the live branch, exact
+review and delivery grant separately. Local Git checks can only narrow
+test selection. They cannot grant publication, disable scans or waive CI.
+Coverage goes to private temporary storage. The macOS assertion prevents
+idle system sleep only and expires automatically. Tests in
+tests/test_efficient_delivery.py cover profile selection and scan failures.

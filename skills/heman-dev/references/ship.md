@@ -8,7 +8,7 @@ For explicitly authorized autonomous tasks, apply [autonomous delivery](autonomo
 ## Ship
 
 - Verify every plan item and map spec requirements to passing checks. Retain existing tests, coverage floors, hooks and security scans.
-- Run the full suite and applicable type, lint, dependency, security and secret scans. Record actual commands and follow up on failures before opening a ready PR.
+- Run the full suite locally except for the reviewed README profile in [delivery performance](workflow.md#delivery-performance). Always run applicable type, lint, dependency, security and secret scans. Record actual commands and follow up on failures before opening a ready PR.
 - Follow the [independent review procedure](independent-review.md). Missing or stale independent approvals block shipping and merge.
 - After independent approval, push the job branch and create the pull request with risk, review notes and evidence. Record the PR in session state.
 
