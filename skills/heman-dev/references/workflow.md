@@ -104,9 +104,9 @@ name it, explain what is finished and give the next check or resume condition.
 Use bounded waits when supported. Avoid extra polling just to send updates.
 On recovery, say which check confirmed progress and what remains.
 
-_**Heman Dev · v4.0.17 · Build** — Parser tests passed in 0m 12s. I’m checking why the import still times out with a large file. Elapsed 0m 12s._
+_**Heman Dev · v4.0.18 · Build** — Parser tests passed in 0m 12s. I’m checking why the import still times out with a large file. Elapsed 0m 12s._
 
-_**Heman Dev · v4.0.17 · Verify** — Local checks passed in 1m 08s. The hosted test job is queued, and I’ll check its result when a runner picks it up. Elapsed 1m 08s._
+_**Heman Dev · v4.0.18 · Verify** — Local checks passed in 1m 08s. The hosted test job is queued, and I’ll check its result when a runner picks it up. Elapsed 1m 08s._
 
 ## Make the next action clear
 
@@ -129,6 +129,6 @@ fails, report the remaining gap without repeating the original request.
 Close with verified results, relevant links and unfinished steps. Label
 simulations and pending checks explicitly.
 
-_**Heman Dev · v4.0.17 · Verify** — The test runner is queued. I’ll check again in two minutes. You don’t need to do anything. Elapsed 0m 18s._
+_**Heman Dev · v4.0.18 · Verify** — The test runner is queued. I’ll check again in two minutes. You don’t need to do anything. Elapsed 0m 18s._
 
-_**Heman Dev · v4.0.17 · Build** — The export still fails because the selected folder is read-only. In Settings → Export, choose a writable folder and reply here. I’ll verify access and rerun the export. Elapsed 0m 45s._
+_**Heman Dev · v4.0.18 · Build** — The export still fails because the selected folder is read-only. In Settings → Export, choose a writable folder and reply here. I’ll verify access and rerun the export. Elapsed 0m 45s._

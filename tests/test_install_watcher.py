@@ -13,7 +13,7 @@ def setup(tmp_path, monkeypatch):
     home = tmp_path / "home"
     source = tmp_path / "trusted"
     source.mkdir()
-    for name in ("watch_release.py", "activate_release.py", "excluded.py"):
+    for name in ("watch_release.py", "activate_release.py", "confirmed_skill.py", "excluded.py"):
         (source / name).write_text("pass\n")
     root = home / ".agents/heman-activation"
     root.mkdir(parents=True, mode=0o700)
@@ -60,7 +60,7 @@ def test_install_and_migrate(setup):
     state["loaded"] = True
     watcher = installer.install(home, source)
     assert watcher.parent.parent == root and watcher.name == "watch_release.py"
-    assert sorted(p.name for p in watcher.parent.iterdir()) == ["activate_release.py", "watch_release.py"]
+    assert sorted(p.name for p in watcher.parent.iterdir()) == ["activate_release.py", "confirmed_skill.py", "watch_release.py"]
     job = plistlib.loads(plist.read_bytes())
     assert job["StartInterval"] == 300 and job["RunAtLoad"]
     assert job["ProgramArguments"] == ["/opt/homebrew/bin/python3", "-IBS", str(watcher)]

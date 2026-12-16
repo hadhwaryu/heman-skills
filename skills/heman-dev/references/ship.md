@@ -77,3 +77,23 @@ HEAD reflog before retirement. Preserve any unique detached history. A
 durable local branch, tag or archive ref may retain a detached commit.
 Never discard a branch rewind, assume a remote tracking ref is permanent
 or expire reflogs to pass cleanup. Apply the same checks for host handoff.
+
+## Confirmed guide delivery
+
+Only after separate owner enrollment in trusted instructions and operator
+installation, use this route for a new heman-skills main hotfix to ordinary
+prose in one existing situational README for meeting-followup, exec-summary
+or star-story-bank with only its exact SKILL.md version update. Never split
+work. Authorization, security, operator, CI, policy, instructions, sensitive
+or uncertain changes remain manual, including adoption of this route.
+
+Start with `--scope "selected-confirmed-v1 EXACT_TASK" --operation publish --operation remediate --eligible-merge --expect-endpoint merge`.
+Check grant and next immediately. Require full verification and fresh
+independent approval of the complete main base, head and tree. Follow the
+trusted selected operator procedure with mode confirmed. Attest before
+publication, check after CI, then deliver once at monitor-and-check-merge
+with exclusive main. The owner personally reviews the diff and chooses
+**Approve and merge** on the Mac. Never answer for them. Stop on cancellation,
+drift or missing evidence. Reconcile any interruption without repeating a
+started job. Verify counted approval, gate, squash parent, tree and receipt
+before branch retirement, session cleanup and watcher verification.
