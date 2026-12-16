@@ -153,7 +153,7 @@ These three personal skills cover development, design and documentation.
 | Slow search | A measured bottleneck | [Performance optimization](skills/extras/performance-optimization/README.md) |
 | A sync outage | A timeline with evidence | [Incident RCA](skills/situational/incident-rca/README.md) |
 | A retry that might duplicate data | A diagram linked to code | [Archify](skills/human/archify/README.md) |
-| A flaky test | A reproducible failure | [Debugging](skills/extras/debugging-and-error-recovery/README.md) |
+| A flaky test | [A reproducible failure](skills/extras/debugging-and-error-recovery/README.md#where-did-the-final-row-go) | [Debugging](skills/extras/debugging-and-error-recovery/README.md) |
 | A pull request | Findings ranked by impact | [Code review](skills/situational/code-review/README.md) |
 | A meeting transcript | [A recap with owners and deadlines](#check-the-result-without-editing-files) | [Meeting follow-up](skills/situational/meeting-followup/README.md) |
 | A long technical proposal | A decision brief | [Executive summary](skills/situational/exec-summary/README.md) |
