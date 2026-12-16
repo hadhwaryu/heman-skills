@@ -155,7 +155,7 @@ These three personal skills cover development, design and documentation.
 | A retry that might duplicate data | A diagram linked to code | [Archify](skills/human/archify/README.md) |
 | A flaky test | A reproducible failure | [Debugging](skills/extras/debugging-and-error-recovery/README.md) |
 | A pull request | Findings ranked by impact | [Code review](skills/situational/code-review/README.md) |
-| A meeting transcript | A recap with owners and deadlines | [Meeting follow-up](skills/situational/meeting-followup/README.md) |
+| A meeting transcript | [A recap with owners and deadlines](#check-the-result-without-editing-files) | [Meeting follow-up](skills/situational/meeting-followup/README.md) |
 | A long technical proposal | A decision brief | [Executive summary](skills/situational/exec-summary/README.md) |
 | A project I’m proud of | A story for an interview | [STAR story bank](skills/situational/star-story-bank/README.md) |
 | A draft that sounds stiff | A rewrite in my voice | [Humanizer](skills/human/humanizer/README.md) |
