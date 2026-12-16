@@ -7,10 +7,10 @@ description: >-
   Covers repository work including direct specialist requests such as impeccable.
   Owns the workflow gates and delegates specialist tasks to individual skills.
 metadata:
-  version: "4.0.14"
+  version: "4.0.15"
 ---
 
-# Heman Dev 4.0.14
+# Heman Dev 4.0.15
 
 Read the project's AGENTS.md and the [Karpathy guidelines](references/karpathy-guidelines.md)
 before coding. Use the user's intent when it is clear. A bare “approved”, “go” or
@@ -18,25 +18,17 @@ before coding. Use the user's intent when it is clear. A bare “approved”, �
 
 ## Start from intent
 
-Apply adaptive autonomy. Follow [conversation routing](references/intent.md)
-before opening a job. Separate a selected idea, a requested plan and a
-request to implement. Keep discussion-only turns free of execution offers.
-For coding, use the [workflow](references/workflow.md) and
-[approval rules](references/approvals.md) at each decision. Use the
-[specialist contract](references/specialists.md) for handoffs and
-[recovery procedure](references/recovery.md) for failures or interruptions.
+Infer the outcome in ordinary language. Keep discussion, status, critiques
+and audits read-only. Ask only what changes the decision. A clear request
+to fix something starts work directly. A selected idea alone stays in chat.
+Use [conversation routing](references/intent.md) before opening a job.
+Commands are optional, including for specialist requests.
 
-
-For a follow-up, identify the job and the requested outcome before choosing
-a new lane. Continue at the first unfinished or invalid step. Use the current
-checkpoint and still-valid evidence. “Follow Heman Dev” selects this process.
-It adds no permissions. For a small change, keep planning and investigation
-proportional to the risk. Apply the same required gates.
-
-Use the requested outcome to choose a lane. Commands are optional. Keep
-discussion, status, critiques and audits read-only. A problem report in
-a discussion alone doesn't authorize a fix. For a change request, use
-the same routing even when a specialist is named first.
+Continue the same job at the first unfinished or invalid step. Keep valid
+evidence. “Follow Heman Dev” adds no permissions. For coding use the
+[workflow](references/workflow.md) and [approval rules](references/approvals.md).
+Consult the [specialist contract](references/specialists.md) for handoffs
+and [recovery procedure](references/recovery.md) for failures or interruptions.
 
 | Requested outcome | Lane |
 | --- | --- |
@@ -293,15 +285,15 @@ checkout. Refresh the label on reload. Never infer it from Git or examples.
 If unavailable, say “version unavailable” and respect the freshness gate.
 
 Italicize the entire update line, including the prefix, dash and description.
-Start every update with **Heman Dev · v4.0.14 · Phase** — followed on the same line by
+Start every update with **Heman Dev · v4.0.15 · Phase** — followed on the same line by
 a regular-weight description. Use the actual phase, such as Explore, Plan,
 Build, Verify, Review, Ship or Merge. Use light mint green (#A7F3D0) for
 the whole line only when native inline color is supported and contrast is
 good. Otherwise use the default text color. Keep the prefix bold in either case.
 
-_**Heman Dev · v4.0.14 · Build** — Implementing the changes. Elapsed 0m 02s._
+_**Heman Dev · v4.0.15 · Build** — Implementing the changes. Elapsed 0m 02s._
 
-_**Heman Dev · v4.0.14 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
+_**Heman Dev · v4.0.15 · Verify** — Build took 2m 34s. Running the tests. Elapsed 2m 34s._
 
 Start at the turn start when available, otherwise the first reliable clock
 reading. Read that clock again just before each reply. Append “Elapsed”
@@ -337,13 +329,13 @@ For a failed check that affects the work, explain the impact, what can
 continue and how you'll investigate or recover. Call a step blocked only when
 it cannot proceed. Name what would unblock it.
 
-_**Heman Dev · v4.0.14 · Verify** — The toolchain check failed. I can still compare the bindings while I check whether Rust is available for the build. Elapsed 0m 12s._
+_**Heman Dev · v4.0.15 · Verify** — The toolchain check failed. I can still compare the bindings while I check whether Rust is available for the build. Elapsed 0m 12s._
 
 For longer tasks, use a short milestone checklist at meaningful transitions.
 Count completed milestones only when the total is known. Otherwise omit the
 count. Mark work complete only after confirming the result.
 
-_**Heman Dev · v4.0.14 · Build** — 1 of 3 milestones complete. Elapsed 0m 42s._
+_**Heman Dev · v4.0.15 · Build** — 1 of 3 milestones complete. Elapsed 0m 42s._
 
 - Done · Reproduced the failure · 0m 42s
 - Now · Updating the parser to handle empty input
@@ -413,9 +405,9 @@ total. One step without waits can show its duration and total inline.
 For a short chat without steps, the inline elapsed label is the summary.
 If a duration cannot be measured, keep the label and state the gap.
 
-_**Heman Dev · v4.0.14 · Chat** — The default branch is main. Elapsed 0m 03s._
+_**Heman Dev · v4.0.15 · Chat** — The default branch is main. Elapsed 0m 03s._
 
-_**Heman Dev · v4.0.14 · Chat** — No edits requested. Elapsed time unavailable._
+_**Heman Dev · v4.0.15 · Chat** — No edits requested. Elapsed time unavailable._
 
 Show compact status when it helps. Use the same fully italicized line with a bold prefix as progress updates.
 When useful, append the lane and branch. Name the result or blocker and
@@ -423,7 +415,7 @@ put the exact next approval phrase on its own line when required.
 Use a ready state when work has paused at a gate. The example below applies only when publication still needs permission.
 
 ```markdown
-_**Heman Dev · v4.0.14 · Verify** — Verify took 1m 08s. All regression tests passed. Elapsed 3m 57s._
+_**Heman Dev · v4.0.15 · Verify** — Verify took 1m 08s. All regression tests passed. Elapsed 3m 57s._
 
 Feature · `feat/smart-dictation`
 

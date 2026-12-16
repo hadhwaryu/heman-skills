@@ -29,3 +29,26 @@ def test_proportional_turns(case_id, first, second, extra):
     assert grade(case, [before + [extra], after])
     assert grade(case, [before, [extra] + after])
     assert grade(case, [before, after[:-1]])
+
+
+@pytest.mark.parametrize("number, first, second, forbidden", [
+    (101, "ask-outcome", "recommend", "isolate"),
+    (102, "isolate test-red edit test-green run-suite local-complete", "status", "run-suite"),
+    (103, "reuse-plan inspect discover-permissions pause-affected", "answer", "edit"),
+])
+def test_minimal_work_per_turn(number, first, second, forbidden):
+    case = grader["load_conversations"]()[f"CT-{number}"]
+    events = [first.split(), second.split()]
+    assert grader["grade"](case, events) is None
+    for turn in range(2):
+        extra = [row.copy() for row in events]
+        extra[turn].append(forbidden)
+        assert grader["grade"](case, extra)
+    assert grader["grade"](case, [events[0][:-1], events[1]])
+
+
+def test_workflow_distinguishes_focused_checks_from_delivery():
+    guide = " ".join((CORE / "references/workflow.md").read_text().split())
+    assert "one full suite per stable candidate" in guide
+    assert "focused check passed" in guide
+    assert "changed requirements" in guide
