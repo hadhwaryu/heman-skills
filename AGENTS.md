@@ -12,7 +12,8 @@ Markdown skills with Python 3.10+ and Git helpers under `skills/heman-dev/script
 Only commands verified or intended as noted.
 - Install: `python3 skills/heman-dev/scripts/install.py install`. Verify links with the same command using `doctor`.
 - Run: workspace CLI in `skills/heman-dev/scripts/session.py` (see workspace guide).
-- Test (all, with coverage): `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/python -m pytest -q`
+- Prepare the environment once in the stable checkout: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`
+- Test from the worktree root with the stable environment: `/path/to/stable/.venv/bin/python tools/test_worktree.py`. Keep virtual environments outside disposable worktrees.
 - Test (security): same command (includes `tests/security/`).
 - Test (UI, web apps): N/A.
 - Lint / typecheck: N/A.

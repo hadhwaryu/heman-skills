@@ -131,3 +131,70 @@ def test_auto_squash_requires_regular_docs_and_one_parent(evidence, monkeypatch,
     monkeypatch.setattr(w, "git", fake)
     with pytest.raises(ValueError):
         w.review(MERGE, BASE)
+
+
+@pytest.mark.parametrize("fault", [
+    None, "missing", "symlink", "writable", "oversized", "duplicate", "parent",
+    "mode", "merge", "tree", "base", "head", "branch", "number", "repo_id",
+    "actor", "author", "fork", "review", "reviewer", "check", "gate", "app",
+    "ci", "code", "configured",
+])
+def test_selected_docs_operator(evidence, monkeypatch, tmp_path, fault):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    folder = tmp_path / ".local/share/heman-production/selected-heman-skills-reviews"
+    folder.mkdir(parents=True, mode=0o700)
+    pr = evidence["pulls/1"]
+    pr["merged_by"] = dict(id=369138438, type="Bot", login="heman-production-merge-4483675[bot]")
+    pr["user"]["id"] = 4483675
+    pr["base"].update(sha=BASE, repo=dict(id=1466995471, full_name=w.REPO))
+    pr["head"].update(ref="fix/link", repo=pr["base"]["repo"].copy())
+    approval = dict(id=45, state="APPROVED", commit_id=HEAD, user=dict(id=369138152),
+                    body=f"Independent review by /root/review for low-risk docs.\n\nHeman-Base: {BASE}")
+    evidence["pulls/1/reviews?per_page=100"].append(approval)
+    checks = evidence[f"commits/{HEAD}/check-runs?per_page=100"]
+    gate = dict(id=47, name="heman-production-gate", head_sha=HEAD,
+                app=dict(id=6219893, slug="operator"), conclusion="success")
+    checks["check_runs"].append(gate)
+    checks["total_count"] += 1
+    job = dict(repo=w.REPO, repo_id=1466995471, head=HEAD, tree=TREE, base=BASE,
+               branch="fix/link", number=1, reviewer_id=369138152, app_id=6219893,
+               checks=["tests", "security", "secret-scan"])
+    record = dict(mode="docs", session="a"*32, reviewer="/root/review",
+                  merge=MERGE, job=job, review=45, check=47)
+    if fault in job:
+        job[fault] = "wrong"
+    elif fault in record:
+        record[fault] = "wrong"
+    elif fault == "actor":
+        pr["merged_by"]["id"] += 1
+    elif fault == "author":
+        pr["user"]["id"] += 1
+    elif fault == "fork":
+        pr["head"]["repo"]["id"] += 1
+    elif fault == "gate":
+        gate["id"] += 1
+    elif fault == "app":
+        gate["app"]["id"] += 1
+    elif fault == "ci":
+        checks["check_runs"][0]["conclusion"] = "failure"
+    elif fault == "code":
+        monkeypatch.setattr(w, "git", lambda *args: docs_git(args[0], "M\ttools/code.py"))
+    elif fault == "configured":
+        monkeypatch.setenv("HEMAN_OPERATOR_RECEIPTS", "invalid")
+    path = folder / ("verified-" + HEAD)
+    raw = json.dumps(record)
+    if fault == "duplicate":
+        raw = '{"mode":"app",' + raw[1:]
+    path.write_text(raw + (" " * 4096 if fault == "oversized" else ""))
+    path.chmod(0o666 if fault == "writable" else 0o600)
+    if fault == "parent":
+        folder.chmod(0o777)
+    if fault == "symlink":
+        path.symlink_to(path.rename(folder / "other"))
+    if fault == "missing":
+        path.unlink()
+    if fault is None:
+        assert w.review(MERGE, BASE) == 1
+    else:
+        with pytest.raises(ValueError):
+            w.review(MERGE, BASE)
