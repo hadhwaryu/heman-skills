@@ -16,7 +16,8 @@ def test_r2_park_asks_lane_no_worktree():
 
 def test_r7_coding_stays_in_current_checkout():
     text = skill_text()
-    assert "Prefer an isolated worktree assigned by the host" in text
+    assert "callable worktree retirement control" in text
+    assert "start from the surviving checkout without `--host-workspace`" in text
     assert "Maintain one session per job" in text
 
 
