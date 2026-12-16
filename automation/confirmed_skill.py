@@ -57,3 +57,8 @@ def confirm(number, base, head, tree):
                             text=True, capture_output=True, timeout=100, check=True)
     if result.stdout.strip() != "Approve and merge":
         raise ValueError("owner confirmation missing")
+
+
+def require_hotfix(session):
+    if session.get("lane") != "hotfix":
+        raise ValueError("confirmed guides require a hotfix session")

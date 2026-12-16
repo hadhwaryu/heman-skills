@@ -18,14 +18,22 @@
 +        require(repo==SKILLS and enrolled < grant['issued_at'],'wrong confirmed target')
      prefix = 'selected-'+mode+'-v1 '
      require((auto or mode=='manual') and grant['scope'].startswith(prefix)
-@@ -121,5 +125,5 @@
+@@ -107,4 +111,7 @@
+     a = s['delivery_authorization']
+     authority(repo,mode, a, enrolled)
++    if mode=='confirmed':
++        from confirmed_skill import require_hotfix
++        require_hotfix(s)
+     suite = s['coordination']['checks']['suite']
+     require(repo in PROFILES and s['id'] == sid == a['session'] and a['repository'] == repo
+@@ -121,5 +128,5 @@
      return dict(repository=repo,session=sid,branch=s['branch'],target='main',base=base,
                  head=head,tree=tree,reviewer=reviewer,verdict='approved',suite=suite,
 -                risk='human' if mode=='manual' else 'low',mode=mode,grant=a)
 +                risk='human' if mode in ('manual','confirmed') else 'low',mode=mode,grant=a)
 
 
-@@ -166,4 +170,7 @@
+@@ -166,4 +173,7 @@
          elif in_hunk and line.startswith(('+','-')):
              lines.append(line)
 +    if mode=='confirmed':

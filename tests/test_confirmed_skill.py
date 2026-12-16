@@ -56,3 +56,15 @@ def test_owner_confirmation(monkeypatch, reply):
     else:
         with pytest.raises(ValueError):
             c.confirm(17, BASE, HEAD, TREE)
+
+
+@pytest.mark.parametrize("lane", [None, "update", "feature", "cleanup", "hotfix"])
+def test_confirmed_session(lane):
+    from pathlib import Path
+    patch = (Path(c.__file__).parent / "confirmed-guides/operator.patch").read_text()
+    if lane == "hotfix":
+        c.require_hotfix({"lane": lane})
+    else:
+        with pytest.raises(ValueError):
+            c.require_hotfix({"lane": lane})
+    assert "     authority(repo,mode, a, enrolled)\n+    if mode=='confirmed':\n+        from confirmed_skill import require_hotfix\n+        require_hotfix(s)" in patch
