@@ -8,7 +8,7 @@ For explicitly authorized autonomous tasks, apply [autonomous delivery](autonomo
 ## Ship
 
 - Verify every plan item and map spec requirements to passing checks. Retain existing tests, coverage floors, hooks and security scans.
-- Run the full suite locally except for the reviewed README profile in [delivery performance](workflow.md#delivery-performance). Always run applicable type, lint, dependency, security and secret scans. Record actual commands and follow up on failures before opening a ready PR.
+- Run the full suite locally except for the reviewed root README and confirmed guide profiles in [delivery performance](workflow.md#delivery-performance). Always run applicable type, lint, dependency, security and secret scans. Record actual commands and follow up on failures before opening a ready PR.
 - Follow the [independent review procedure](independent-review.md). Missing or stale independent approvals block shipping and merge.
 - After independent approval, push the job branch and create the pull request with risk, review notes and evidence. Record the PR in session state.
 
@@ -88,8 +88,10 @@ work. Authorization, security, operator, CI, policy, instructions, sensitive
 or uncertain changes remain manual, including adoption of this route.
 
 Start with `--scope "selected-confirmed-v1 EXACT_TASK" --operation publish --operation remediate --eligible-merge --expect-endpoint merge`.
-Check grant and next immediately. Require full verification and fresh
-independent approval of the complete main base, head and tree. Follow the
+Check grant and next immediately. Obtain fresh independent approval of the
+exact main base, head and tree before using the focused guide checks in
+[delivery performance](workflow.md#delivery-performance). Require full local
+verification otherwise. Always require all security checks and full GitHub CI. Follow the
 trusted selected operator procedure with mode confirmed. Attest before
 publication, check after CI, then deliver once at monitor-and-check-merge
 with exclusive main. The owner personally reviews the diff and chooses

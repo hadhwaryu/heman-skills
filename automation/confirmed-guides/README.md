@@ -19,7 +19,9 @@ before restoring the old tools.
 
 > For future eligible heman-skills guide hotfixes only, authorize the confirmed
 > guide procedure in the reviewed ship guide with selected-confirmed-v1,
-> mode confirmed, full tests and independent review. Only the owner can
+> mode confirmed, independent review, full GitHub CI and all security checks.
+> Allow the 4.0.19 focused local guide profile only as specified in the
+> delivery performance rules. Otherwise require full local tests. Only the owner can
 > confirm the reviewed revision on the Mac. The trusted operator alone may
 > then squash once and the lead verifies and cleans up. All other manual
 > routes and exclusions remain unchanged.
