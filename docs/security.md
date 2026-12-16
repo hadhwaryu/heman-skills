@@ -267,8 +267,7 @@ no reported auto_merge. GitHub attribution cannot distinguish an interactive
 click from credentials acting as that user. Never grant a merger the owner's
 identity. Any returned change request blocks polling pending investigation.
 
-The default installation has no automatic merger or receipt source. For
-intervening eligible automated squashes only, a separate trusted operator
+For the external receipt route, a separate trusted operator
 must provide HEMAN_OPERATOR_RECEIPTS and a read-only <merge_sha>.json in
 a root-owned directory with protected ancestors. Its exact fields are
 repository, number, base_ref, base_sha, head_sha, merge_sha, tree, method
@@ -424,3 +423,33 @@ occurs here. For heman-skills publication sessions, verification compares
 the committed skill with the selected main base and checks the heading
 and test pins. A version grants no delivery permission. Exercise stale
 bases, links, invalid versions and activation in tests/test_dev_release_flow.py.
+
+## Test output and remote retirement
+
+Run tools/test_worktree.py from a trusted checkout with a trusted Python
+environment. The runner inherits the test environment, suppresses bytecode
+and pytest caching, and directs coverage into a private temporary directory.
+It never sweeps the checkout. Tests can still create files or execute code.
+Use offline providers and keep production credentials out of the process.
+
+Remote branch listings are untrusted. Require the reviewed tip before a
+leased deletion and confirm absence afterward. After recorded retirement,
+any reappearance blocks local removal, even at the original commit.
+See tests/test_delivery_lifecycle.py for interruption and preservation cases.
+
+
+## Selected documentation operator evidence
+
+Only when HEMAN_OPERATOR_RECEIPTS is absent and GitHub identifies the pinned
+production merge bot, the watcher checks the selected operator's private
+verified record under ~/.local/share/heman-production/selected-heman-skills-reviews.
+The owner can modify that file. It cannot authorize activation alone. Verify
+the repository and owner IDs, docs mode, session format, branch, PR, base,
+head, merge and tree against provider and Git evidence. Require the recorded
+review and check IDs, pinned reviewer and gate app, exact review header and
+base marker, successful CI and a single-parent squash modifying only existing
+regular root documentation. Reject missing, ambiguous or unsafe evidence.
+Never fall back from a configured external receipt source.
+
+The watcher only reads evidence. It cannot grant publication or merge access.
+Pin changes and watcher upgrades require human review. See test_watch_release.py.

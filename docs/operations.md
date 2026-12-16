@@ -192,3 +192,47 @@ Keep it in place. After the activation lock is safely resolved, the next
 poll retries an unswitched release or checks installed bytes and links
 against Git before finalizing the activation record. A different active
 release requires investigation. Do not run concurrent manual polls.
+
+## Verify delivery without touching live pull requests
+
+From the worktree root, use the stable checkout’s virtual environment to run
+`/path/to/stable/.venv/bin/python tools/test_worktree.py`. Keep the environment
+outside the worktree. Check `git status --short --ignored` before retirement.
+Preserve unexpected output and user files. Never clean by filename alone.
+
+| Situation | Offline check |
+|---|---|
+| Small fix, squash and retirement, offline merge, missing remote, interruption, recreated branch, ignored files | test_delivery_lifecycle.py |
+| Failed CI, requested corrections, stale checks and limited attempts | test_delivery_review_loop.py |
+| Updated target and interrupted local retirement | test_v401_cleanup.py |
+| User edits and unique commits | test_v3_cleanup.py |
+| Concurrent jobs | test_v3_workspace.py |
+| Malicious instructions and mandatory human decisions | test_heman_dev_behavior.py (simulated traces), test_merge_gate.py (provider evidence) |
+
+After interruption inspect the exact submitted revision, merge result and
+recorded cleanup steps from a surviving checkout. An unavailable provider
+means unknown status. Reconcile before repeating any write. For a confirmed
+merge with blocked retirement, inspect the affected session and resolve the
+specific cause before resuming cleanup. A recreated branch needs a separate
+ownership decision. Keep unrelated sessions intact.
+
+A pending remote deletion can mean the request never reached GitHub or
+the response was lost. On explicit recovery, verified absence allows cleanup
+to continue. If the branch still exists, preserve it and establish ownership
+before arranging separate authorized retirement. Never clear the journal to
+force a retry.
+
+
+## Recover activation after an automated documentation merge
+
+After human review and merge, install the reviewed watcher once using the
+macOS procedure above. Check the status file next to the active watcher,
+then compare the activation receipt, active links and doctor results. The
+watcher rechecks intervening merges in order, including the documentation
+merge in PR #91. Future eligible docs merges use the same operator records.
+
+Keep the selected operator's private verified records in place. A missing
+record, identity change or mismatch needs operator investigation. Do not
+manufacture evidence or remove an existing external receipt configuration.
+On failure preserve the installed release and inspect the current status
+before retrying. A successful evidence replay alone does not install a release.

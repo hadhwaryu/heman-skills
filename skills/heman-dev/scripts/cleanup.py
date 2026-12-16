@@ -151,7 +151,17 @@ def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remo
             raise ValueError("local branch is checked out; preserve branch")
         verify_reflog(repo, ref, tip)
     if retire_remote is not None:
-        retire_remote()
+        if outcomes.get("remote") or outcomes.get("remote_pending"):
+            # A branch recreated after confirmed retirement is a new resource,
+            # even when it points at the originally reviewed commit.
+            if remote_branch(repo, branch):
+                raise ValueError("remote branch still present or recreated; reconcile before cleanup")
+        else:
+            # Persist intent before a write whose response can be lost.
+            outcomes["remote_pending"] = True
+            checkpoint()
+            retire_remote()
+        outcomes.pop("remote_pending", None)
         outcomes["remote"] = True
         checkpoint()
     if exists:
@@ -177,17 +187,26 @@ def cleanup_local(repo, state, evidence, checkpoint, *, finish=True, retire_remo
     checkpoint()
 
 
-def delete_remote_branch(repo, branch, head):
+def remote_branch(repo, branch):
     from session import git
 
     ref = f"refs/heads/{branch}"
     git(repo, "check-ref-format", ref)
-    remote = git(repo, "ls-remote", "--refs", "origin", ref)
+    return git(repo, "ls-remote", "--refs", "origin", ref)
+
+
+def delete_remote_branch(repo, branch, head):
+    from session import git
+
+    ref = f"refs/heads/{branch}"
+    remote = remote_branch(repo, branch)
     if not remote:
         return
     if remote != f"{head}\t{ref}":
         raise ValueError("remote branch tip changed; preserve branch")
     git(repo, "push", f"--force-with-lease={ref}:{head}", "origin", f":{ref}")
+    if remote_branch(repo, branch):
+        raise ValueError("remote branch still exists after deletion; preserve local work")
 
 
 def github_repository(repo):

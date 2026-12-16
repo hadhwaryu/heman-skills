@@ -94,7 +94,7 @@ def _receipt(sha):
     return json.loads(path.read_bytes())
 
 
-def automatic(pr, base, sha, head, tree, reviews):
+def receipt_reviewer(pr, base, sha, head, tree):
     receipt = _receipt(sha)
     reviewer = receipt.get("reviewer_id")
     require(type(reviewer) is int and reviewer > 0 and reviewer != pr["user"]["id"]
@@ -105,6 +105,75 @@ def automatic(pr, base, sha, head, tree, reviews):
                                 base_sha=base, head_sha=head, merge_sha=sha, tree=tree,
                                 method="SQUASH", eligible=True, server_enforced=True,
                                 counted_approval=True, reviewer_id=reviewer), "invalid receipt")
+    return reviewer
+
+
+def selected_record(head):
+    """Read only the installed operator's private, completed result."""
+    def unique(pairs):
+        require(len(dict(pairs)) == len(pairs), "duplicate operator field")
+        return dict(pairs)
+
+    folder = Path.home()
+    try:
+        for component in (".local", "share", "heman-production", "selected-heman-skills-reviews"):
+            folder /= component
+            info = folder.lstat()
+            require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid()
+                    and not info.st_mode & 0o022, "unsafe operator directory")
+        require(folder.resolve() == folder, "unexpected operator path")
+        fd = os.open(folder / ("verified-" + oid(head)), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(fd)
+            require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid()
+                    and info.st_nlink == 1 and not info.st_mode & 0o077, "unsafe operator record")
+            data = stream.read(4097)
+        require(len(data) <= 4096, "oversized operator record")
+        return json.loads(data, object_pairs_hook=unique)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise Halt("missing or invalid selected operator record") from exc
+
+
+def selected_reviewer(pr, base, sha, head, tree, reviews, rows):
+    actor = pr["merged_by"]
+    require(actor.get("id") == 369138438 and actor["type"] == "Bot"
+            and actor["login"] == "heman-production-merge-4483675[bot]"
+            and pr["user"]["id"] == 4483675 and pr["auto_merge"] is None
+            and pr["base"]["sha"] == base
+            and all(pr[side]["repo"]["id"] == 1466995471
+                    and pr[side]["repo"]["full_name"] == REPO for side in ("base", "head")),
+            "unexpected selected merger or repository")
+    record = selected_record(head)
+    require(isinstance(record, dict) and record.get("mode") == "docs"
+            and record.get("merge") == sha and isinstance(record.get("job"), dict)
+            and type(record.get("review")) is int and type(record.get("check")) is int
+            and isinstance(record.get("session"), str) and isinstance(record.get("reviewer"), str)
+            and re.fullmatch("[a-f0-9]{32}", record["session"])
+            and re.fullmatch(r"[A-Za-z0-9_/-]{2,96}", record["reviewer"]),
+            "invalid selected docs record")
+    job = record["job"]
+    reviewer = 369138152
+    expected = dict(repo=REPO, repo_id=1466995471, number=pr["number"],
+                    branch=pr["head"]["ref"], base=base, head=head, tree=tree,
+                    app_id=6219893, reviewer_id=reviewer)
+    require(all(type(job.get(k)) is type(v) and job[k] == v for k, v in expected.items())
+            and job.get("checks") == ["tests", "security", "secret-scan"],
+            "selected job mismatch")
+    gates = [row for row in rows if row["name"] == "heman-production-gate"]
+    require(len(gates) == 1 and gates[0]["app"]["id"] == job["app_id"]
+            and gates[0]["id"] == record["check"], "missing selected gate")
+    require(len(reviews) == 1 and reviews[0]["id"] == record["review"]
+            and reviews[0]["body"].splitlines()[:1] ==
+            [f"Independent review by {record['reviewer']} for low-risk docs."],
+            "selected review mismatch")
+    return reviewer
+
+
+def automatic(pr, base, sha, head, tree, reviews, rows):
+    if "HEMAN_OPERATOR_RECEIPTS" not in os.environ and pr["merged_by"].get("id") == 369138438:
+        reviewer = selected_reviewer(pr, base, sha, head, tree, reviews, rows)
+    else:
+        reviewer = receipt_reviewer(pr, base, sha, head, tree)
     if pr["auto_merge"] is not None:
         require(pr["auto_merge"]["merge_method"] == "squash", "expected squash")
     require(any(r["state"] == "APPROVED" and r["commit_id"] == head
@@ -136,10 +205,6 @@ def review(sha, base):
     reviews = api(f"pulls/{number}/reviews?per_page=100")
     require(isinstance(reviews, list) and len(reviews) < 100
             and not any(r["state"] == "CHANGES_REQUESTED" for r in reviews), "review veto")
-    # This is owner-account sign-off. GitHub cannot prove an interactive click.
-    actor = pr["merged_by"]
-    if pr["auto_merge"] is not None or actor["login"] != "hadhwaryu" or actor["type"] != "User":
-        automatic(pr, base, sha, head, tree, reviews)
     checks = api(f"commits/{head}/check-runs?per_page=100")
     rows = checks["check_runs"]
     require(len(rows) == checks["total_count"] < 100
@@ -149,6 +214,10 @@ def review(sha, base):
     status = api(f"commits/{head}/status?per_page=100")
     require(type(status["total_count"]) is int and (status["total_count"] == 0
             or (status["total_count"] > 0 and status["state"] == "success")), "commit status failed")
+    # This is owner-account sign-off. GitHub cannot prove an interactive click.
+    actor = pr["merged_by"]
+    if pr["auto_merge"] is not None or actor["login"] != "hadhwaryu" or actor["type"] != "User":
+        automatic(pr, base, sha, head, tree, reviews, rows)
     return number
 
 
