@@ -15,6 +15,8 @@ Get a recap for your records and an email draft for attendees. A task with no ow
 | Share the test plan | Alex | Friday |
 | Book a training room | TBD | TBD |
 
+**Open question** · Who will book the training room, and by when?
+
 **Email excerpt**
 
 > Thanks for settling on Denver for the pilot. Alex will share the test plan by Friday. Who can book the training room, and when can you confirm the reservation?
