@@ -12,7 +12,9 @@ Turn a project into a 60-second interview answer and a two-minute version. The s
 
 > Two teams disagreed about whether to delay our launch. I owned the readiness decision, so I replayed the failure and walked both leads through the trace. I proposed starting with one region. Both teams agreed, and that region launched on schedule.
 
-The full entry separates situation, task, action and result, then adds the lesson and two spoken versions. Here the missing detail is what you would do differently next time.
+The full entry separates situation, task, action and result, then adds the lesson and two spoken versions.
+
+**Follow-up question** · What would you do differently next time two teams disagree about a launch?
 
 For interview prep, the skill pairs likely questions with different saved stories and flags gaps. Use generic client descriptions and only figures you can disclose.
 

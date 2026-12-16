@@ -1,6 +1,8 @@
 ---
 name: star-story-bank
 description: Build and maintain a bank of STAR interview stories from real projects, and pick the best-fitting stories for a specific role, company, or behavioral question. Use when preparing for interviews, answering behavioral questions, or turning a project or win into an interview story.
+metadata:
+  version: "1.0.0"
 ---
 
 # STAR Story Bank
