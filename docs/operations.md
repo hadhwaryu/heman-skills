@@ -236,3 +236,18 @@ record, identity change or mismatch needs operator investigation. Do not
 manufacture evidence or remove an existing external receipt configuration.
 On failure preserve the installed release and inspect the current status
 before retrying. A successful evidence replay alone does not install a release.
+
+## Verify delivery from a clean commit
+
+Run the stable environment's Python with `tools/verify_delivery.py` from the
+worktree root. It runs tests, Bandit and both Gitleaks scans concurrently.
+Install scan tools separately in the trusted environment. A missing check
+blocks delivery. The runner uses a temporary macOS idle assertion for at
+most 20 minutes and releases it on normal exit. The display can still sleep.
+
+Only after exact independent approval of an eligible existing README-only
+edit and a live main refresh, pass `--reviewed-readme-base BASE_SHA`.
+The focused tests cover local links, anchors, documentation and security.
+Other diffs default to full. CI still runs the full suite in both cases.
+The profile never authorizes a push or merge. Compare wall and monotonic
+times for diagnostics. Concurrent durations overlap and must not be added.
