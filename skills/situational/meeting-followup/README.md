@@ -13,7 +13,7 @@ Get a recap for your records and an email draft for attendees. A task with no ow
 | Action | Owner | Due |
 |---|---|---|
 | Share the test plan | Alex | Friday |
-| Book a training room | TBD | TBD |
+| Book a training room | Unassigned | No date given |
 
 **Email excerpt**
 

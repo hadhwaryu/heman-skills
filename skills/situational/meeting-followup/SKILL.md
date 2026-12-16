@@ -1,6 +1,8 @@
 ---
 name: meeting-followup
 description: Turn meeting notes, transcripts, or rough bullets into a structured recap with decisions, action items (owner and due date), open questions, and risks, plus a ready-to-send follow-up email. Use when the user shares meeting notes or a transcript, or asks for a recap, follow-up email, or action items.
+metadata:
+  version: "1.0.0"
 ---
 
 # Meeting Follow-up
